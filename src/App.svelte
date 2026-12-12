@@ -38,6 +38,51 @@
   let onboardingAberto = $state(false)
   let temaEscuro = $state(localStorage.getItem('pontolan_theme') === 'dark')
 
+  function fecharTodasAbas() {
+    agendaAberta = false
+    configAberta = false
+    broadcastAberto = false
+    notasAberto = false
+    salasAberto = false
+    descobrirAberto = false
+    chamadasAberto = false
+    buscaAberto = false
+  }
+
+  function abrirAba(alvo) {
+    const jaAberta = abaAtiva === alvo
+    fecharTodasAbas()
+    if (jaAberta || alvo === 'chats') return
+    if (alvo === 'descobrir') descobrirAberto = true
+    else if (alvo === 'busca') abrirBusca()
+    else if (alvo === 'salas') salasAberto = true
+    else if (alvo === 'broadcast') broadcastAberto = true
+    else if (alvo === 'notas') notasAberto = true
+    else if (alvo === 'chamadas') abrirChamadas()
+    else if (alvo === 'agenda') agendaAberta = true
+    else if (alvo === 'ajustes') configAberta = true
+  }
+
+  const abaAtiva = $derived(
+    descobrirAberto
+      ? 'descobrir'
+      : buscaAberto
+        ? 'busca'
+        : salasAberto
+          ? 'salas'
+          : broadcastAberto
+            ? 'broadcast'
+            : notasAberto
+              ? 'notas'
+              : chamadasAberto
+                ? 'chamadas'
+                : agendaAberta
+                  ? 'agenda'
+                  : configAberta
+                    ? 'ajustes'
+                    : 'chats'
+  )
+
   $effect(() => {
     document.documentElement.setAttribute('data-theme', temaEscuro ? 'dark' : 'light')
   })
@@ -286,6 +331,7 @@
   }
 
   async function abrirConversa(nome) {
+    fecharTodasAbas()
     atual = nome
     digitando = false
     try {
@@ -766,24 +812,26 @@
 
 <div class="app">
   <NavRail
+    aba={abaAtiva}
     {somAtivo}
     {temaEscuro}
     onTema={alternarTema}
     perdidas={status?.chamadas_perdidas || 0}
-    onChamadas={abrirChamadas}
-    onBusca={abrirBusca}
-    onDescobrir={() => (descobrirAberto = true)}
-    onAgenda={() => (agendaAberta = true)}
+    onAba={() => fecharTodasAbas()}
+    onChamadas={() => abrirAba('chamadas')}
+    onBusca={() => abrirAba('busca')}
+    onDescobrir={() => abrirAba('descobrir')}
+    onAgenda={() => abrirAba('agenda')}
     onGrupo={() => groupCallModal?.abrirSeletor()}
-    onSalas={() => (salasAberto = true)}
-    onBroadcast={() => (broadcastAberto = true)}
-    onNotas={() => (notasAberto = true)}
+    onSalas={() => abrirAba('salas')}
+    onBroadcast={() => abrirAba('broadcast')}
+    onNotas={() => abrirAba('notas')}
     onSom={() => {
       somAtivo = !somAtivo
       localStorage.setItem('cais_som', somAtivo ? '1' : '0')
       toast(somAtivo ? 'Som ativado' : 'Som silenciado')
     }}
-    onAjustes={() => (configAberta = true)}
+    onAjustes={() => abrirAba('ajustes')}
   />
   <Sidebar
     {status}
@@ -793,11 +841,11 @@
     {avatares}
     onabrir={abrirConversa}
     onnova={novaConversa}
-    onagenda={() => (agendaAberta = true)}
-    onconfig={() => (configAberta = true)}
+    onagenda={() => abrirAba('agenda')}
+    onconfig={() => abrirAba('ajustes')}
     onadicionar={adicionarDescoberto}
     onstatus={mudarPresenca}
-    ondescobrir={() => (descobrirAberto = true)}
+    ondescobrir={() => abrirAba('descobrir')}
   />
 
   <div style="display:flex;flex-direction:column;flex:1;min-width:0;min-height:0">
@@ -813,26 +861,111 @@
       onAviso={(m) => toast(m, 'info')}
     />
 
-    <Chat
-      nome={atual}
-      contato={contatoAtual}
-      avatarRemoto={atual ? avatares[atual] || '' : ''}
-      {mensagens}
-      {digitando}
-      ofertas={ofertas.filter((o) => o.contato === atual)}
-      {progressos}
-      onenviar={enviar}
-      ondigitar={avisarDigitando}
-      onaceitar={aceitarArquivo}
-      onrecusar={recusarArquivo}
-      onarquivo={enviarArquivo}
-      onconectar={conectarContato}
-      onvoz={() => abrirChamada(false)}
-      onvideo={() => abrirChamada(true)}
-      onremoto={() => remoteModal?.solicitar(atual)}
-      onencaminhar={(m) => (encaminhando = m)}
-      onlimpar={limparConversaAtual}
-    />
+    {#if abaAtiva === 'chats'}
+      <Chat
+        nome={atual}
+        contato={contatoAtual}
+        avatarRemoto={atual ? avatares[atual] || '' : ''}
+        {mensagens}
+        {digitando}
+        ofertas={ofertas.filter((o) => o.contato === atual)}
+        {progressos}
+        onenviar={enviar}
+        ondigitar={avisarDigitando}
+        onaceitar={aceitarArquivo}
+        onrecusar={recusarArquivo}
+        onarquivo={enviarArquivo}
+        onconectar={conectarContato}
+        onvoz={() => abrirChamada(false)}
+        onvideo={() => abrirChamada(true)}
+        onremoto={() => remoteModal?.solicitar(atual)}
+        onencaminhar={(m) => (encaminhando = m)}
+        onlimpar={limparConversaAtual}
+      />
+    {:else}
+      <div class="embedded-stage">
+        <Chamadas
+          bind:this={chamadasModal}
+          aberto={chamadasAberto}
+          {chamadas}
+          onfechar={() => (chamadasAberto = false)}
+          onabrir={(nome) => {
+            chamadasAberto = false
+            abrirConversa(nome)
+          }}
+          onligar={(nome, video) => {
+            chamadasAberto = false
+            abrirConversa(nome).then(() => abrirChamada(video))
+          }}
+        />
+
+        <Busca
+          bind:this={buscaModal}
+          aberto={buscaAberto}
+          onfechar={() => (buscaAberto = false)}
+          onabrir={(nome) => abrirConversa(nome)}
+        />
+
+        <Agenda
+          aberto={agendaAberta}
+          {contatos}
+          onfechar={() => (agendaAberta = false)}
+          onatualizar={carregarBase}
+          {toast}
+        />
+
+        <Settings
+          aberto={configAberta}
+          {status}
+          onfechar={() => {
+            localStorage.setItem('cais_nome_definido', '1')
+            configAberta = false
+          }}
+          onatualizar={() => {
+            localStorage.setItem('cais_nome_definido', '1')
+            configAberta = false
+            carregarBase()
+          }}
+          {toast}
+        />
+
+        <BroadcastModal
+          aberto={broadcastAberto}
+          {contatos}
+          onfechar={() => (broadcastAberto = false)}
+          onenviado={carregarBase}
+          {toast}
+        />
+
+        <NotasModal
+          aberto={notasAberto}
+          {lembretes}
+          onfechar={() => (notasAberto = false)}
+          onAdicionarLembrete={adicionarLembrete}
+          onRemoverLembrete={removerLembrete}
+          {toast}
+        />
+
+        <GruposModal
+          aberto={salasAberto}
+          {contatos}
+          meuNome={status?.nome || ''}
+          {mensagensGrupo}
+          onfechar={() => (salasAberto = false)}
+          onEnviarGrupo={registrarMsgGrupo}
+          {toast}
+        />
+
+        <DescobrirModal
+          aberto={descobrirAberto}
+          {descobertos}
+          onfechar={() => (descobrirAberto = false)}
+          onadicionar={adicionarDescoberto}
+          onnova={novaConversa}
+          onatualizar={carregarBase}
+        />
+      </div>
+    {/if}
   </div>
 
   <RemoteModal
@@ -849,54 +982,7 @@
     onAviso={(msg) => toast(msg)}
     onErro={(msg) => toast(msg, 'erro')}
   />
-
-  <Chamadas
-    bind:this={chamadasModal}
-    aberto={chamadasAberto}
-    {chamadas}
-    onfechar={() => (chamadasAberto = false)}
-    onabrir={(nome) => {
-      chamadasAberto = false
-      abrirConversa(nome)
-    }}
-    onligar={(nome, video) => {
-      chamadasAberto = false
-      abrirConversa(nome).then(() => abrirChamada(video))
-    }}
-  />
-
-  <Busca
-    bind:this={buscaModal}
-    aberto={buscaAberto}
-    onfechar={() => (buscaAberto = false)}
-    onabrir={(nome) => abrirConversa(nome)}
-  />
-
-
 </div>
-
-<Agenda
-  aberto={agendaAberta}
-  {contatos}
-  onfechar={() => (agendaAberta = false)}
-  onatualizar={carregarBase}
-  {toast}
-/>
-
-<Settings
-  aberto={configAberta}
-  {status}
-  onfechar={() => {
-    localStorage.setItem('cais_nome_definido', '1')
-    configAberta = false
-  }}
-  onatualizar={() => {
-    localStorage.setItem('cais_nome_definido', '1')
-    configAberta = false
-    carregarBase()
-  }}
-  {toast}
-/>
 
 <OnboardingModal
   aberto={onboardingAberto}
@@ -906,42 +992,6 @@
     carregarBase()
   }}
   {toast}
-/>
-
-<BroadcastModal
-  aberto={broadcastAberto}
-  {contatos}
-  onfechar={() => (broadcastAberto = false)}
-  onenviado={carregarBase}
-  {toast}
-/>
-
-<NotasModal
-  aberto={notasAberto}
-  {lembretes}
-  onfechar={() => (notasAberto = false)}
-  onAdicionarLembrete={adicionarLembrete}
-  onRemoverLembrete={removerLembrete}
-  {toast}
-/>
-
-<GruposModal
-  aberto={salasAberto}
-  {contatos}
-  meuNome={status?.nome || ''}
-  {mensagensGrupo}
-  onfechar={() => (salasAberto = false)}
-  onEnviarGrupo={registrarMsgGrupo}
-  {toast}
-/>
-
-<DescobrirModal
-  aberto={descobrirAberto}
-  {descobertos}
-  onfechar={() => (descobrirAberto = false)}
-  onadicionar={adicionarDescoberto}
-  onnova={novaConversa}
-  onatualizar={carregarBase}
 />
 
 {#if encaminhando}

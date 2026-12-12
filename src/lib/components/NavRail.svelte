@@ -43,6 +43,7 @@
     </button>
     <button
       class="rail-btn"
+      class:ativo={aba === 'descobrir'}
       onclick={onDescobrir}
       title="Descobrir computadores na rede (Adicionar amigos)"
       aria-label="Descobrir na rede"
@@ -51,6 +52,7 @@
     </button>
     <button
       class="rail-btn"
+      class:ativo={aba === 'busca'}
       onclick={onBusca}
       title="Buscar no histórico (Ctrl+K)"
       aria-label="Buscar no histórico"
@@ -59,6 +61,7 @@
     </button>
     <button
       class="rail-btn"
+      class:ativo={aba === 'salas'}
       onclick={onSalas}
       title="Grupos de chat (Salas)"
       aria-label="Grupos de chat"
@@ -75,6 +78,7 @@
     </button>
     <button
       class="rail-btn"
+      class:ativo={aba === 'broadcast'}
       onclick={onBroadcast}
       title="Aviso geral (Broadcast)"
       aria-label="Aviso geral"
@@ -83,6 +87,7 @@
     </button>
     <button
       class="rail-btn"
+      class:ativo={aba === 'notas'}
       onclick={onNotas}
       title="Notas salvas e lembretes"
       aria-label="Notas salvas e lembretes"
@@ -91,6 +96,7 @@
     </button>
     <button
       class="rail-btn"
+      class:ativo={aba === 'chamadas'}
       onclick={onChamadas}
       title="Histórico de chamadas"
       aria-label="Histórico de chamadas"
@@ -102,6 +108,7 @@
     </button>
     <button
       class="rail-btn"
+      class:ativo={aba === 'agenda'}
       onclick={onAgenda}
       title="Agenda de IPs"
       aria-label="Agenda de IPs"
@@ -137,6 +144,7 @@
     </button>
     <button
       class="rail-btn"
+      class:ativo={aba === 'ajustes'}
       onclick={onAjustes}
       title="Ajustes do sistema"
       aria-label="Ajustes do sistema"

@@ -1108,3 +1108,68 @@ a:focus-visible,
   min-width: 32px;
   min-height: 32px;
 }
+
+/* ---------- Abas embutidas na tela principal (sem popup/modal flutuante) ---------- */
+.embedded-stage {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.embedded-stage .overlay {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  background: transparent;
+  backdrop-filter: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.embedded-stage .modal {
+  width: 100%;
+  max-width: none !important;
+  max-height: none;
+  height: 100%;
+  flex: 1;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+
+.embedded-stage .modal-head {
+  padding: 16px 26px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-soft);
+}
+
+.embedded-stage .modal-head h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.embedded-stage .modal-body {
+  padding: 22px 26px;
+  max-width: 860px;
+  width: 100%;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.embedded-stage .modal-foot {
+  padding: 12px 26px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-soft);
+}
