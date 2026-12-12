@@ -167,24 +167,6 @@
     </button>
   </div>
 
-  {#if descobertos.length > 0}
-    <div class="secao">
-      <span>na rede</span>
-      <span class="badge">{descobertos.length}</span>
-    </div>
-    <ul class="descobertos">
-      {#each descobertos as d (d.nome + d.host)}
-        <li class="desc-item">
-          <div class="info">
-            <strong>{d.nome}</strong>
-            <span>{d.host}:{d.porta}</span>
-          </div>
-          <button class="desc-add" onclick={() => onadicionar(d)}>usar</button>
-        </li>
-      {/each}
-    </ul>
-  {/if}
-
   <ul class="lista">
     {#each [...visiveis].sort((a, b) => Number(favoritos.includes(b.nome)) - Number(favoritos.includes(a.nome))) as c (c.nome)}
       <li style="position:relative">

@@ -9,7 +9,8 @@ use std::{sync::Arc, time::Duration};
 
 use mdns_sd::{ResolvedService, ServiceDaemon, ServiceEvent, ServiceInfo};
 
-use crate::net::{ips_locais, AppState, Descoberto};
+use crate::net::{self, ips_locais, AppState, Descoberto};
+use serde_json::json;
 
 /// Tipo de serviço anunciado. Precisa terminar em `._tcp.local.`.
 pub const SERVICO: &str = "_cais._tcp.local.";
@@ -92,7 +93,33 @@ pub fn iniciar(state: Arc<AppState>) {
         while let Ok(evento) = receptor.recv_async().await {
             if let ServiceEvent::ServiceResolved(info) = evento {
                 if let Some(descoberto) = converter(&info, estado_busca.identidade.peer_id()) {
+                    let nome_d = descoberto.nome.trim().to_string();
+                    let host_d = descoberto.host.clone();
+                    let porta_d = descoberto.porta;
                     estado_busca.atualizar_descoberto(descoberto);
+
+                    // Adiciona ou atualiza IP automaticamente na lista de conversas e conecta
+                    if !nome_d.is_empty()
+                        && !nome_d.eq_ignore_ascii_case(&estado_busca.nome_local())
+                    {
+                        let mudou = match estado_busca.db().contato(&nome_d) {
+                            Ok(Some(c)) => c.host != host_d || c.porta != porta_d,
+                            Ok(None) => true,
+                            Err(_) => false,
+                        };
+                        if mudou {
+                            if estado_busca.db().salvar_contato(&nome_d, &host_d, porta_d).is_ok() {
+                                estado_busca.emitir("contatos", json!({}));
+                            }
+                        }
+                        if !estado_busca.esta_online(&nome_d) {
+                            let st = estado_busca.clone();
+                            let alvo = nome_d.clone();
+                            tauri::async_runtime::spawn(async move {
+                                let _ = net::discar(st, alvo).await;
+                            });
+                        }
+                    }
                 }
             }
         }
