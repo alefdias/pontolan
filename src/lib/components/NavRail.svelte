@@ -2,6 +2,7 @@
   let {
     aba = 'chats',
     somAtivo = true,
+    temaEscuro = false,
     perdidas = 0,
     onAba = () => {},
     onDescobrir = () => {},
@@ -13,6 +14,7 @@
     onChamadas = () => {},
     onBusca = () => {},
     onSom = () => {},
+    onTema = () => {},
     onAjustes = () => {}
   } = $props()
 </script>
@@ -123,6 +125,18 @@
     </button>
     <button
       class="rail-btn"
+      onclick={onTema}
+      title={temaEscuro ? 'Mudar para modo claro' : 'Mudar para modo escuro'}
+      aria-label="Alternar tema claro/escuro"
+    >
+      {#if temaEscuro}
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      {:else}
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      {/if}
+    </button>
+    <button
+      class="rail-btn"
       onclick={onAjustes}
       title="Ajustes do sistema"
       aria-label="Ajustes do sistema"
@@ -196,6 +210,26 @@
     color: var(--accent);
     border-color: var(--accent);
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  }
+  :global(:root[data-theme='dark']) .rail {
+    background: #141416;
+    border-right-color: #27272a;
+  }
+  :global(:root[data-theme='dark']) .rail-name {
+    color: #e4e4e7;
+  }
+  :global(:root[data-theme='dark']) .rail-btn {
+    color: #a1a1aa;
+  }
+  :global(:root[data-theme='dark']) .rail-btn:hover {
+    background: #232329;
+    color: #f4f4f5;
+  }
+  :global(:root[data-theme='dark']) .rail-btn.ativo {
+    background: #27272a;
+    color: #60a5fa;
+    border-color: transparent;
+    box-shadow: none;
   }
   .rail-badge {
     position: absolute;

@@ -1,7 +1,7 @@
 ; Script do Instalador Windows (Inno Setup 6) — Cais Messenger
 
 #define MyAppName "PontoLAN"
-#define MyAppVersion "0.7.6"
+#define MyAppVersion "0.7.7"
 #define MyAppPublisher "Alef De Araujo Dias"
 #define MyAppExeName "cais-messenger.exe"
 

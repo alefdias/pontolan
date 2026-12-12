@@ -1,6 +1,6 @@
 [package]
 name = "cais-messenger"
-version = "0.7.6"
+version = "0.7.7"
 description = "Chat P2P para rede local — sem conta, sem servidor"
 authors = ["Cais"]
 edition = "2021"

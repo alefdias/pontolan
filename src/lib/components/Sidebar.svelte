@@ -122,7 +122,7 @@
       aria-label="Buscar contatos"
       autocomplete="off"
       spellcheck="false"
-      style="border-radius:10px;padding:9px 12px 9px 36px;background:#ffffff;border:1px solid var(--border)"
+      style="border-radius:10px;padding:9px 12px 9px 36px;background:var(--panel);border:1px solid var(--border)"
     />
   </div>
 
@@ -231,7 +231,7 @@
         value={meuStatus}
         onchange={mudarStatus}
         aria-label="Status do setor"
-        style="margin-top:2px;font-size:11px;padding:1px 4px;border-radius:5px;border:1px solid var(--border);background:#ffffff;color:var(--muted);width:fit-content"
+        style="margin-top:2px;font-size:11px;padding:1px 4px;border-radius:5px;border:1px solid var(--border);background:var(--panel);color:var(--muted);width:fit-content"
       >
         <option value="disponivel">Disponível</option>
         <option value="ocupado">Ocupado</option>

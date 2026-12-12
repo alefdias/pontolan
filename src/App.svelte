@@ -36,6 +36,16 @@
   let agendaAberta = $state(false)
   let configAberta = $state(false)
   let onboardingAberto = $state(false)
+  let temaEscuro = $state(localStorage.getItem('pontolan_theme') === 'dark')
+
+  $effect(() => {
+    document.documentElement.setAttribute('data-theme', temaEscuro ? 'dark' : 'light')
+  })
+
+  function alternarTema() {
+    temaEscuro = !temaEscuro
+    localStorage.setItem('pontolan_theme', temaEscuro ? 'dark' : 'light')
+  }
   let broadcastAberto = $state(false)
   let notasAberto = $state(false)
   let salasAberto = $state(false)
@@ -751,6 +761,8 @@
 <div class="app">
   <NavRail
     {somAtivo}
+    {temaEscuro}
+    onTema={alternarTema}
     perdidas={status?.chamadas_perdidas || 0}
     onChamadas={abrirChamadas}
     onBusca={abrirBusca}
