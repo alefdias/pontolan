@@ -123,7 +123,31 @@
       gap: 12px;
       margin-bottom: 14px;
     }
-    .hero-note { font-size: 12px; color: var(--muted); margin-bottom: 44px; }
+    .hero-note { font-size: 12px; color: var(--muted); margin-bottom: 22px; }
+    .theme-switch {
+      display: inline-flex;
+      gap: 6px;
+      margin-bottom: 18px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+    }
+    .theme-switch button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .theme-switch button.ativo {
+      background: var(--accent);
+      color: #ffffff;
+    }
     .hero-shot {
       max-width: 980px;
       margin: 0 auto;
@@ -344,8 +368,8 @@
         <a href="#telas">Telas</a>
         <a href="#faq">FAQ</a>
         <a href="sobre.html">Sobre</a>
-        <a class="btn btn-primary dl-auto" style="color:#ffffff" href="https://github.com/alefdias/pontolan/releases/latest/download/PontoLAN-Setup-0.7.6.exe">
-          Baixar <span class="ver-auto">v0.7.6</span>
+        <a class="btn btn-primary dl-auto" style="color:#ffffff" href="https://github.com/alefdias/pontolan/releases/latest/download/PontoLAN-Setup-0.8.2.exe">
+          Baixar <span class="ver-auto">v0.8.2</span>
         </a>
       </div>
     </div>
@@ -353,7 +377,7 @@
 
   <header class="hero">
     <div class="container">
-      <div class="badge">VERSÃO <span class="ver-auto">0.5.0</span> • WINDOWS 10/11 (64 BITS) • 100% REDE LOCAL</div>
+      <div class="badge">VERSÃO <span class="ver-auto">v0.8.2</span> • WINDOWS 10/11 (64 BITS) • 100% REDE LOCAL</div>
       <h1>Comunicação direta na sua <em>rede local</em> — sem servidor e sem mensalidade.</h1>
       <p>
         Chat instantâneo, envio de arquivos e prints, chamadas de vídeo em grupo, aviso geral
@@ -368,10 +392,14 @@
         </a>
       </div>
       <div class="hero-note">
-        Gratuito • Libera firewall automaticamente na instalação • Auto-update integrado
+        Gratuito • Libera firewall automaticamente na instalação • Auto-update integrado • Modo Claro & Escuro
+      </div>
+      <div class="theme-switch" role="tablist" aria-label="Alternar prévia entre Modo Claro e Modo Escuro">
+        <button id="btn-hero-light" type="button" class="ativo" onclick="trocarTemaHero('light')">☀️ Modo Claro</button>
+        <button id="btn-hero-dark" type="button" onclick="trocarTemaHero('dark')">🌙 Modo Escuro</button>
       </div>
       <div class="hero-shot">
-        <img src="assets/tela-chat.png" alt="Tela principal de conversa do PontoLAN" />
+        <img id="hero-shot-img" src="assets/tela-chat.png" alt="Tela principal de conversa do PontoLAN" />
       </div>
     </div>
   </header>
@@ -395,18 +423,18 @@
       <div class="feat-grid">
         <div class="feat-card">
           <div class="feat-icon">💬</div>
-          <h3>Chat P2P + Grupos de Chat</h3>
-          <p>Conversas 1-para-1 e salas por setor (#Geral, #Equipe) com fila offline automática, citações, edição, reações, emojis e respostas rápidas.</p>
+          <h3>Chat P2P, Áudio Rápido & Grupos</h3>
+          <p>Conversas 1-para-1 e salas por setor com mensagem de voz 🎙️, filtros rápidos (Online/Não lidas/⭐), enquetes, eventos, citações, edição e badge vermelho na barra de tarefas.</p>
         </div>
         <div class="feat-card">
           <div class="feat-icon">📎</div>
-          <h3>Arquivos, Pastas e Print Ctrl+V</h3>
-          <p>Arraste arquivos ou pastas inteiras direto para o contato, ou cole prints de tela com Ctrl+V com pré-visualização e validação SHA-256.</p>
+          <h3>Qualquer Arquivo, Pastas & Editor de Print</h3>
+          <p>Envie qualquer tipo de arquivo ou pasta inteira, ou cole prints com Ctrl+V para rabiscar e destacar erros antes de enviar — tudo salvo direto em Downloads.</p>
         </div>
         <div class="feat-card">
           <div class="feat-icon">🎥</div>
           <h3>Chamadas de Vídeo 1-para-1 e em Grupo</h3>
-          <p>Áudio e vídeo direto via WebRTC na LAN com latência mínima, compartilhamento de tela na chamada e suporte até para PCs sem câmera.</p>
+          <p>Áudio e vídeo direto via WebRTC na LAN encaixado no topo do chat, com compartilhamento de tela e suporte até para PCs sem câmera.</p>
         </div>
         <div class="feat-card">
           <div class="feat-icon">🖥️</div>
@@ -415,13 +443,13 @@
         </div>
         <div class="feat-card">
           <div class="feat-icon">🚨</div>
-          <h3>Aviso Geral & Alerta Urgente</h3>
-          <p>Envie comunicados em massa (Broadcast) ou dispare alertas urgentes destacados na tela até o setor clicar em "Ciente".</p>
+          <h3>Aviso Geral com Confirmação de Leitura</h3>
+          <p>Envie comunicados em massa (Broadcast) acompanhando em tempo real quem já confirmou a leitura, ou dispare alertas urgentes destacados na tela.</p>
         </div>
         <div class="feat-card">
-          <div class="feat-icon">📝</div>
-          <h3>Notas, Lembretes & Auto-Resposta</h3>
-          <p>Bloco de anotações salvas, lembretes com alarme, status Ausente/Ocupado com resposta automática e backup de contatos em 1 clique.</p>
+          <div class="feat-icon">🌙</div>
+          <h3>Modo Escuro, Foto de Perfil & Notas</h3>
+          <p>Alterne entre Modo Claro e Modo Escuro (Carbono Neutro) em 1 clique, sincronize foto de perfil pela rede, salve notas/lembretes e faça backup em 1 clique.</p>
         </div>
       </div>
     </div>
@@ -431,35 +459,42 @@
     <div class="container">
       <div class="sec-head">
         <h2>Veja o PontoLAN por dentro</h2>
-        <p>Capturas reais da interface limpa em tema claro. Clique em qualquer imagem para ampliar.</p>
+        <p>Capturas reais da interface em Modo Claro e Modo Escuro, com abas integradas na tela principal. Clique para ampliar.</p>
       </div>
       <div class="gallery-grid">
         <div class="shot-card" onclick="abrirZoom('assets/tela-chat.png')">
-          <img src="assets/tela-chat.png" alt="Conversa do PontoLAN" />
+          <img src="assets/tela-chat.png" alt="Conversa do PontoLAN no Modo Claro" />
           <div class="shot-cap">
-            <strong>Conversa completa na LAN</strong>
-            <span>Favoritos no topo, mensagem fixada, citações, arquivos e botões de voz/vídeo/acesso remoto.</span>
+            <strong>Conversa completa (Modo Claro)</strong>
+            <span>Filtros rápidos, mensagem de voz 🎙️, editor de print, arquivos, chamadas e acesso remoto.</span>
+          </div>
+        </div>
+        <div class="shot-card" onclick="abrirZoom('assets/tela-chat-dark.png')">
+          <img src="assets/tela-chat-dark.png" alt="Conversa do PontoLAN no Modo Escuro" />
+          <div class="shot-cap">
+            <strong>Modo Escuro (Carbono Neutro)</strong>
+            <span>Conforto visual para plantões e uso prolongado — alterne com 1 clique no menu esquerdo.</span>
           </div>
         </div>
         <div class="shot-card" onclick="abrirZoom('assets/tela-grupos.png')">
           <img src="assets/tela-grupos.png" alt="Grupos de Chat do PontoLAN" />
           <div class="shot-cap">
             <strong>Grupos de Chat (#Salas)</strong>
-            <span>Converse com toda a equipe ou crie salas separadas por setor sem servidor central.</span>
+            <span>Aba integrada na tela principal para conversar com toda a equipe ou por setor sem servidor.</span>
           </div>
         </div>
         <div class="shot-card" onclick="abrirZoom('assets/tela-broadcast.png')">
-          <img src="assets/tela-broadcast.png" alt="Broadcast do PontoLAN" />
+          <img src="assets/tela-broadcast.png" alt="Broadcast do PontoLAN com confirmação de leitura" />
           <div class="shot-cap">
-            <strong>Aviso Geral (Broadcast)</strong>
-            <span>Envie comunicados rápidos para todos os computadores online de uma só vez.</span>
+            <strong>Aviso Geral com Confirmação</strong>
+            <span>Envie comunicados para vários setores e acompanhe em tempo real quem já confirmou a leitura.</span>
           </div>
         </div>
         <div class="shot-card" onclick="abrirZoom('assets/tela-ajustes.png')">
           <img src="assets/tela-ajustes.png" alt="Ajustes do PontoLAN" />
           <div class="shot-cap">
-            <strong>Ajustes, Tema, Backup e Auto-Update</strong>
-            <span>Escolha a cor do tema, configure senha de acesso remoto, exporte backup e atualize com 1 clique.</span>
+            <strong>Foto de Perfil, Tema, Backup e Auto-Update</strong>
+            <span>Envie foto ou tire pela webcam, configure acesso remoto, exporte backup e atualize em 1 clique.</span>
           </div>
         </div>
         <div class="shot-card" onclick="abrirZoom('assets/tela-onboarding.png')">
@@ -580,17 +615,17 @@
   <section id="novidades">
     <div class="container">
       <div class="sec-head">
-        <h2>Novidades da versão <span class="ver-auto">v0.5.0</span></h2>
+        <h2>Novidades da versão <span class="ver-auto">v0.8.2</span></h2>
         <p>Evolução contínua com atualização automática integrada.</p>
       </div>
       <div class="changelog-box">
         <strong>Destaques mais recentes:</strong>
         <ul>
-          <li><strong>Grupos de Chat (#Salas):</strong> crie salas por setor para conversar com vários computadores ao mesmo tempo.</li>
-          <li><strong>Chamadas de vídeo em grupo + Compartilhar tela:</strong> reuniões rápidas na LAN com latência mínima.</li>
-          <li><strong>Acesso Remoto P2P:</strong> controle outro PC da rede por pedido de permissão ou senha fixa.</li>
-          <li><strong>Produtividade no chat:</strong> colar print com Ctrl+V, preview de imagens, responder citando, editar/apagar, encaminhar, favoritos, reações e respostas rápidas.</li>
-          <li><strong>Personalização & Auto-Update:</strong> cores de tema, resposta automática (Ausente/Ocupado), notas/lembretes e atualização em 1 clique.</li>
+          <li><strong>Modo Escuro (Carbono Neutro) + Abas integradas:</strong> visual redesenhado em Azul Royal com troca Claro/Escuro em 1 clique e navegação fluida sem janelas sobrepostas.</li>
+          <li><strong>Mensagem de voz (🎙️) & Editor de Print (Ctrl+V):</strong> grave áudios curtos direto no chat e rabisque/destaque prints antes de enviar.</li>
+          <li><strong>Aviso Geral com confirmação de leitura:</strong> acompanhe em tempo real quais computadores já leram e confirmaram seu comunicado.</li>
+          <li><strong>Badge numérico na Barra de Tarefas do Windows:</strong> contador vermelho no ícone do PontoLAN (estilo WhatsApp) e filtros rápidos (Todos, Online, Não lidas, ⭐).</li>
+          <li><strong>Foto de perfil sincronizada, Enquetes & Eventos:</strong> escolha ou tire foto pela webcam e crie votações/eventos interativos na rede local.</li>
         </ul>
       </div>
     </div>
@@ -636,8 +671,8 @@
           privadas e já ativa o auto-update para futuras versões.
         </p>
         <div class="hero-cta">
-          <a class="btn btn-primary dl-auto" href="https://github.com/alefdias/pontolan/releases/latest/download/PontoLAN-Setup-0.5.0.exe">
-            ⬇ Download Direto (PontoLAN <span class="ver-auto">v0.5.0</span>)
+          <a class="btn btn-primary dl-auto" href="https://github.com/alefdias/pontolan/releases/latest/download/PontoLAN-Setup-0.8.2.exe">
+            ⬇ Download Direto (PontoLAN <span class="ver-auto">v0.8.2</span>)
           </a>
         </div>
         <div class="cta-small">
@@ -661,6 +696,21 @@
     function abrirZoom(src) {
       document.getElementById('lightbox-img').src = src;
       document.getElementById('lightbox').classList.add('open');
+    }
+
+    function trocarTemaHero(modo) {
+      const img = document.getElementById('hero-shot-img');
+      const bLight = document.getElementById('btn-hero-light');
+      const bDark = document.getElementById('btn-hero-dark');
+      if (modo === 'dark') {
+        img.src = 'assets/tela-chat-dark.png';
+        bDark.classList.add('ativo');
+        bLight.classList.remove('ativo');
+      } else {
+        img.src = 'assets/tela-chat.png';
+        bLight.classList.add('ativo');
+        bDark.classList.remove('ativo');
+      }
     }
 
     // Download inteligente: detecta automaticamente a versão mais recente publicada
