@@ -99,8 +99,14 @@ pub fn run() {
                 }
             });
 
+            garantir_inicio_windows();
             configurar_janela(app)?;
             configurar_bandeja(app)?;
+            if let Some(janela) = app.get_webview_window("main") {
+                let _ = janela.unminimize();
+                let _ = janela.show();
+                let _ = janela.set_focus();
+            }
 
             Ok(())
         })
@@ -223,3 +229,29 @@ fn mostrar_janela(app: &tauri::AppHandle) {
 fn configurar_bandeja(_app: &tauri::App) -> Result<()> {
     Ok(())
 }
+
+#[cfg(windows)]
+fn garantir_inicio_windows() {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    if let Ok(exe) = std::env::current_exe() {
+        let valor = format!("\"{}\"", exe.to_string_lossy());
+        let _ = std::process::Command::new("reg")
+            .args([
+                "add",
+                r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
+                "/v",
+                "PontoLAN",
+                "/t",
+                "REG_SZ",
+                "/d",
+                &valor,
+                "/f",
+            ])
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn();
+    }
+}
+
+#[cfg(not(windows))]
+fn garantir_inicio_windows() {}

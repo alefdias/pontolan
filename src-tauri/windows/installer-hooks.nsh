@@ -3,6 +3,9 @@
 ; evita janelas de console/PowerShell ou duplicação no Painel de Controle.
 
 !macro NSIS_HOOK_POSTINSTALL
+  ; Garante que o PontoLAN sempre inicie junto com o Windows (todos os usuários)
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Run" "PontoLAN" '"$INSTDIR\cais-messenger.exe"'
+
   ; Se já existe o desinstalador do Inno Setup (unins000.exe), evita duplicar
   ; a entrada do PontoLAN em "Programas e Recursos" e deixa o Inno Setup no comando.
   IfFileExists "$INSTDIR\unins000.exe" 0 +3
@@ -21,7 +24,10 @@
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL
-  ; Remove as regras de firewall silenciosamente (sem abrir janela preta)
+  ; Remove inicialização automática e regras de firewall silenciosamente
+  DeleteRegValue HKLM "Software\Microsoft\Windows\CurrentVersion\Run" "PontoLAN"
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "PontoLAN"
   nsExec::Exec 'netsh advfirewall firewall delete rule name="PontoLAN"'
   nsExec::Exec 'netsh advfirewall firewall delete rule name="PontoLAN (app)"'
 !macroend
+
