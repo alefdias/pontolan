@@ -209,6 +209,57 @@ impl Store {
         Ok(contato)
     }
 
+    pub fn contato_por_fingerprint(&self, fp: &str) -> Result<Option<Contato>> {
+        if fp.trim().is_empty() {
+            return Ok(None);
+        }
+        let contato = self
+            .conn
+            .query_row(
+                "SELECT nome, host, porta, fingerprint, mac FROM contacts WHERE fingerprint = ?1 LIMIT 1",
+                [fp],
+                |r| {
+                    Ok(Contato {
+                        nome: r.get(0)?,
+                        host: r.get(1)?,
+                        porta: r.get::<_, i64>(2)? as u16,
+                        fingerprint: r.get(3)?,
+                        mac: r.get(4)?,
+                        presenca: None,
+                        online: false,
+                    })
+                },
+            )
+            .optional()?;
+        Ok(contato)
+    }
+
+    pub fn renomear_contato(&self, antigo: &str, novo: &str) -> Result<bool> {
+        let novo = novo.trim();
+        if antigo.is_empty() || novo.is_empty() || antigo == novo {
+            return Ok(false);
+        }
+        if self.contato(novo)?.is_some() {
+            return Ok(false);
+        }
+        let alterados = self.conn.execute(
+            "UPDATE contacts SET nome = ?2 WHERE nome = ?1",
+            params![antigo, novo],
+        )?;
+        if alterados == 0 {
+            return Ok(false);
+        }
+        self.conn.execute(
+            "UPDATE messages SET contato = ?2 WHERE contato = ?1",
+            params![antigo, novo],
+        )?;
+        self.conn.execute(
+            "UPDATE calls SET contato = ?2 WHERE contato = ?1",
+            params![antigo, novo],
+        )?;
+        Ok(true)
+    }
+
     pub fn salvar_contato(&self, nome: &str, host: &str, porta: u16) -> Result<()> {
         if nome.trim().is_empty() {
             return Err(anyhow::anyhow!("nome do contato vazio"));

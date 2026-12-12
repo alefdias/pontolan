@@ -225,6 +225,31 @@ impl AppState {
         }
     }
 
+    pub fn anunciar_nome(&self, novo: &str) {
+        for nome in self.online() {
+            self.enviar_json(&nome, &json!({ "type": "rename", "novo": novo }));
+        }
+    }
+
+    pub fn renomear_peer(&self, antigo: &str, novo: &str) -> bool {
+        if antigo == novo || novo.trim().is_empty() {
+            return false;
+        }
+        {
+            let mut peers = self.peers();
+            if let Some(p) = peers.remove(antigo) {
+                peers.insert(novo.to_string(), p);
+            }
+        }
+        {
+            let mut pres = self.presencas.write().unwrap_or_else(|e| e.into_inner());
+            if let Some(st) = pres.remove(antigo) {
+                pres.insert(novo.to_string(), st);
+            }
+        }
+        true
+    }
+
     /// Enfileira um JSON para o peer. Devolve `false` quando a máquina está offline.
     pub fn enviar_json(&self, nome: &str, valor: &Value) -> bool {
         let destino = {
@@ -598,14 +623,14 @@ where
         stream,
         chave_envio,
         chave_receb,
-        nome_remoto,
+        mut nome_remoto,
         conn_id,
         rx,
     } = sessao;
 
     let _ = loop_conexao(
         state.clone(),
-        nome_remoto.clone(),
+        &mut nome_remoto,
         sink,
         stream,
         chave_envio,
@@ -628,7 +653,20 @@ fn preparar_contato(
     fingerprint: &str,
     origem: Option<SocketAddr>,
 ) -> Result<()> {
-    let existente = state.db().contato(nome_remoto)?;
+    let mut existente = state.db().contato(nome_remoto)?;
+    if existente.is_none() && !fingerprint.is_empty() {
+        if let Some(antigo) = state.db().contato_por_fingerprint(fingerprint)? {
+            if antigo.nome != nome_remoto {
+                if state.db().renomear_contato(&antigo.nome, nome_remoto).unwrap_or(false) {
+                    state.emitir(
+                        "contato-renomeado",
+                        json!({ "antigo": antigo.nome, "novo": nome_remoto }),
+                    );
+                    existente = state.db().contato(nome_remoto)?;
+                }
+            }
+        }
+    }
     if existente.is_none() {
         if let Some(endereco) = origem {
             state.db().salvar_contato(
@@ -663,7 +701,7 @@ fn preparar_contato(
 
 async fn loop_conexao<S>(
     state: Arc<AppState>,
-    nome_remoto: String,
+    nome_remoto: &mut String,
     mut sink: SinkWs<S>,
     mut stream: StreamWs<S>,
     chave_envio: [u8; 32],
@@ -690,7 +728,25 @@ where
                                     Ok(v) => v,
                                     Err(_) => continue,
                                 };
-                                let respostas = tratar_interno(&state, &nome_remoto, &interno).await;
+                                if interno.get("type").and_then(Value::as_str) == Some("rename") {
+                                    if let Some(novo) = interno.get("novo").and_then(Value::as_str) {
+                                        let novo = novo.trim();
+                                        if !novo.is_empty() && novo != nome_remoto.as_str() {
+                                            let antigo = nome_remoto.clone();
+                                            if state.db().renomear_contato(&antigo, novo).unwrap_or(false) {
+                                                state.renomear_peer(&antigo, novo);
+                                                *nome_remoto = novo.to_string();
+                                                state.emitir(
+                                                    "contato-renomeado",
+                                                    json!({ "antigo": antigo, "novo": novo }),
+                                                );
+                                                state.emitir("contatos", json!({}));
+                                            }
+                                        }
+                                    }
+                                    continue;
+                                }
+                                let respostas = tratar_interno(&state, nome_remoto.as_str(), &interno).await;
                                 for resposta in respostas {
                                     enviar_seguro(&mut sink, &chave_envio, &resposta).await?;
                                 }

@@ -645,6 +645,25 @@
       cancelamentos.push(await listen('contatos', () => vivo && carregarBase()))
 
       cancelamentos.push(
+        await listen('contato-renomeado', async (e) => {
+          if (!vivo) return
+          const { antigo, novo } = e.payload || {}
+          if (antigo && novo) {
+            if (avatares[antigo]) {
+              const copia = { ...avatares, [novo]: avatares[antigo] }
+              delete copia[antigo]
+              avatares = copia
+              localStorage.setItem('pontolan_avatares', JSON.stringify(copia))
+            }
+            if (atual === antigo) {
+              atual = novo
+            }
+            await carregarBase()
+          }
+        })
+      )
+
+      cancelamentos.push(
         await listen('descobertos', (e) => {
           if (vivo && Array.isArray(e.payload?.peers)) descobertos = e.payload.peers
         })

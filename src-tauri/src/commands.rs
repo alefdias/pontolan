@@ -533,6 +533,7 @@ pub fn update_settings(state: Estado<'_>, nome: String) -> Res<()> {
 
     state.db().definir_config("nome", &limpo).map_err(erro)?;
     state.definir_nome(&limpo);
+    state.anunciar_nome(&limpo);
 
     let st = state.inner().clone();
     discovery::reanunciar(&st);
