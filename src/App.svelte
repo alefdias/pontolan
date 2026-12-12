@@ -2,6 +2,8 @@
   import { onMount } from 'svelte'
   import { listen } from '@tauri-apps/api/event'
   import { getCurrentWebview } from '@tauri-apps/api/webview'
+  import { getCurrentWindow } from '@tauri-apps/api/window'
+  import { Image as TauriImage } from '@tauri-apps/api/image'
   import { check } from '@tauri-apps/plugin-updater'
   import { relaunch } from '@tauri-apps/plugin-process'
   import Sidebar from './lib/components/Sidebar.svelte'
@@ -574,6 +576,11 @@
               if (quemEnviou !== atual) {
                 mostrarNotifMensagem(quemEnviou, previa)
               }
+              try {
+                const win = getCurrentWindow()
+                const focada = await win.isFocused()
+                if (!focada) await win.requestUserAttention(1)
+              } catch {}
               notificar(`PontoLAN — ${quemEnviou}`, previa)
             }
             // Auto-resposta quando Ausente ou Ocupado (max 1x a cada 5 min por contato)
@@ -820,6 +827,50 @@
     }
   })
 
+  const totalNaoLidas = $derived(
+    conversas.reduce((acc, c) => acc + (c.nao_lidas || 0), 0)
+  )
+
+  async function atualizarBadgeBarraTarefas(qtd) {
+    try {
+      const win = getCurrentWindow()
+      await win.setTitle(qtd > 0 ? `(${qtd}) PontoLAN` : 'PontoLAN')
+      if (qtd <= 0) {
+        await win.setOverlayIcon(null)
+        return
+      }
+      const size = 32
+      const canvas = document.createElement('canvas')
+      canvas.width = size
+      canvas.height = size
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      // Círculo vermelho vibrante com borda branca (estilo WhatsApp no Windows)
+      ctx.beginPath()
+      ctx.arc(size / 2, size / 2, size / 2 - 1, 0, Math.PI * 2)
+      ctx.fillStyle = '#dc2626'
+      ctx.fill()
+      ctx.lineWidth = 2.5
+      ctx.strokeStyle = '#ffffff'
+      ctx.stroke()
+      const label = qtd > 9 ? '9+' : String(qtd)
+      ctx.fillStyle = '#ffffff'
+      ctx.font = `bold ${label.length > 1 ? 15 : 19}px Segoe UI, Arial, sans-serif`
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText(label, size / 2, size / 2 + 1)
+      const imgData = ctx.getImageData(0, 0, size, size)
+      const icon = await TauriImage.new(new Uint8Array(imgData.data), size, size)
+      await win.setOverlayIcon(icon)
+    } catch {
+      // fora do Windows/Tauri, mantém apenas o título se disponível
+    }
+  }
+
+  $effect(() => {
+    atualizarBadgeBarraTarefas(totalNaoLidas)
+  })
+
   const contatoAtual = $derived(
     conversas.find((c) => c.nome === atual) || contatos.find((c) => c.nome === atual) || null
   )
@@ -835,6 +886,7 @@
     {somAtivo}
     {temaEscuro}
     onTema={alternarTema}
+    naoLidas={totalNaoLidas}
     perdidas={status?.chamadas_perdidas || 0}
     onAba={() => fecharTodasAbas()}
     onChamadas={() => abrirAba('chamadas')}

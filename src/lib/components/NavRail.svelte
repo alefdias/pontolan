@@ -3,6 +3,7 @@
     aba = 'chats',
     somAtivo = true,
     temaEscuro = false,
+    naoLidas = 0,
     perdidas = 0,
     onAba = () => {},
     onDescobrir = () => {},
@@ -40,6 +41,9 @@
       aria-label="Todas as conversas"
     >
       <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      {#if naoLidas > 0}
+        <span class="rail-badge">{naoLidas > 9 ? '9+' : naoLidas}</span>
+      {/if}
     </button>
     <button
       class="rail-btn"
