@@ -1,7 +1,7 @@
 ; Script do Instalador Windows (Inno Setup 6) — Cais Messenger
 
 #define MyAppName "PontoLAN"
-#define MyAppVersion "0.8.0"
+#define MyAppVersion "0.8.1"
 #define MyAppPublisher "Alef De Araujo Dias"
 #define MyAppExeName "cais-messenger.exe"
 
@@ -58,7 +58,47 @@ Filename: "netsh"; Parameters: "advfirewall firewall add rule name=""PontoLAN (a
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
-; Remove as duas regras de firewall criadas na instalação (sem falhar se não existirem)
+; Remove as duas regras de firewall criadas na instalação (sem abrir janela preta)
 Filename: "netsh"; Parameters: "advfirewall firewall delete rule name=""PontoLAN"""; Flags: runhidden waituntilterminated; RunOnceId: "RemoveFirewallRule"
 Filename: "netsh"; Parameters: "advfirewall firewall delete rule name=""PontoLAN (app)"""; Flags: runhidden waituntilterminated; RunOnceId: "RemoveFirewallAppRule"
+
+[Code]
+function InitializeUninstall(): Boolean;
+var
+  Resposta: Integer;
+begin
+  Result := True;
+  if not UninstallSilent then
+  begin
+    Resposta := MsgBox(
+      'Sentiremos sua falta!' + #13#10 + #13#10 +
+      'Antes de remover o PontoLAN, lembre-se de que ele é 100% gratuito, privado, funciona direto na rede local sem internet e não coleta nenhum dado seu.' + #13#10 + #13#10 +
+      'Se algo não funcionou como esperado, vale a pena clicar em "Verificar atualização" nos Ajustes do app antes de desinstalar.' + #13#10 + #13#10 +
+      'Tem certeza de que deseja desinstalar o PontoLAN deste computador?',
+      mbConfirmation,
+      MB_YESNO or MB_DEFBUTTON2
+    );
+    if Resposta <> IDYES then
+      Result := False;
+  end;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usPostUninstall then
+  begin
+    // Limpa eventual entrada antiga do NSIS para não sobrar resquício no Painel de Controle
+    RegDeleteKeyIncludingSubkeys(HKLM, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\PontoLAN');
+    RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\PontoLAN');
+    if not UninstallSilent then
+    begin
+      MsgBox(
+        'O PontoLAN foi removido deste computador e as regras de firewall foram limpas com segurança.' + #13#10 + #13#10 +
+        'Sempre que precisar conversar na rede local com privacidade, estaremos por aqui!',
+        mbInformation,
+        MB_OK
+      );
+    end;
+  end;
+end;
 
