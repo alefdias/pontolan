@@ -295,7 +295,7 @@
     bottom: 16px;
     right: 16px;
     background: #ffffff;
-    border: 2px solid #0dbd8b;
+    border: 2px solid var(--accent);
     border-radius: 10px;
     padding: 10px 16px;
     display: flex;
@@ -317,7 +317,7 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .btn-ok { background: #0dbd8b; color: #ffffff; }
+  .btn-ok { background: var(--accent); color: #ffffff; }
   .btn-cancel { background: #e2e8f0; color: #0f172a; }
   .btn-danger { background: #dc2626; color: #ffffff; }
 </style>

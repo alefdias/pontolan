@@ -119,14 +119,20 @@
     updateDisponivel = null
   }
 
-  // Restaura cor de tema salva
+  // Garante o tema Azul (#2563eb) como padrão em instalações novas e atualizadas
   try {
-    const cor = localStorage.getItem('pontolan_accent')
-    const corStrong = localStorage.getItem('pontolan_accent_strong')
-    const corSoft = localStorage.getItem('pontolan_accent_soft')
-    if (cor) document.documentElement.style.setProperty('--accent', cor)
-    if (corStrong) document.documentElement.style.setProperty('--accent-strong', corStrong)
-    if (corSoft) document.documentElement.style.setProperty('--accent-soft', corSoft)
+    if (!localStorage.getItem('pontolan_accent_default_blue')) {
+      localStorage.removeItem('pontolan_accent')
+      localStorage.removeItem('pontolan_accent_strong')
+      localStorage.removeItem('pontolan_accent_soft')
+      localStorage.setItem('pontolan_accent_default_blue', '1')
+    }
+    const cor = localStorage.getItem('pontolan_accent') || '#2563eb'
+    const corStrong = localStorage.getItem('pontolan_accent_strong') || '#4f46e5'
+    const corSoft = localStorage.getItem('pontolan_accent_soft') || 'rgba(37, 99, 235, 0.12)'
+    document.documentElement.style.setProperty('--accent', cor)
+    document.documentElement.style.setProperty('--accent-strong', corStrong)
+    document.documentElement.style.setProperty('--accent-soft', corSoft)
   } catch {}
 
   function onTeclaGlobal(e) {
@@ -1041,7 +1047,7 @@
       <div style="display:flex;justify-content:flex-end">
         <button
           onclick={confirmarUrgente}
-          style="background:#0dbd8b;color:#ffffff;border:none;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer"
+          style="background:var(--accent);color:#ffffff;border:none;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer"
         >
           ✅ Ciente
         </button>

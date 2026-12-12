@@ -100,14 +100,15 @@
   }
 
   const coresTema = [
-    { nome: 'Verde', hex: '#0dbd8b', strong: '#059669', soft: 'rgba(13, 189, 139, 0.12)' },
-    { nome: 'Azul', hex: '#2563eb', strong: '#1d4ed8', soft: 'rgba(37, 99, 235, 0.12)' },
+    { nome: 'Azul (Padrão)', hex: '#2563eb', strong: '#4f46e5', soft: 'rgba(37, 99, 235, 0.12)' },
     { nome: 'Roxo', hex: '#7c3aed', strong: '#6d28d9', soft: 'rgba(124, 58, 237, 0.12)' },
+    { nome: 'Verde', hex: '#0dbd8b', strong: '#059669', soft: 'rgba(13, 189, 139, 0.12)' },
     { nome: 'Laranja', hex: '#ea580c', strong: '#c2410c', soft: 'rgba(234, 88, 12, 0.12)' }
   ]
 
   function escolherCor(c) {
     corTema = c.hex
+    localStorage.setItem('pontolan_accent_default_blue', '1')
     localStorage.setItem('pontolan_accent', c.hex)
     localStorage.setItem('pontolan_accent_strong', c.strong)
     localStorage.setItem('pontolan_accent_soft', c.soft)

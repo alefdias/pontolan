@@ -508,7 +508,8 @@
     opacity: 0.45;
     cursor: not-allowed;
   }
-  .btn-ok { background: #0dbd8b; color: #ffffff; }
+  .btn-ok { background: var(--accent); color: #ffffff; }
   .btn-cancel, .btn-ctrl { background: #e2e8f0; color: #0f172a; }
   .btn-danger { background: #dc2626; color: #ffffff; }
 </style>
+

@@ -462,7 +462,7 @@
     font-weight: 600;
   }
   .call-status {
-    color: #0dbd8b;
+    color: var(--accent);
     font-size: 0.9rem;
   }
   .call-title {
@@ -496,7 +496,7 @@
     bottom: 12px;
     width: 180px;
     border-radius: 8px;
-    border: 2px solid #0dbd8b;
+    border: 2px solid var(--accent);
     background: #171e28;
   }
   .call-actions {
@@ -514,7 +514,7 @@
     color: #f3f6fa;
   }
   .btn-accept {
-    background: #0dbd8b;
+    background: var(--accent);
     color: #0b0f14;
   }
   .btn-accept:disabled {
