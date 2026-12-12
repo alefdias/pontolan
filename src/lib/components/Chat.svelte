@@ -214,6 +214,177 @@
     return /\.(png|jpe?g|gif|webp|bmp)$/.test(n) && !!arq?.caminho
   }
 
+  function ehAudio(arq) {
+    const n = (arq?.nome || arq?.caminho || '').toLowerCase()
+    return /\.(webm|ogg|mp3|wav|m4a)$/.test(n) && !!arq?.caminho
+  }
+
+  // --- Gravação de áudio (mensagem de voz) ---
+  let gravandoAudio = $state(false)
+  let segundosAudio = $state(0)
+  let mediaRecorder = null
+  let audioStream = null
+  let audioChunks = []
+  let audioTimer = null
+  let audioCancelado = false
+
+  function fmtTempo(s) {
+    const m = Math.floor(s / 60)
+    const r = s % 60
+    return `${m}:${String(r).padStart(2, '0')}`
+  }
+
+  async function iniciarGravacao() {
+    if (gravandoAudio || !nome) return
+    try {
+      audioStream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      audioChunks = []
+      audioCancelado = false
+      const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : ''
+      mediaRecorder = mime ? new MediaRecorder(audioStream, { mimeType: mime }) : new MediaRecorder(audioStream)
+      mediaRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) audioChunks.push(ev.data)
+      }
+      mediaRecorder.onstop = async () => {
+        clearInterval(audioTimer)
+        audioTimer = null
+        audioStream?.getTracks().forEach((t) => t.stop())
+        audioStream = null
+        gravandoAudio = false
+        segundosAudio = 0
+        if (audioCancelado || audioChunks.length === 0) return
+        try {
+          const blob = new Blob(audioChunks, { type: mediaRecorder?.mimeType || 'audio/webm' })
+          const buf = await blob.arrayBuffer()
+          const caminho = await api.salvarAudio(Array.from(new Uint8Array(buf)))
+          await onarquivo(caminho)
+        } catch {}
+      }
+      mediaRecorder.start()
+      gravandoAudio = true
+      segundosAudio = 0
+      audioTimer = setInterval(() => {
+        segundosAudio += 1
+      }, 1000)
+    } catch {
+      alert('Não foi possível acessar o microfone neste computador.')
+    }
+  }
+
+  function cancelarGravacao() {
+    audioCancelado = true
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop()
+    } else {
+      gravandoAudio = false
+      segundosAudio = 0
+    }
+  }
+
+  function enviarGravacao() {
+    audioCancelado = false
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop()
+    }
+  }
+
+  // --- Editor rápido de print (Ctrl+V com rabisco) ---
+  let printEditorAberto = $state(false)
+  let printCanvas = $state(null)
+  let printCor = $state('#ef4444')
+  let printImgOrig = null
+  let desenhando = false
+  let enviandoPrint = $state(false)
+
+  function desenharBasePrint() {
+    if (!printCanvas || !printImgOrig) return
+    const ctx = printCanvas.getContext('2d')
+    const maxW = 820
+    const maxH = 520
+    const scale = Math.min(1, maxW / printImgOrig.width, maxH / printImgOrig.height)
+    printCanvas.width = Math.round(printImgOrig.width * scale)
+    printCanvas.height = Math.round(printImgOrig.height * scale)
+    ctx.clearRect(0, 0, printCanvas.width, printCanvas.height)
+    ctx.drawImage(printImgOrig, 0, 0, printCanvas.width, printCanvas.height)
+  }
+
+  function posCanvas(e) {
+    const r = printCanvas.getBoundingClientRect()
+    return {
+      x: ((e.clientX - r.left) * printCanvas.width) / r.width,
+      y: ((e.clientY - r.top) * printCanvas.height) / r.height
+    }
+  }
+
+  function iniciarRabisco(e) {
+    if (!printCanvas) return
+    desenhando = true
+    const ctx = printCanvas.getContext('2d')
+    const p = posCanvas(e)
+    ctx.strokeStyle = printCor
+    ctx.lineWidth = 4
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.beginPath()
+    ctx.moveTo(p.x, p.y)
+  }
+
+  function moverRabisco(e) {
+    if (!desenhando || !printCanvas) return
+    const ctx = printCanvas.getContext('2d')
+    const p = posCanvas(e)
+    ctx.lineTo(p.x, p.y)
+    ctx.stroke()
+  }
+
+  function pararRabisco() {
+    desenhando = false
+  }
+
+  function fecharEditorPrint() {
+    printEditorAberto = false
+    printImgOrig = null
+  }
+
+  async function confirmarEnvioPrint() {
+    if (!printCanvas || enviandoPrint) return
+    enviandoPrint = true
+    try {
+      const blob = await new Promise((res) => printCanvas.toBlob(res, 'image/png'))
+      if (blob) {
+        const buf = await blob.arrayBuffer()
+        const caminho = await api.salvarPrint(Array.from(new Uint8Array(buf)))
+        await onarquivo(caminho)
+      }
+      fecharEditorPrint()
+    } catch {
+      // ignora
+    } finally {
+      enviandoPrint = false
+    }
+  }
+
+  // --- Confirmação de leitura em Avisos Gerais (Broadcast) ---
+  function parseAviso(txt) {
+    const linhas = (txt || '').split('\n')
+    const m = linhas[0]?.match(/^📢 \[AVISO:([^\]]+)\]$/)
+    if (!m) return null
+    return { id: m[1], corpo: linhas.slice(1).join('\n').trim() }
+  }
+
+  const avisosConfirmados = $derived.by(() => {
+    const s = new Set()
+    for (const m of mensagens) {
+      const mo = (m.texto || '').match(/^\[aviso-ok:([^\]]+)\]$/)
+      if (mo) s.add(mo[1])
+    }
+    return s
+  })
+
+  function confirmarLeituraAviso(avisoId) {
+    onenviar(`[aviso-ok:${avisoId}]`)
+  }
+
   function urlImagem(caminho) {
     try {
       return convertFileSrc(caminho)
@@ -259,11 +430,16 @@
         e.preventDefault()
         const file = item.getAsFile()
         if (!file) return
-        try {
-          const buf = await file.arrayBuffer()
-          const caminho = await api.salvarPrint(Array.from(new Uint8Array(buf)))
-          await onarquivo(caminho)
-        } catch {}
+        const url = URL.createObjectURL(file)
+        const img = new Image()
+        img.onload = async () => {
+          URL.revokeObjectURL(url)
+          printImgOrig = img
+          printEditorAberto = true
+          await tick()
+          desenharBasePrint()
+        }
+        img.src = url
         return
       }
     }
@@ -302,6 +478,16 @@
     const saida = []
     let ultimo = null
     for (const m of mensagens) {
+      const t = m.texto || ''
+      if (
+        /^\[aviso-ok:[^\]]+\]$/.test(t) ||
+        /^\[vote:[^:]+:\d+\]$/.test(t) ||
+        /^\[rsvp:[^:]+:(sim|nao)\]$/.test(t) ||
+        /^\[edit:[^:]+:[\s\S]+\]$/.test(t) ||
+        /^\[del:[^\]]+\]$/.test(t)
+      ) {
+        continue
+      }
       const d = chaveDia(m.ts)
       if (d !== ultimo) {
         saida.push({ tipo: 'dia', chave: `dia:${d}`, titulo: dia(m.ts) })
@@ -640,6 +826,11 @@
                     class="msg-img-preview"
                     onclick={() => (imagemAmpliada = urlImagem(m.arquivo.caminho))}
                   />
+                {:else if ehAudio(m.arquivo)}
+                  <div class="msg-audio-wrap">
+                    <span style="font-size:12px;font-weight:600">🎙️ Mensagem de voz</span>
+                    <audio controls src={urlImagem(m.arquivo.caminho)} class="msg-audio"></audio>
+                  </div>
                 {/if}
                 <div class="arquivo-card">
                   <div class="arquivo-icone">📄</div>
@@ -732,6 +923,33 @@
                       ❌ Não ({naos})
                     </button>
                   </div>
+                </div>
+              {:else if parseAviso(m.texto)}
+                {@const av = parseAviso(m.texto)}
+                {@const confirmado = avisosConfirmados.has(av.id)}
+                <div class="aviso-card">
+                  <div class="aviso-head">📢 Aviso Geral</div>
+                  <div class="msg-texto">{av.corpo}</div>
+                  {#if m.direcao === 'recebida'}
+                    <div style="margin-top:8px">
+                      {#if confirmado}
+                        <span class="aviso-ok-badge">✓ Leitura confirmada</span>
+                      {:else}
+                        <button
+                          type="button"
+                          class="btn primario"
+                          style="padding:5px 10px;font-size:12px"
+                          onclick={() => confirmarLeituraAviso(av.id)}
+                        >
+                          ✅ Confirmar leitura
+                        </button>
+                      {/if}
+                    </div>
+                  {:else if confirmado}
+                    <div style="margin-top:6px">
+                      <span class="aviso-ok-badge">✓ Confirmado por {nome}</span>
+                    </div>
+                  {/if}
                 </div>
               {:else if ((edicoesPorMsg[m.id] ?? m.texto) || '').startsWith('> ')}
                 {@const linhas = ((edicoesPorMsg[m.id] ?? m.texto) || '').split('\n')}
@@ -929,25 +1147,49 @@
       >
         🚨
       </button>
-      <textarea
-        bind:this={area}
-        value={texto}
-        oninput={aoDigitar}
-        onkeydown={tecla}
-        onpaste={aoColar}
-        placeholder={`Mensagem para ${nome} (Ctrl+V para colar print)`}
-        rows="1"
-        aria-label="Mensagem"
-      ></textarea>
-      <button
-        type="submit"
-        class="btn-enviar"
-        disabled={!texto.trim() || enviando}
-        title="Enviar"
-        aria-label="Enviar mensagem"
-      >
-        ➤
-      </button>
+      {#if gravandoAudio}
+        <div class="rec-bar">
+          <span class="rec-dot"></span>
+          <span>Gravando áudio · <strong>{fmtTempo(segundosAudio)}</strong></span>
+          <button type="button" class="btn-ghost" onclick={cancelarGravacao} style="padding:4px 10px;font-size:12px">
+            Cancelar
+          </button>
+          <button type="button" class="btn primario" onclick={enviarGravacao} style="padding:4px 12px;font-size:12px">
+            Enviar áudio
+          </button>
+        </div>
+      {:else}
+        <textarea
+          bind:this={area}
+          value={texto}
+          oninput={aoDigitar}
+          onkeydown={tecla}
+          onpaste={aoColar}
+          placeholder={`Mensagem para ${nome} (Ctrl+V para colar print)`}
+          rows="1"
+          aria-label="Mensagem"
+        ></textarea>
+        {#if !texto.trim()}
+          <button
+            type="button"
+            class="btn-anexo"
+            onclick={iniciarGravacao}
+            title="Gravar mensagem de voz"
+            aria-label="Gravar áudio"
+          >
+            🎙️
+          </button>
+        {/if}
+        <button
+          type="submit"
+          class="btn-enviar"
+          disabled={!texto.trim() || enviando}
+          title="Enviar"
+          aria-label="Enviar mensagem"
+        >
+          ➤
+        </button>
+      {/if}
     </form>
   {/if}
 </section>
@@ -959,9 +1201,100 @@
   </div>
 {/if}
 
+{#if printEditorAberto}
+  <div class="overlay" role="presentation">
+    <div class="modal" style="max-width:880px">
+      <header class="modal-head">
+        <h3>✏️ Editar print antes de enviar</h3>
+        <button class="icon" onclick={fecharEditorPrint} aria-label="Fechar">✕</button>
+      </header>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;align-items:center">
+        <div style="display:flex;align-items:center;gap:8px;width:100%;flex-wrap:wrap">
+          <span style="font-size:12px;color:var(--muted)">Rabiscar com:</span>
+          {#each ['#ef4444', '#facc15', '#3b82f6', '#22c55e'] as cor (cor)}
+            <button
+              type="button"
+              onclick={() => (printCor = cor)}
+              aria-label={`Cor ${cor}`}
+              style="width:24px;height:24px;border-radius:999px;background:{cor};border:{printCor === cor ? '3px solid var(--text)' : '2px solid var(--border)'};cursor:pointer"
+            ></button>
+          {/each}
+          <button type="button" class="btn-ghost" onclick={desenharBasePrint} style="margin-left:auto;padding:5px 10px;font-size:12px">
+            ↺ Limpar rabiscos
+          </button>
+        </div>
+        <canvas
+          bind:this={printCanvas}
+          onpointerdown={iniciarRabisco}
+          onpointermove={moverRabisco}
+          onpointerup={pararRabisco}
+          onpointerleave={pararRabisco}
+          style="max-width:100%;border-radius:10px;border:1px solid var(--border);cursor:crosshair;touch-action:none"
+        ></canvas>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" class="btn-ghost" onclick={fecharEditorPrint}>Cancelar</button>
+        <button type="button" class="btn primario" onclick={confirmarEnvioPrint} disabled={enviandoPrint}>
+          {enviandoPrint ? 'Enviando...' : '➤ Enviar print'}
+        </button>
+      </footer>
+    </div>
+  </div>
+{/if}
+
 <style>
   .bubble {
     position: relative;
+  }
+  .msg-audio-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .msg-audio {
+    width: 240px;
+    max-width: 100%;
+    height: 36px;
+  }
+  .rec-bar {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--danger);
+    font-size: 13px;
+  }
+  .rec-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--danger);
+    flex-shrink: 0;
+  }
+  .aviso-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .aviso-head {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.85;
+  }
+  .aviso-ok-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.16);
+    color: #16a34a;
   }
   .msg-hover-bar {
     position: absolute;

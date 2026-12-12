@@ -23,6 +23,7 @@ export const api = {
   configurar: (nome) => invoke('update_settings', { nome }),
   enviarArquivo: (nome, caminho) => invoke('send_file', { nome, caminho }),
   salvarPrint: (bytes) => invoke('save_clipboard_image', { bytes }),
+  salvarAudio: (bytes) => invoke('save_voice_note', { bytes }),
   abrirArquivo: (caminho) => invoke('open_file', { caminho }),
   abrirPasta: (caminho) => invoke('open_folder', { caminho }),
   limparConversa: (nome) => invoke('clear_conversation', { nome }),

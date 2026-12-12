@@ -59,13 +59,18 @@
     localStorage.setItem("pontolan_status", meuStatus);
   }
   let filtro = $state("");
+  let abaFiltro = $state("todos"); // 'todos' | 'online' | 'nao_lidas' | 'favoritos'
 
   const visiveis = $derived(
-    filtro.trim()
-      ? conversas.filter((c) =>
-          c.nome.toLowerCase().includes(filtro.trim().toLowerCase()),
-        )
-      : conversas,
+    conversas.filter((c) => {
+      if (abaFiltro === "online" && !c.online) return false;
+      if (abaFiltro === "nao_lidas" && !(c.nao_lidas > 0)) return false;
+      if (abaFiltro === "favoritos" && !favoritos.includes(c.nome)) return false;
+      if (filtro.trim() && !c.nome.toLowerCase().includes(filtro.trim().toLowerCase())) {
+        return false;
+      }
+      return true;
+    }),
   );
 
   const nomeSelf = $derived(status?.nome || "esta máquina");
@@ -124,6 +129,42 @@
       spellcheck="false"
       style="border-radius:10px;padding:9px 12px 9px 36px;background:var(--panel);border:1px solid var(--border)"
     />
+  </div>
+
+  <div class="filtros-rapidos" role="tablist" aria-label="Filtrar conversas">
+    <button
+      type="button"
+      class="filtro-pill"
+      class:ativo={abaFiltro === "todos"}
+      onclick={() => (abaFiltro = "todos")}
+    >
+      Todos
+    </button>
+    <button
+      type="button"
+      class="filtro-pill"
+      class:ativo={abaFiltro === "online"}
+      onclick={() => (abaFiltro = "online")}
+    >
+      Online
+    </button>
+    <button
+      type="button"
+      class="filtro-pill"
+      class:ativo={abaFiltro === "nao_lidas"}
+      onclick={() => (abaFiltro = "nao_lidas")}
+    >
+      Não lidas
+    </button>
+    <button
+      type="button"
+      class="filtro-pill"
+      class:ativo={abaFiltro === "favoritos"}
+      onclick={() => (abaFiltro = "favoritos")}
+      title="Favoritos"
+    >
+      ⭐
+    </button>
   </div>
 
   {#if descobertos.length > 0}
@@ -245,3 +286,32 @@
     ></span>
   </div>
 </aside>
+
+<style>
+  .filtros-rapidos {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 16px 10px;
+  }
+  .filtro-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .filtro-pill:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+  .filtro-pill.ativo {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+</style>

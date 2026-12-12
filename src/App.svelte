@@ -533,6 +533,25 @@
           if (!vivo) return
           if (e.payload?.direcao === 'recebida') {
             const txt = e.payload?.texto || ''
+            const matchAvisoOk = txt.match(/^\[aviso-ok:([^\]]+)\]$/)
+            if (matchAvisoOk) {
+              const avId = matchAvisoOk[1]
+              const quem = e.payload?.contato || ''
+              if (quem) {
+                try {
+                  const lista = JSON.parse(localStorage.getItem('pontolan_broadcasts') || '[]')
+                  if (Array.isArray(lista)) {
+                    const atualizada = lista.map((item) =>
+                      item.id === avId && !item.confirmados.includes(quem)
+                        ? { ...item, confirmados: [...item.confirmados, quem] }
+                        : item
+                    )
+                    localStorage.setItem('pontolan_broadcasts', JSON.stringify(atualizada))
+                    window.dispatchEvent(new Event('pontolan-broadcast-lido'))
+                  }
+                } catch {}
+              }
+            }
             const matchGrupo = txt.match(/^\[grupo:([^\]]+)\]\s*(.*)$/s)
             if (matchGrupo) {
               registrarMsgGrupo({
@@ -548,11 +567,11 @@
               if (somAtivo) tocarSom('urgente')
               alertaUrgente = { contato: e.payload?.contato || 'Setor', texto: txt }
               notificar(`🚨 URGENTE — ${e.payload?.contato || ''}`, txt)
-            } else {
+            } else if (!/^\[(react|edit|del|vote|rsvp|aviso-ok):/.test(txt)) {
               if (somAtivo) tocarSom('receber')
               const previa = txt || e.payload?.arquivo?.nome || 'Novo arquivo recebido'
               const quemEnviou = e.payload?.contato || 'Nova mensagem'
-              if (quemEnviou !== atual && !/^\[(react|edit|del):/.test(txt)) {
+              if (quemEnviou !== atual) {
                 mostrarNotifMensagem(quemEnviou, previa)
               }
               notificar(`PontoLAN — ${quemEnviou}`, previa)

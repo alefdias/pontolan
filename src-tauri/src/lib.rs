@@ -119,6 +119,7 @@ pub fn run() {
             commands::remote_signal,
             commands::remote_input,
             commands::save_clipboard_image,
+            commands::save_voice_note,
             commands::open_file,
             commands::open_folder,
             commands::clear_conversation,

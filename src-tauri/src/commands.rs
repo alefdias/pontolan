@@ -278,6 +278,16 @@ pub fn save_clipboard_image(bytes: Vec<u8>) -> Res<String> {
 }
 
 #[tauri::command]
+pub fn save_voice_note(bytes: Vec<u8>) -> Res<String> {
+    let dir = std::env::temp_dir().join("pontolan-audios");
+    std::fs::create_dir_all(&dir).map_err(|e| format!("erro criando pasta de áudio: {e}"))?;
+    let nome = format!("audio-{}.webm", chrono::Local::now().format("%Y%m%d-%H%M%S"));
+    let caminho = dir.join(nome);
+    std::fs::write(&caminho, &bytes).map_err(|e| format!("erro salvando áudio: {e}"))?;
+    Ok(caminho.to_string_lossy().to_string())
+}
+
+#[tauri::command]
 pub fn open_file(caminho: String) -> Res<()> {
     #[cfg(windows)]
     {
