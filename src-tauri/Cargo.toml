@@ -1,6 +1,6 @@
 [package]
 name = "cais-messenger"
-version = "0.8.5"
+version = "0.8.6"
 description = "Chat P2P para rede local — sem conta, sem servidor"
 authors = ["Cais"]
 edition = "2021"
@@ -18,6 +18,7 @@ path = "src/main.rs"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+tauri-plugin-single-instance = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"

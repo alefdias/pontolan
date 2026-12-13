@@ -1,7 +1,7 @@
 ; Script do Instalador Windows (Inno Setup 6) — Cais Messenger
 
 #define MyAppName "PontoLAN"
-#define MyAppVersion "0.8.5"
+#define MyAppVersion "0.8.6"
 #define MyAppPublisher "Alef De Araujo Dias"
 #define MyAppExeName "cais-messenger.exe"
 
@@ -48,8 +48,9 @@ Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\pontolan.ico"; Tasks: desktopicon
 
 [Registry]
-; Inicia o PontoLAN obrigatoriamente junto com o Windows (para todos os usuários)
-Root: HKLM; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "PontoLAN"; ValueData: """{app}\{#MyAppExeName}"""; Flags: uninsdeletevalue
+; A partir da 0.8.6 o início automático é gravado pelo próprio app em HKCU,
+; evitando duas entradas (HKLM + HKCU) e dois processos no logon. Entradas
+; HKLM antigas são removidas no [Code] abaixo.
 
 [Run]
 ; Libera a porta 47800/TCP e o executável (TCP/UDP para chamadas) apenas em redes locais (domain,private)
@@ -63,6 +64,16 @@ Filename: "netsh"; Parameters: "advfirewall firewall delete rule name=""PontoLAN
 Filename: "netsh"; Parameters: "advfirewall firewall delete rule name=""PontoLAN (app)"""; Flags: runhidden waituntilterminated; RunOnceId: "RemoveFirewallAppRule"
 
 [Code]
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+  begin
+    // Remove a entrada HKLM criada por versões antigas do instalador.
+    // O app grava a única entrada de autostart em HKCU ao iniciar.
+    RegDeleteValue(HKLM, 'Software\Microsoft\Windows\CurrentVersion\Run', 'PontoLAN');
+  end;
+end;
+
 function InitializeUninstall(): Boolean;
 var
   Resposta: Integer;

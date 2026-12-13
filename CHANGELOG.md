@@ -5,6 +5,187 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.8.6] - 2026-12-12
+
+### Corrigido
+- Início automático duplicado no Windows: o PontoLAN agora usa **instância única**, então abrir de novo (logon, atalho ou atualização) apenas traz a janela existente para a frente em vez de iniciar um segundo processo.
+- Instaladores (Inno Setup e NSIS) deixam de gravar `HKLM\...\Run\PontoLAN` e passam a remover essa entrada antiga; o app mantém uma única entrada em `HKCU\...\Run`, recriada a cada inicialização.
+- `CHANGELOG.md` atualizado com o histórico completo de versões (0.3.0 a 0.8.6).
+
+## [0.8.5] - 2026-12-12
+
+### Adicionado
+- Computadores descobertos na rede são adicionados e conectados automaticamente às conversas.
+
+## [0.8.4] - 2026-12-12
+
+### Adicionado
+- Início automático obrigatório junto com o Windows.
+
+### Corrigido
+- A janela principal abre visível, desminimizada e em foco após o logon.
+
+## [0.8.3] - 2026-12-12
+
+### Corrigido
+- Alteração do nome da máquina sincronizada em tempo real e na reconexão com os vizinhos.
+
+## [0.8.2] - 2026-12-12
+
+### Adicionado
+- Badge numérico vermelho de mensagens não lidas no ícone da barra de tarefas do Windows e no menu Conversas, no estilo WhatsApp.
+
+## [0.8.1] - 2026-12-12
+
+### Alterado
+- Desinstalador unificado no Inno Setup, com mensagens amigáveis em PT-BR e sem duplicação no Painel de Controle; o NSIS apenas limpa entradas antigas.
+
+## [0.8.0] - 2026-12-12
+
+### Adicionado
+- Áudio rápido no chat, filtros na barra lateral e editor de rabisco em prints.
+- Confirmação de leitura nas mensagens de Broadcast.
+
+## [0.7.10] - 2026-12-12
+
+### Corrigido
+- Pasta do auto-updater NSIS alinhada ao instalador Inno Setup (`Program Files\PontoLAN`).
+
+## [0.7.9] - 2026-12-12
+
+### Alterado
+- Abas do menu lateral integradas diretamente à tela principal, sem popup sobreposto.
+
+## [0.7.8] - 2026-12-12
+
+### Corrigido
+- Tema Azul (`#2563eb`) definido como padrão global, com migração da cor antiga salva.
+
+## [0.7.7] - 2026-12-12
+
+### Adicionado
+- Modo Escuro Carbono Neutro com alternador Claro/Escuro no menu lateral.
+
+## [0.7.6] - 2026-12-12
+
+### Alterado
+- Foto de perfil movida para o topo dos Ajustes.
+- Removido o gradiente verde antigo dos botões.
+
+## [0.7.5] - 2026-12-12
+
+### Corrigido
+- Barra lateral ajustada ao mockup: Conversas e Buscar contatos no topo, perfil no rodapé.
+
+## [0.7.4] - 2026-12-12
+
+### Corrigido
+- Barra lateral branca com o layout do mockup aprovado.
+
+## [0.7.3] - 2026-12-12
+
+### Alterado
+- Logo PontoLAN movida para o topo do menu esquerdo (NavRail).
+
+## [0.7.2] - 2026-12-12
+
+### Corrigido
+- Removidos verdes residuais, botão "+ Rede" duplicado e rodapé redundante da barra lateral.
+
+## [0.7.1] - 2026-12-12
+
+### Corrigido
+- Arquivos recebidos são salvos diretamente na pasta Downloads.
+
+## [0.7.0] - 2026-12-12
+
+### Alterado
+- Redesign Azul Royal/Indigo com ícones SVG minimalistas e novo ícone oficial.
+
+## [0.6.1] - 2026-12-12
+
+### Adicionado
+- Aba Descobrir na Rede para adicionar amigos, com busca limpa na barra lateral.
+
+## [0.6.0] - 2026-12-12
+
+### Adicionado
+- Troca de foto de perfil ao clicar no avatar, incluindo captura pela webcam.
+
+## [0.5.9] - 2026-12-12
+
+### Adicionado
+- Votação interativa em enquetes e confirmação de presença em eventos.
+
+## [0.5.8] - 2026-12-12
+
+### Alterado
+- Botão "+" unificado com menu para arquivo, pasta, enquete e evento.
+
+## [0.5.7] - 2026-12-12
+
+### Corrigido
+- Barra de ações da mensagem alinhada para não cortar na borda esquerda.
+
+## [0.5.6] - 2026-12-12
+
+### Adicionado
+- Abertura de arquivo e pasta em um clique, checks visuais estilo WhatsApp e limpeza de conversa.
+
+## [0.5.5] - 2026-12-12
+
+### Adicionado
+- Reconexão automática em segundo plano, mantendo contatos online mesmo minimizado ou na bandeja.
+
+## [0.5.4] - 2026-12-12
+
+### Corrigido
+- Seletor de arquivos e pastas abre diretamente na Área de Trabalho.
+
+## [0.5.3] - 2026-12-12
+
+### Adicionado
+- Banner de auto-update, notificação clicável de mensagem e sincronização de avatar P2P.
+- Prints do site atualizados.
+
+## [0.5.2] - 2026-12-12
+
+### Adicionado
+- Logo e nomes acompanham a cor do tema, foto de perfil e ícone oficial no atalho do Windows.
+
+## [0.5.1] - 2026-12-12
+
+### Adicionado
+- Vídeo da chamada encaixado no chat e suporte a todos os tipos de arquivo.
+
+## [0.5.0] - 2026-12-11
+
+### Adicionado
+- Favoritos, encaminhar mensagens, auto-resposta, cores de tema e busca rápida com Ctrl+K.
+
+## [0.4.0] - 2026-12-11
+
+### Adicionado
+- Grupos de chat, editar/apagar mensagens, emojis, galeria de arquivos e arrastar contatos.
+- Broadcast, colar print com Ctrl+V, preview de imagens, resposta citada, reações e respostas rápidas.
+- Alerta urgente, compartilhamento de tela em chamadas, mensagem fixada, notas e lembretes.
+- Chamada de vídeo em grupo P2P na LAN.
+- Onboarding de primeiro acesso, backup/restauração e auto-update integrado.
+
+## [0.3.0] - 2026-12-10
+
+### Adicionado
+- Presença online, busca de mensagens, Wake-on-LAN e envio de pastas.
+- Auto-update Tauri integrado.
+- Acesso remoto P2P completo e modo claro.
+- Rebranding completo para PontoLAN, com novo ícone e primeiro acesso.
+- Sons ao enviar e receber mensagens, NavRail lateral com ícones e campo de senha de acesso remoto.
+- Status do setor, notificações nativas, busca com Ctrl+F e modo compacto flutuante (260x460).
+- Início automático com o Windows.
+
+### Corrigido
+- Atendimento de chamadas: ICE do chamador deixou de ser descartado e erro de mídia virou aviso.
+
 ## [0.2.0] - 2026-12-10
 
 ### Adicionado
@@ -24,4 +205,3 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Fila de saída local quando a máquina de destino está offline.
 - Verificação de fingerprint (TOFU) com alerta de segurança.
 - Instalador Windows (`Cais-Messenger-Setup-0.1.0.exe`) via Inno Setup 6.
-

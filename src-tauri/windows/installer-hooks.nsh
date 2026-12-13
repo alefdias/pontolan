@@ -3,8 +3,10 @@
 ; evita janelas de console/PowerShell ou duplicação no Painel de Controle.
 
 !macro NSIS_HOOK_POSTINSTALL
-  ; Garante que o PontoLAN sempre inicie junto com o Windows (todos os usuários)
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Run" "PontoLAN" '"$INSTDIR\cais-messenger.exe"'
+  ; A partir da 0.8.6 o app registra o início automático em HKCU ao abrir,
+  ; garantindo uma única entrada. Remove a entrada HKLM criada por versões
+  ; antigas do instalador para não iniciar dois processos no logon.
+  DeleteRegValue HKLM "Software\Microsoft\Windows\CurrentVersion\Run" "PontoLAN"
 
   ; Se já existe o desinstalador do Inno Setup (unins000.exe), evita duplicar
   ; a entrada do PontoLAN em "Programas e Recursos" e deixa o Inno Setup no comando.

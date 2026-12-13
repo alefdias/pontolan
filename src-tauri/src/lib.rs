@@ -43,6 +43,16 @@ fn nome_padrao() -> String {
 
 pub fn run() {
     tauri::Builder::default()
+        // Precisa ser o primeiro plugin: garante uma única instância do PontoLAN.
+        // Se o app já estiver aberto (logon, atalho, atualização), apenas traz a
+        // janela existente para a frente em vez de abrir um segundo processo.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(janela) = app.get_webview_window("main") {
+                let _ = janela.show();
+                let _ = janela.unminimize();
+                let _ = janela.set_focus();
+            }
+        }))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
