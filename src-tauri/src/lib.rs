@@ -5,6 +5,7 @@ pub mod crypto;
 mod discovery;
 mod net;
 pub mod protocol;
+mod seguranca;
 mod store;
 mod wol;
 mod zipar;

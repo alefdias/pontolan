@@ -27,7 +27,7 @@ use tauri::{AppHandle, Emitter};
 
 use crate::{
     crypto::{self, Identidade, Handshake},
-    protocol,
+    protocol, seguranca,
     store::{Arquivo, Contato, Conversa, Mensagem, Store},
 };
 
@@ -893,6 +893,22 @@ async fn tratar_interno(
                 return Vec::new();
             }
 
+            if seguranca::eh_extensao_dupla_suspeita(&nome) {
+                let motivo = format!(
+                    "🛡️ Arquivo bloqueado por segurança: extensão dupla suspeita ({nome})"
+                );
+                state.emitir(
+                    "arquivo-erro",
+                    json!({ "id": id, "contato": contato, "mensagem": motivo }),
+                );
+                state.emitir("alerta", json!({ "mensagem": motivo }));
+                return vec![json!({
+                    "type": "file-reject",
+                    "id": id,
+                    "motivo": "arquivo bloqueado por segurança (extensão dupla suspeita)"
+                })];
+            }
+
             state.ofertas().insert(
                 id.clone(),
                 Oferta {
@@ -1141,41 +1157,78 @@ fn concluir_recepcao(state: &Arc<AppState>, contato: &str, id: &str, sha_esperad
         return;
     }
 
-    let meta = Arquivo {
-        nome: recepcao.nome.clone(),
-        tamanho: recepcao.tamanho,
-        caminho: Some(recepcao.caminho.to_string_lossy().to_string()),
-        sha256: Some(sha),
-        status: "recebido".to_string(),
-    };
+    // Camada 3: Marca da Web (MOTW) para ativar Modo Protegido do Office/SmartScreen
+    seguranca::aplicar_marca_web(&recepcao.caminho);
 
-    let mensagem = Mensagem {
-        id: id.to_string(),
-        contato: contato.to_string(),
-        direcao: "recebida".to_string(),
-        tipo: "arquivo".to_string(),
-        texto: String::new(),
-        ts: protocol::agora_ms(),
-        status: "entregue".to_string(),
-        arquivo: Some(meta),
-    };
+    // Camada 1: Varredura silenciosa via Windows Defender em background antes de liberar
+    let state_bg = state.clone();
+    let contato_bg = contato.to_string();
+    let id_bg = id.to_string();
+    let caminho_bg = recepcao.caminho.clone();
+    let nome_bg = recepcao.nome.clone();
+    let tamanho_bg = recepcao.tamanho;
 
-    let _ = state.db().inserir_mensagem(&mensagem);
+    tauri::async_runtime::spawn(async move {
+        let caminho_scan = caminho_bg.clone();
+        let scan = tokio::task::spawn_blocking(move || seguranca::escanear_defender(&caminho_scan))
+            .await
+            .unwrap_or(Ok(()));
 
-    state.emitir(
-        "arquivo-concluido",
-        json!({
-            "id": id,
-            "contato": contato,
-            "nome": recepcao.nome,
-            "caminho": recepcao.caminho.to_string_lossy(),
-            "tamanho": recepcao.tamanho,
-        }),
-    );
-    state.emitir(
-        "mensagem",
-        json!({ "nome": contato, "mensagem": mensagem }),
-    );
+        if let Err(motivo) = scan {
+            let _ = std::fs::remove_file(&caminho_bg);
+            state_bg.emitir(
+                "arquivo-erro",
+                json!({
+                    "id": id_bg,
+                    "contato": contato_bg,
+                    "mensagem": motivo,
+                }),
+            );
+            state_bg.emitir(
+                "alerta",
+                json!({
+                    "mensagem": format!("{motivo} ({nome_bg})"),
+                }),
+            );
+            return;
+        }
+
+        let meta = Arquivo {
+            nome: nome_bg.clone(),
+            tamanho: tamanho_bg,
+            caminho: Some(caminho_bg.to_string_lossy().to_string()),
+            sha256: Some(sha),
+            status: "recebido".to_string(),
+        };
+
+        let mensagem = Mensagem {
+            id: id_bg.clone(),
+            contato: contato_bg.clone(),
+            direcao: "recebida".to_string(),
+            tipo: "arquivo".to_string(),
+            texto: String::new(),
+            ts: protocol::agora_ms(),
+            status: "entregue".to_string(),
+            arquivo: Some(meta),
+        };
+
+        let _ = state_bg.db().inserir_mensagem(&mensagem);
+
+        state_bg.emitir(
+            "arquivo-concluido",
+            json!({
+                "id": id_bg,
+                "contato": contato_bg,
+                "nome": nome_bg,
+                "caminho": caminho_bg.to_string_lossy(),
+                "tamanho": tamanho_bg,
+            }),
+        );
+        state_bg.emitir(
+            "mensagem",
+            json!({ "nome": contato_bg, "mensagem": mensagem }),
+        );
+    });
 }
 
 fn cancelar_local(state: &Arc<AppState>, id: &str, motivo: &str) {

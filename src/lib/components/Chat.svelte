@@ -219,6 +219,22 @@
     return /\.(webm|ogg|mp3|wav|m4a)$/.test(n) && !!arq?.caminho
   }
 
+  function ehExecutavel(arq) {
+    const n = (arq?.nome || arq?.caminho || '').toLowerCase()
+    return /\.(exe|bat|cmd|ps1|vbs|vbe|msi|msp|scr|hta|lnk|js|jse|jar|reg|com|pif|cpl|inf)$/.test(n)
+  }
+
+  function abrirArquivoSeguro(arq) {
+    if (!arq?.caminho) return
+    if (ehExecutavel(arq)) {
+      const ok = window.confirm(
+        `⚠️ Atenção: "${arq.nome}" é um arquivo executável/script.\n\nSó abra se você tiver certeza de que o remetente enviou intencionalmente e confia neste arquivo.\n\nDeseja abrir mesmo assim?`
+      )
+      if (!ok) return
+    }
+    api.abrirArquivo(arq.caminho)
+  }
+
   // --- Gravação de áudio (mensagem de voz) ---
   let gravandoAudio = $state(false)
   let segundosAudio = $state(0)
@@ -846,13 +862,18 @@
                         <div class="arquivo-preenchida" style={`width:${pct(m)}%`}></div>
                       </div>
                     {/if}
+                    {#if ehExecutavel(m.arquivo)}
+                      <div style="font-size:11px;color:#d97706;font-weight:600;margin-top:4px">
+                        ⚠️ Arquivo executável — verifique antes de abrir
+                      </div>
+                    {/if}
                     {#if m.arquivo.caminho}
                       <div style="display:flex;gap:6px;margin-top:6px">
                         <button
                           type="button"
                           class="btn-ghost"
                           style="font-size:11px;padding:3px 8px"
-                          onclick={() => api.abrirArquivo(m.arquivo.caminho)}
+                          onclick={() => abrirArquivoSeguro(m.arquivo)}
                         >
                           📂 Abrir
                         </button>
