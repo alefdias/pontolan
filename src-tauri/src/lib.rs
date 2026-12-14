@@ -244,24 +244,14 @@ fn configurar_bandeja(_app: &tauri::App) -> Result<()> {
 
 #[cfg(windows)]
 fn garantir_inicio_windows() {
-    use std::os::windows::process::CommandExt;
-    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    use winreg::{enums::HKEY_CURRENT_USER, RegKey};
     if let Ok(exe) = std::env::current_exe() {
         let valor = format!("\"{}\"", exe.to_string_lossy());
-        let _ = std::process::Command::new("reg")
-            .args([
-                "add",
-                r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
-                "/v",
-                "PontoLAN",
-                "/t",
-                "REG_SZ",
-                "/d",
-                &valor,
-                "/f",
-            ])
-            .creation_flags(CREATE_NO_WINDOW)
-            .spawn();
+        let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+        if let Ok((chave, _)) = hkcu.create_subkey(r"Software\Microsoft\Windows\CurrentVersion\Run")
+        {
+            let _ = chave.set_value("PontoLAN", &valor);
+        }
     }
 }
 

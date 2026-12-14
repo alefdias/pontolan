@@ -1,7 +1,7 @@
 ; Script do Instalador Windows (Inno Setup 6) — Cais Messenger
 
 #define MyAppName "PontoLAN"
-#define MyAppVersion "0.8.8"
+#define MyAppVersion "0.8.9"
 #define MyAppPublisher "Alef De Araujo Dias"
 #define MyAppExeName "cais-messenger.exe"
 
@@ -21,7 +21,7 @@ SetupIconFile=..\design\icon.ico
 UninstallDisplayIcon={app}\pontolan.ico
 ChangesAssociations=yes
 Compression=lzma2
-SolidCompression=yes
+SolidCompression=no
 WizardStyle=modern
 DisableWelcomePage=no
 InfoBeforeFile=LEIA-ME-ANTES.txt

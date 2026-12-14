@@ -1,6 +1,6 @@
 [package]
 name = "cais-messenger"
-version = "0.8.8"
+version = "0.8.9"
 description = "Chat P2P para rede local — sem conta, sem servidor"
 authors = ["Cais"]
 edition = "2021"
@@ -48,6 +48,7 @@ tauri = { version = "2", features = ["tray-icon"] }
 enigo = "0.2"
 xcap = "0.0.14"
 image = { version = "0.25", default-features = false, features = ["jpeg"] }
+winreg = "0.55"
 
 [target.'cfg(not(windows))'.dependencies]
 tauri = { version = "2", features = [] }
