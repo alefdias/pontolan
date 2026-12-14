@@ -1173,3 +1173,40 @@ a:focus-visible,
   border-top: 1px solid var(--border);
   background: var(--bg-soft);
 }
+
+/* ---------- Chamada em tela cheia na área da conversa + gaveta lateral de chat ---------- */
+.chat-call-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.chat-call-shell.em-chamada {
+  flex-direction: row;
+}
+
+.call-chat-drawer {
+  width: clamp(290px, 34%, 400px);
+  flex-shrink: 0;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg);
+}
+
+@media (max-width: 900px) {
+  .chat-call-shell.em-chamada {
+    flex-direction: column;
+  }
+  .call-chat-drawer {
+    width: 100%;
+    height: 45%;
+    border-left: none;
+    border-top: 1px solid var(--border);
+  }
+}

@@ -9,6 +9,8 @@
     chamadaAtiva = false,
     chamadaRecebida = null,
     comVideo = true,
+    chatAberto = false,
+    onAlternarChat = () => {},
     onEncerrar,
     onAtendida,
     onErro = () => {},
@@ -402,8 +404,17 @@
         <button class="btn-ctrl" onclick={alternarTela}>
           {compartilhandoTela ? 'Parar tela' : '🖥️ Tela'}
         </button>
+        {#if !telaCheia}
+          <button
+            class="btn-ctrl"
+            style={chatAberto ? 'background:var(--accent);color:#ffffff' : ''}
+            onclick={onAlternarChat}
+          >
+            💬 {chatAberto ? 'Ocultar chat' : 'Chat'}
+          </button>
+        {/if}
         <button class="btn-ctrl" onclick={() => (telaCheia = !telaCheia)}>
-          {telaCheia ? '⤡ Encaixar no chat' : '⤢ Tela cheia'}
+          {telaCheia ? '⤡ Voltar à janela' : '⤢ Tela cheia'}
         </button>
         <button class="btn-hangup" onclick={encerrar}>Encerrar</button>
       </div>
@@ -423,28 +434,35 @@
   }
   .call-dock {
     width: 100%;
-    padding: 10px 14px;
-    background: #f8fafc;
-    border-bottom: 1px solid #e2e8f0;
-    flex-shrink: 0;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    padding: 12px 14px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
   }
   .call-stage.docked {
     width: 100%;
-    padding: 10px 12px;
+    flex: 1;
+    min-height: 0;
+    padding: 12px 14px;
     border-radius: 12px;
-    gap: 8px;
+    gap: 10px;
   }
   .video-grid.docked {
     aspect-ratio: auto;
-    height: 240px;
+    flex: 1;
+    min-height: 0;
   }
   .call-card,
   .call-stage {
-    background: #ffffff;
-    border: 1px solid #d9e1eb;
+    background: var(--panel);
+    border: 1px solid var(--border);
     border-radius: 12px;
     padding: 20px;
-    color: #111827;
+    color: var(--text);
   }
   .call-card {
     width: 340px;

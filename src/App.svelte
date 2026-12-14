@@ -38,6 +38,7 @@
   let agendaAberta = $state(false)
   let configAberta = $state(false)
   let onboardingAberto = $state(false)
+  let chatNaChamada = $state(false)
   let temaEscuro = $state(localStorage.getItem('pontolan_theme') === 'dark')
 
   function fecharTodasAbas() {
@@ -939,40 +940,75 @@
   />
 
   <div style="display:flex;flex-direction:column;flex:1;min-width:0;min-height:0">
-    <CallModal
-      bind:this={callModal}
-      contato={contatoChamada}
-      {chamadaAtiva}
-      {chamadaRecebida}
-      comVideo={chamadaComVideo}
-      onEncerrar={fecharChamada}
-      onAtendida={aceitarChamada}
-      onErro={(m) => toast(m, 'erro')}
-      onAviso={(m) => toast(m, 'info')}
-    />
-
     {#if abaAtiva === 'chats'}
-      <Chat
-        nome={atual}
-        contato={contatoAtual}
-        avatarRemoto={atual ? avatares[atual] || '' : ''}
-        {mensagens}
-        {digitando}
-        ofertas={ofertas.filter((o) => o.contato === atual)}
-        {progressos}
-        onenviar={enviar}
-        ondigitar={avisarDigitando}
-        onaceitar={aceitarArquivo}
-        onrecusar={recusarArquivo}
-        onarquivo={enviarArquivo}
-        onconectar={conectarContato}
-        onvoz={() => abrirChamada(false)}
-        onvideo={() => abrirChamada(true)}
-        onremoto={() => remoteModal?.solicitar(atual)}
-        onencaminhar={(m) => (encaminhando = m)}
-        onlimpar={limparConversaAtual}
-      />
+      <div class="chat-call-shell" class:em-chamada={chamadaAtiva}>
+        <CallModal
+          bind:this={callModal}
+          contato={contatoChamada}
+          {chamadaAtiva}
+          {chamadaRecebida}
+          comVideo={chamadaComVideo}
+          chatAberto={chatNaChamada}
+          onAlternarChat={() => (chatNaChamada = !chatNaChamada)}
+          onEncerrar={() => {
+            chatNaChamada = false
+            fecharChamada()
+          }}
+          onAtendida={aceitarChamada}
+          onErro={(m) => toast(m, 'erro')}
+          onAviso={(m) => toast(m, 'info')}
+        />
+
+        {#if !chamadaAtiva || chatNaChamada}
+          <div class:call-chat-drawer={chamadaAtiva} style={!chamadaAtiva ? 'display:flex;flex-direction:column;flex:1;min-width:0;min-height:0' : ''}>
+            <Chat
+              nome={atual}
+              contato={contatoAtual}
+              avatarRemoto={atual ? avatares[atual] || '' : ''}
+              {mensagens}
+              {digitando}
+              ofertas={ofertas.filter((o) => o.contato === atual)}
+              {progressos}
+              onenviar={enviar}
+              ondigitar={avisarDigitando}
+              onaceitar={aceitarArquivo}
+              onrecusar={recusarArquivo}
+              onarquivo={enviarArquivo}
+              onconectar={conectarContato}
+              onvoz={() => abrirChamada(false)}
+              onvideo={() => abrirChamada(true)}
+              onremoto={() => remoteModal?.solicitar(atual)}
+              onencaminhar={(m) => (encaminhando = m)}
+              onlimpar={limparConversaAtual}
+            />
+          </div>
+        {/if}
+      </div>
     {:else}
+      {#if chamadaAtiva || chamadaRecebida}
+        <CallModal
+          bind:this={callModal}
+          contato={contatoChamada}
+          {chamadaAtiva}
+          {chamadaRecebida}
+          comVideo={chamadaComVideo}
+          chatAberto={false}
+          onAlternarChat={() => {
+            fecharTodasAbas()
+            chatNaChamada = true
+          }}
+          onEncerrar={() => {
+            chatNaChamada = false
+            fecharChamada()
+          }}
+          onAtendida={() => {
+            fecharTodasAbas()
+            aceitarChamada()
+          }}
+          onErro={(m) => toast(m, 'erro')}
+          onAviso={(m) => toast(m, 'info')}
+        />
+      {/if}
       <div class="embedded-stage">
         <Chamadas
           bind:this={chamadasModal}

@@ -14,8 +14,12 @@
   let senhaInput = $state('')
   let streamLocal = $state(null)
   let streamRemoto = $state(null)
+  let frameRemoto = $state('')
+  let modoNativo = $state(false)
   let videoEl = $state(null)
+  let imgEl = $state(null)
   let pc = null
+  let loopCapturaAtivo = false
 
   $effect(() => {
     if (videoEl && streamRemoto) {
@@ -66,6 +70,23 @@
       return
     }
 
+    if (sinal.tipo === 'native-start') {
+      par = nome
+      modoNativo = true
+      modo = 'controlando'
+      return
+    }
+
+    if (sinal.tipo === 'frame' && sinal.data) {
+      if (modo !== 'controlando') {
+        par = nome
+        modoNativo = true
+        modo = 'controlando'
+      }
+      frameRemoto = sinal.data
+      return
+    }
+
     if (sinal.tipo === 'offer') {
       par = nome
       modo = 'controlando'
@@ -98,11 +119,45 @@
     }
   }
 
+  async function iniciarLoopNativo(alvo) {
+    loopCapturaAtivo = true
+    await api.enviarSinalRemoto(alvo, { tipo: 'native-start' }).catch(() => {})
+    while (loopCapturaAtivo && modo === 'compartilhando' && par === alvo) {
+      const inicio = Date.now()
+      try {
+        const data = await api.capturarTela()
+        if (!loopCapturaAtivo) break
+        await api.enviarSinalRemoto(alvo, { tipo: 'frame', data })
+      } catch {
+        // tenta no próximo ciclo
+      }
+      const gasto = Date.now() - inicio
+      const espera = Math.max(30, 85 - gasto)
+      await new Promise((r) => setTimeout(r, espera))
+    }
+  }
+
   async function aceitar(alvo) {
+    // 1) Tenta captura nativa da tela inteira no Windows (sem abrir popup de escolher tela!)
+    try {
+      const primeiroFrame = await api.capturarTela()
+      par = alvo
+      pedido = null
+      modoNativo = true
+      modo = 'compartilhando'
+      await api.enviarSinalRemoto(alvo, { tipo: 'native-start' })
+      await api.enviarSinalRemoto(alvo, { tipo: 'frame', data: primeiroFrame })
+      iniciarLoopNativo(alvo)
+      return
+    } catch {
+      // Fora do Windows ou erro na captura nativa: cai no fallback WebRTC
+    }
+
     try {
       streamLocal = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false })
       par = alvo
       pedido = null
+      modoNativo = false
       modo = 'compartilhando'
       pc = new RTCPeerConnection({ iceServers: [] })
       streamLocal.getTracks().forEach((t) => {
@@ -138,9 +193,12 @@
   }
 
   function limpar() {
+    loopCapturaAtivo = false
     streamLocal?.getTracks().forEach((t) => t.stop())
     streamLocal = null
     streamRemoto = null
+    frameRemoto = ''
+    modoNativo = false
     pc?.close()
     pc = null
     pedido = null
@@ -149,7 +207,9 @@
   }
 
   function coords(e) {
-    const r = videoEl.getBoundingClientRect()
+    const alvoEl = modoNativo ? imgEl : videoEl
+    if (!alvoEl) return { x: 0, y: 0 }
+    const r = alvoEl.getBoundingClientRect()
     return {
       x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)),
       y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))
@@ -157,7 +217,7 @@
   }
 
   function onMove(e) {
-    if (modo !== 'controlando' || !par || !videoEl) return
+    if (modo !== 'controlando' || !par || !(modoNativo ? imgEl : videoEl)) return
     const { x, y } = coords(e)
     api.enviarEntradaRemota(par, { tipo: 'move', x, y }).catch(() => {})
   }
@@ -221,20 +281,38 @@
         <span>Controlando: <strong>{par}</strong></span>
         <button class="btn-danger" onclick={encerrar}>Encerrar</button>
       </div>
-      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      <video
-        bind:this={videoEl}
-        autoplay
-        playsinline
-        tabindex="0"
-        class="rem-video"
-        onmousemove={onMove}
-        onmousedown={onDown}
-        onmouseup={onUp}
-        onwheel={onWheel}
-        onkeydown={onKey}
-        oncontextmenu={(e) => e.preventDefault()}
-      ></video>
+      {#if modoNativo}
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex a11y_no_noninteractive_element_interactions -->
+        <img
+          bind:this={imgEl}
+          src={frameRemoto}
+          alt={`Tela remota de ${par}`}
+          tabindex="0"
+          draggable="false"
+          class="rem-video"
+          onmousemove={onMove}
+          onmousedown={onDown}
+          onmouseup={onUp}
+          onwheel={onWheel}
+          onkeydown={onKey}
+          oncontextmenu={(e) => e.preventDefault()}
+        />
+      {:else}
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+        <video
+          bind:this={videoEl}
+          autoplay
+          playsinline
+          tabindex="0"
+          class="rem-video"
+          onmousemove={onMove}
+          onmousedown={onDown}
+          onmouseup={onUp}
+          onwheel={onWheel}
+          onkeydown={onKey}
+          oncontextmenu={(e) => e.preventDefault()}
+        ></video>
+      {/if}
     </div>
   </div>
 {/if}

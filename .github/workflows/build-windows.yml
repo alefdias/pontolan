@@ -113,6 +113,9 @@ jobs:
           Get-ChildItem -Path "dist-installer" -Filter "PontoLAN-Setup-*.exe" | ForEach-Object {
             ./installer/assinar.ps1 -Pfx $pfx -Senha $env:WIN_CERT_PASSWORD -Arquivo $_.FullName
           }
+          Get-ChildItem -Path "src-tauri/target/release/bundle/msi" -Filter "*.msi" -ErrorAction SilentlyContinue | ForEach-Object {
+            ./installer/assinar.ps1 -Pfx $pfx -Senha $env:WIN_CERT_PASSWORD -Arquivo $_.FullName
+          }
 
       - name: Gerar SHA256SUMS.txt
         shell: pwsh
@@ -145,7 +148,10 @@ jobs:
             $tag = "v$versao"
           }
           $assinatura = (Get-Content $sigPath -Raw).Trim()
-          $url = "https://github.com/${{ github.repository }}/releases/download/$tag/$($setup.Name)"
+          $updaterName = "pontolan-autoupdate-$versao.exe"
+          New-Item -ItemType Directory -Force -Path "dist-installer" | Out-Null
+          Copy-Item -Path $setup.FullName -Destination "dist-installer/$updaterName" -Force
+          $url = "https://github.com/${{ github.repository }}/releases/download/$tag/$updaterName"
           $doc = [ordered]@{
             version = $versao
             notes = "PontoLAN $versao"
@@ -155,7 +161,6 @@ jobs:
             }
           }
           $json = $doc | ConvertTo-Json -Depth 6
-          New-Item -ItemType Directory -Force -Path "dist-installer" | Out-Null
           [IO.File]::WriteAllText("$PWD/dist-installer/latest.json", $json, [Text.UTF8Encoding]::new($false))
           Write-Host "latest.json -> $url"
 
@@ -186,17 +191,18 @@ jobs:
           fi
           ASSETS=(
             dist-installer/PontoLAN-Setup-*.exe
+            dist-installer/pontolan-autoupdate-*.exe
             dist-installer/latest.json
             dist-installer/SHA256SUMS.txt
-            src-tauri/target/release/bundle/nsis/*-setup.exe
             src-tauri/target/release/bundle/msi/*.msi
           )
+          NOTAS="### Qual arquivo baixar?\n- **Windows (Recomendado):** baixe **\`PontoLAN-Setup-${TAG#v}.exe\`** (instalador passo-a-passo completo em PT-BR).\n- **Empresas (GPO / MSI):** baixe o arquivo **\`.msi\`**.\n- *(O arquivo \`pontolan-autoupdate-*.exe\` e o \`latest.json\` são usados apenas internamente pela atualização automática do app.)*"
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG já existe — atualizando anexos."
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
             gh release create "$TAG" "${ASSETS[@]}" \
               --title "PontoLAN $TAG" \
-              --generate-notes
+              --notes "$(printf '%b' "$NOTAS")"
           fi
 

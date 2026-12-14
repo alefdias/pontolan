@@ -135,6 +135,7 @@ pub fn run() {
             commands::call_signal,
             commands::remote_signal,
             commands::remote_input,
+            commands::capture_primary_screen,
             commands::save_clipboard_image,
             commands::save_voice_note,
             commands::open_file,

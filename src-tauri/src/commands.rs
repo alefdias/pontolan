@@ -268,6 +268,42 @@ pub fn remote_input(state: Estado<'_>, nome: String, evento: Value) -> Res<()> {
 }
 
 #[tauri::command]
+pub fn capture_primary_screen() -> Res<String> {
+    #[cfg(windows)]
+    {
+        use base64::{engine::general_purpose::STANDARD as B64, Engine as _};
+        let monitores = xcap::Monitor::all().map_err(|e| format!("erro listando monitores: {e}"))?;
+        let monitor = monitores
+            .into_iter()
+            .find(|m| m.is_primary())
+            .or_else(|| xcap::Monitor::all().ok()?.into_iter().next())
+            .ok_or_else(|| "nenhum monitor encontrado".to_string())?;
+        let rgba = monitor.capture_image().map_err(|e| format!("erro capturando tela: {e}"))?;
+        let (w, h) = (rgba.width(), rgba.height());
+        let dyn_img = image::DynamicImage::ImageRgba8(
+            image::RgbaImage::from_raw(w, h, rgba.into_raw())
+                .ok_or_else(|| "falha ao montar imagem da tela".to_string())?,
+        );
+        let redim = if w > 1280 {
+            let nova_h = (h as u64 * 1280 / w as u64).max(1) as u32;
+            dyn_img.resize(1280, nova_h, image::imageops::FilterType::Triangle)
+        } else {
+            dyn_img
+        };
+        let rgb = redim.to_rgb8();
+        let mut buf = Vec::with_capacity(64 * 1024);
+        let mut enc = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut buf, 58);
+        enc.encode_image(&rgb)
+            .map_err(|e| format!("erro codificando frame JPEG: {e}"))?;
+        Ok(format!("data:image/jpeg;base64,{}", B64.encode(buf)))
+    }
+    #[cfg(not(windows))]
+    {
+        Err("use_display_media".to_string())
+    }
+}
+
+#[tauri::command]
 pub fn save_clipboard_image(bytes: Vec<u8>) -> Res<String> {
     let dir = std::env::temp_dir().join("pontolan-prints");
     std::fs::create_dir_all(&dir).map_err(|e| format!("erro criando pasta: {e}"))?;

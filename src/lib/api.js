@@ -14,6 +14,7 @@ export const api = {
   enviarSinalChamada: (nome, sinal) => invoke('call_signal', { nome, sinal }),
   enviarSinalRemoto: (nome, sinal) => invoke('remote_signal', { nome, sinal }),
   enviarEntradaRemota: (nome, evento) => invoke('remote_input', { nome, evento }),
+  capturarTela: () => invoke('capture_primary_screen'),
   marcarLido: (nome) => invoke('mark_read', { nome }),
   diagnostico: (nome) => invoke('diagnose', { nome }),
   descobertos: () => invoke('discovered'),

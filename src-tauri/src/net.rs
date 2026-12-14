@@ -23,7 +23,7 @@ use tokio::{
 };
 use tokio_tungstenite::{accept_async, connect_async, tungstenite::Message, WebSocketStream};
 
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager};
 
 use crate::{
     crypto::{self, Identidade, Handshake},
@@ -158,6 +158,22 @@ impl AppState {
 
     pub fn emitir(&self, evento: &str, payload: Value) {
         let _ = self.app.emit(evento, payload);
+    }
+
+    /// Traz a janela principal do PontoLAN para frente na Área de Trabalho
+    /// (mesmo se estiver minimizada ou recolhida na bandeja do sistema).
+    pub fn trazer_para_frente(&self) {
+        if let Some(janela) = self.app.get_webview_window("main") {
+            let _ = janela.unminimize();
+            let _ = janela.show();
+            let _ = janela.set_always_on_top(true);
+            let _ = janela.set_focus();
+            let j = janela.clone();
+            tauri::async_runtime::spawn(async move {
+                tokio::time::sleep(Duration::from_millis(500)).await;
+                let _ = j.set_always_on_top(false);
+            });
+        }
     }
 
     pub fn esta_online(&self, nome: &str) -> bool {
@@ -855,6 +871,9 @@ async fn tratar_interno(
 
         "call-signal" => {
             if let Some(sinal) = interno.get("sinal") {
+                if sinal.get("tipo").and_then(Value::as_str) == Some("offer") {
+                    state.trazer_para_frente();
+                }
                 state.emitir("chamada-sinal", json!({ "nome": contato, "sinal": sinal }));
             }
             Vec::new()
@@ -862,6 +881,9 @@ async fn tratar_interno(
 
         "remote-signal" => {
             if let Some(sinal) = interno.get("sinal") {
+                if sinal.get("tipo").and_then(Value::as_str) == Some("request") {
+                    state.trazer_para_frente();
+                }
                 state.emitir("remoto-sinal", json!({ "nome": contato, "sinal": sinal }));
             }
             Vec::new()
