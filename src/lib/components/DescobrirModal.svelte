@@ -1,5 +1,6 @@
 <script>
   import Modal from './Modal.svelte'
+  import { api } from '../api.js'
 
   let {
     aberto = false,
@@ -7,34 +8,71 @@
     onfechar = () => {},
     onadicionar = async () => {},
     onnova = async () => {},
-    onatualizar = async () => {}
+    onatualizar = async () => {},
+    toast = () => {}
   } = $props()
 
-  let alvoManual = $state('')
-  let adicionando = $state(false)
+  let alvoIp = $state('')
+  let solicitando = $state(false)
+  let statusPedido = $state('')
 
-  async function conectarManual(e) {
+  async function solicitarPorIp(e) {
     e?.preventDefault()
-    const nome = alvoManual.trim()
-    if (!nome || adicionando) return
-    adicionando = true
+    const ip = alvoIp.trim()
+    if (!ip || solicitando) return
+    solicitando = true
+    statusPedido = ''
     try {
-      const ok = await onnova(nome)
-      if (ok) {
-        alvoManual = ''
-        onfechar()
+      const r = await api.solicitarPorIp(ip)
+      if (r?.status === 'pendente') {
+        statusPedido = `⏳ Solicitação enviada para ${ip}. Aguardando o outro computador aceitar para aparecer nas conversas...`
+        toast(`Pedido enviado para ${ip}`, 'ok')
+        alvoIp = ''
+      } else if (r?.status === 'aceito') {
+        statusPedido = `✅ Conectado a ${r.nome || ip}!`
+        alvoIp = ''
+        await onatualizar()
       }
+    } catch (err) {
+      const msg = String(err || 'não foi possível conectar')
+      statusPedido = `⚠️ ${msg}`
+      toast(msg, 'erro')
     } finally {
-      adicionando = false
+      solicitando = false
     }
   }
 </script>
 
-<Modal {aberto} titulo="🌐 Descobrir na Rede (Adicionar Amigos)" {onfechar}>
+<Modal {aberto} titulo="🌐 Descobrir na Rede & Buscar por IP" {onfechar}>
   <div class="desc-wrap">
+    <form class="desc-ip-box" onsubmit={solicitarPorIp}>
+      <strong style="font-size:13.5px;display:block;margin-bottom:4px">
+        🔎 Procurar computador escondido ou fora da rede (por IP)
+      </strong>
+      <span class="muted" style="font-size:12px;display:block;margin-bottom:8px">
+        Digite o IP da máquina destino. O outro computador receberá seu pedido na tela e só aparecerá nas conversas se aceitar.
+      </span>
+      <div style="display:flex;gap:8px">
+        <input
+          bind:value={alvoIp}
+          placeholder="ex.: 192.168.1.70 ou 192.168.1.70:47800"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button type="submit" class="btn primario" disabled={solicitando || !alvoIp.trim()}>
+          {solicitando ? 'Enviando...' : 'Solicitar por IP'}
+        </button>
+      </div>
+      {#if statusPedido}
+        <div class="desc-status">{statusPedido}</div>
+      {/if}
+    </form>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:4px 0" />
+
     <div class="desc-head">
-      <span class="muted">Computadores encontrados automaticamente na sua rede local:</span>
-      <button type="button" class="btn-ghost" onclick={onatualizar}>🔄 Procurar</button>
+      <span class="muted">Computadores visíveis automaticamente na rede local:</span>
+      <button type="button" class="btn-ghost" onclick={onatualizar}>🔄 Atualizar</button>
     </div>
 
     {#if descobertos.length > 0}
@@ -53,33 +91,16 @@
                 onfechar()
               }}
             >
-              + Adicionar amigo
+              Abrir conversa
             </button>
           </div>
         {/each}
       </div>
     {:else}
       <div class="desc-empty">
-        Nenhum computador novo encontrado agora. Verifique se o PontoLAN está aberto nas outras máquinas.
+        Nenhum outro computador visível detectado agora. PCs em Modo Invisível só aparecem ao solicitar pelo IP acima.
       </div>
     {/if}
-
-    <hr style="border:none;border-top:1px solid var(--border);margin:6px 0" />
-
-    <form class="desc-manual" onsubmit={conectarManual}>
-      <span class="muted">Ou adicione manualmente pelo nome ou IP:</span>
-      <div style="display:flex;gap:8px;margin-top:6px">
-        <input
-          bind:value={alvoManual}
-          placeholder="ex.: cozinha ou 192.168.1.70"
-          autocomplete="off"
-          spellcheck="false"
-        />
-        <button type="submit" class="btn" disabled={adicionando || !alvoManual.trim()}>
-          {adicionando ? '...' : 'Adicionar'}
-        </button>
-      </div>
-    </form>
   </div>
 </Modal>
 
@@ -88,6 +109,29 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+  .desc-ip-box {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+  }
+  .desc-ip-box input {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+  }
+  .desc-status {
+    margin-top: 8px;
+    font-size: 12px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
   }
   .desc-head {
     display: flex;
@@ -129,13 +173,5 @@
     border: 1px dashed var(--border);
     color: var(--muted);
     font-size: 13px;
-  }
-  .desc-manual input {
-    flex: 1;
-    padding: 8px 10px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--text);
   }
 </style>

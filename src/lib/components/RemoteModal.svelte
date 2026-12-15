@@ -1,9 +1,16 @@
 <script>
   import { onDestroy } from 'svelte'
+  import { open } from '@tauri-apps/plugin-dialog'
+  import { desktopDir } from '@tauri-apps/api/path'
   import { api } from '../api.js'
+  import { tamanho } from '../format.js'
 
   let {
     contato = null,
+    ofertas = [],
+    progressos = {},
+    onAceitarArquivo = async () => {},
+    onRecusarArquivo = async () => {},
     onAviso = () => {},
     onErro = () => {}
   } = $props()
@@ -20,6 +27,58 @@
   let imgEl = $state(null)
   let pc = null
   let loopCapturaAtivo = false
+
+  const ofertasSessao = $derived(
+    par ? ofertas.filter((o) => o.contato === par) : []
+  )
+
+  const progressosSessao = $derived(
+    par ? Object.values(progressos).filter((p) => p?.contato === par && p.total > 0 && p.enviado < p.total) : []
+  )
+
+  export function parAtivo() {
+    return modo === 'controlando' || modo === 'compartilhando' ? par : null
+  }
+
+  async function enviarArquivoSessao() {
+    if (!par) return
+    try {
+      const defaultPath = await desktopDir().catch(() => undefined)
+      const escolha = await open({
+        multiple: true,
+        title: `Enviar arquivo para ${par}`,
+        defaultPath,
+        filters: [{ name: 'Todos os arquivos (*.*)', extensions: ['*'] }]
+      })
+      if (!escolha) return
+      const caminhos = Array.isArray(escolha) ? escolha : [escolha]
+      for (const c of caminhos) {
+        await api.enviarCaminho(par, c)
+      }
+      onAviso(`Arquivo(s) enviado(s) para ${par}`)
+    } catch (e) {
+      if (e) onErro(String(e))
+    }
+  }
+
+  async function enviarPastaSessao() {
+    if (!par) return
+    try {
+      const defaultPath = await desktopDir().catch(() => undefined)
+      const escolha = await open({
+        directory: true,
+        multiple: false,
+        title: `Enviar pasta para ${par}`,
+        defaultPath
+      })
+      if (!escolha) return
+      const caminho = Array.isArray(escolha) ? escolha[0] : escolha
+      await api.enviarCaminho(par, caminho)
+      onAviso(`Pasta enviada para ${par}`)
+    } catch (e) {
+      if (e) onErro(String(e))
+    }
+  }
 
   $effect(() => {
     if (videoEl && streamRemoto) {
@@ -270,17 +329,71 @@
     </div>
   </div>
 {:else if modo === 'compartilhando'}
-  <div class="rem-banner">
-    <span>Compartilhando tela com <strong>{par}</strong> (controle remoto ativo)</span>
-    <button class="btn-danger" onclick={encerrar}>Encerrar acesso</button>
+  <div class="rem-banner-wrap">
+    <div class="rem-banner">
+      <span>Compartilhando tela com <strong>{par}</strong> (controle remoto ativo)</span>
+      <button type="button" class="btn-file" onclick={enviarArquivoSessao} title="Enviar arquivo para quem está acessando">
+        📄 Enviar arquivo
+      </button>
+      <button type="button" class="btn-file" onclick={enviarPastaSessao} title="Enviar pasta (.zip)">
+        📁 Pasta
+      </button>
+      <button class="btn-danger" onclick={encerrar}>Encerrar acesso</button>
+    </div>
+    {#each ofertasSessao as o (o.id)}
+      <div class="rem-file-toast">
+        <span>📥 <strong>{o.nome}</strong> ({tamanho(o.tamanho)}) de {par}</span>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn-ok" style="padding:5px 10px;font-size:12px" onclick={() => onAceitarArquivo(o)}>
+            ✅ Aceitar
+          </button>
+          <button type="button" class="btn-cancel" style="padding:5px 10px;font-size:12px" onclick={() => onRecusarArquivo(o)}>
+            Recusar
+          </button>
+        </div>
+      </div>
+    {/each}
+    {#each progressosSessao as p (p.id)}
+      <div class="rem-file-toast">
+        <span>⏳ Transferindo... {Math.round((p.enviado / p.total) * 100)}%</span>
+      </div>
+    {/each}
   </div>
 {:else if modo === 'controlando'}
   <div class="rem-overlay">
     <div class="rem-stage">
       <div class="rem-header">
         <span>Controlando: <strong>{par}</strong></span>
-        <button class="btn-danger" onclick={encerrar}>Encerrar</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn-file" onclick={enviarArquivoSessao} title="Enviar arquivo desta máquina para {par}">
+            📤 Enviar arquivo
+          </button>
+          <button type="button" class="btn-file" onclick={enviarPastaSessao} title="Enviar pasta (.zip) para {par}">
+            📁 Enviar pasta
+          </button>
+          <button class="btn-danger" onclick={encerrar}>Encerrar</button>
+        </div>
       </div>
+      {#if ofertasSessao.length > 0 || progressosSessao.length > 0}
+        <div class="rem-files-bar">
+          {#each ofertasSessao as o (o.id)}
+            <div class="rem-file-chip">
+              <span>📥 <strong>{o.nome}</strong> ({tamanho(o.tamanho)})</span>
+              <button type="button" class="btn-ok" style="padding:4px 10px;font-size:12px" onclick={() => onAceitarArquivo(o)}>
+                ✅ Aceitar em Downloads
+              </button>
+              <button type="button" class="btn-cancel" style="padding:4px 10px;font-size:12px" onclick={() => onRecusarArquivo(o)}>
+                Recusar
+              </button>
+            </div>
+          {/each}
+          {#each progressosSessao as p (p.id)}
+            <div class="rem-file-chip">
+              <span>⏳ {p.direcao === 'enviada' ? 'Enviando' : 'Recebendo'}: {Math.round((p.enviado / p.total) * 100)}%</span>
+            </div>
+          {/each}
+        </div>
+      {/if}
       {#if modoNativo}
         <!-- svelte-ignore a11y_no_noninteractive_tabindex a11y_no_noninteractive_element_interactions -->
         <img
@@ -368,20 +481,59 @@
     outline: none;
     cursor: crosshair;
   }
-  .rem-banner {
+  .rem-banner-wrap {
     position: fixed;
     bottom: 16px;
     right: 16px;
-    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    z-index: 1000;
+  }
+  .rem-banner {
+    background: var(--panel, #ffffff);
     border: 2px solid var(--accent);
     border-radius: 10px;
-    padding: 10px 16px;
+    padding: 10px 14px;
     display: flex;
     align-items: center;
-    gap: 12px;
-    z-index: 1000;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
-    color: #0f172a;
+    gap: 8px;
+    flex-wrap: wrap;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.14);
+    color: var(--text, #0f172a);
+  }
+  .rem-files-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--bg-soft, #f4f6fa);
+    border: 1px solid var(--border, #e2e8f0);
+  }
+  .rem-file-chip,
+  .rem-file-toast {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--panel, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    color: var(--text, #0f172a);
+    font-size: 12.5px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+  .btn-file {
+    background: var(--bg-soft, #f1f5f9);
+    color: var(--text, #0f172a);
+    border: 1px solid var(--border, #cbd5e1);
+    font-size: 12.5px;
+    padding: 6px 11px;
+  }
+  .btn-file:hover {
+    border-color: var(--accent);
   }
   .rem-actions {
     display: flex;

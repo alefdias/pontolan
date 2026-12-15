@@ -12,6 +12,7 @@
   let etapa = $state('inicio') // 'inicio' | 'criar'
   let nome = $state('')
   let senhaRemota = $state('')
+  let invisivel = $state(false)
   let ocupando = $state(false)
 
   $effect(() => {
@@ -47,6 +48,7 @@
     ocupando = true
     try {
       await api.configurar(n)
+      await api.definirPrivacidade(invisivel)
       if (senhaRemota.trim()) {
         localStorage.setItem('cais_remote_pass', senhaRemota.trim())
       }
@@ -107,6 +109,16 @@
               bind:value={senhaRemota}
               placeholder="Deixe vazio para sempre pedir permissão"
             />
+          </label>
+
+          <label style="flex-direction:row;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;cursor:pointer;font-weight:500">
+            <input type="checkbox" bind:checked={invisivel} style="margin-top:2px" />
+            <span style="display:flex;flex-direction:column;gap:2px;font-size:12.5px">
+              <strong>🕵️ Ficar fora da rede (Modo Invisível)</strong>
+              <span style="color:#64748b;font-weight:400;font-size:11.5px">
+                Não aparece automaticamente para os outros PCs. Só conversa por IP se você aceitar.
+              </span>
+            </span>
           </label>
 
           <div class="onb-actions">

@@ -102,6 +102,7 @@ pub struct AppState {
     ofertas: Mutex<HashMap<String, Oferta>>,
     descobertos: RwLock<Vec<(Descoberto, Instant)>>,
     presencas: RwLock<HashMap<String, String>>,
+    pub convites_pendentes: Mutex<HashMap<String, tokio::sync::oneshot::Sender<bool>>>,
     pub mdns: Mutex<Option<mdns_sd::ServiceDaemon>>,
 }
 
@@ -126,8 +127,23 @@ impl AppState {
             ofertas: Mutex::new(HashMap::new()),
             descobertos: RwLock::new(Vec::new()),
             presencas: RwLock::new(HashMap::new()),
+            convites_pendentes: Mutex::new(HashMap::new()),
             mdns: Mutex::new(None),
         }
+    }
+
+    pub fn eh_invisivel(&self) -> bool {
+        self.db()
+            .obter_config("privacidade_invisivel")
+            .ok()
+            .flatten()
+            .map(|v| v == "1" || v == "true")
+            .unwrap_or(false)
+    }
+
+    pub fn definir_invisivel(&self, v: bool) -> Result<()> {
+        self.db()
+            .definir_config("privacidade_invisivel", if v { "1" } else { "0" })
     }
 
     pub fn db(&self) -> MutexGuard<'_, Store> {
@@ -486,11 +502,264 @@ async fn atender(state: Arc<AppState>, stream: TcpStream, endereco: SocketAddr) 
         Err(_) => return,
     };
 
-    match negociar(state.clone(), ws, Direcao::Entrada, Some(endereco)).await {
+    let (sink, mut rx_ws) = ws.split();
+    let primeira_linha = match ler_json(&mut rx_ws).await {
+        Ok(v) => v,
+        Err(_) => return,
+    };
+
+    let modo = primeira_linha
+        .get("modo")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_string();
+
+    if modo == "convite" {
+        let _ = atender_convite(state, sink, rx_ws, primeira_linha, endereco).await;
+        return;
+    }
+
+    match negociar_partes(state.clone(), sink, rx_ws, Direcao::Entrada, Some(endereco), Some(primeira_linha)).await {
         Ok(Some(sessao)) => manter(state, sessao).await,
         Ok(None) => {}
         Err(_) => {}
     }
+}
+
+async fn atender_convite<S>(
+    state: Arc<AppState>,
+    mut sink: SinkWs<S>,
+    mut stream: StreamWs<S>,
+    hello_inicial: Value,
+    endereco: SocketAddr,
+) -> Result<()>
+where
+    S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
+{
+    let remoto = protocol::verificar_hello(&hello_inicial)?;
+    let self_id = state.identidade.peer_id().to_string();
+    if remoto.peer_id == self_id {
+        return Ok(());
+    }
+
+    let nome_local = state.nome_local();
+    let hs = Handshake::novo();
+    let ts = protocol::agora_ms();
+    let nonce = protocol::novo_nonce();
+    let ed_publica = state.identidade.publica_b64();
+    let eph_publica = hs.publica_b64();
+    let canonico = protocol::canonico(
+        protocol::VERSAO,
+        &self_id,
+        &nome_local,
+        &ed_publica,
+        &eph_publica,
+        ts,
+        &nonce,
+    );
+    let assinatura = state.identidade.assinar(canonico.as_bytes());
+    let hello = json!({
+        "type": "hello",
+        "v": protocol::VERSAO,
+        "peer_id": self_id,
+        "nome": nome_local,
+        "ed_publica": ed_publica,
+        "eph_publica": eph_publica,
+        "ts": ts,
+        "nonce": nonce,
+        "sig": assinatura,
+    });
+    enviar_texto(&mut sink, hello.to_string()).await?;
+
+    let (chave_envio, chave_receb) =
+        hs.derivar(&remoto.eph_publica, self_id.as_str() < remoto.peer_id.as_str())?;
+
+    enviar_seguro(&mut sink, &chave_envio, &json!({ "type": "ready", "nome": nome_local })).await?;
+    let primeiro = abrir_frame(&chave_receb, &ler_json(&mut stream).await?)?;
+    if primeiro.get("type").and_then(Value::as_str) != Some("ready") {
+        return Err(anyhow!("handshake de convite inesperado"));
+    }
+
+    let req_msg = abrir_frame(&chave_receb, &ler_json(&mut stream).await?)?;
+    if req_msg.get("type").and_then(Value::as_str) != Some("pair-request") {
+        return Ok(());
+    }
+    let porta_remota = req_msg
+        .get("porta")
+        .and_then(Value::as_u64)
+        .map(|p| p as u16)
+        .unwrap_or(PORTA_PADRAO);
+
+    let (tx_resp, rx_resp) = tokio::sync::oneshot::channel::<bool>();
+    let req_id = uuid::Uuid::new_v4().to_string();
+    state
+        .convites_pendentes
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .insert(req_id.clone(), tx_resp);
+
+    enviar_seguro(&mut sink, &chave_envio, &json!({ "type": "pair-pending" })).await?;
+
+    state.trazer_para_frente();
+    state.emitir(
+        "pedido-conexao",
+        json!({
+            "id": req_id,
+            "nome": remoto.nome,
+            "host": endereco.ip().to_string(),
+            "porta": porta_remota,
+            "fingerprint": remoto.fingerprint,
+        }),
+    );
+
+    let aceitou = tokio::select! {
+        r = timeout(Duration::from_secs(180), rx_resp) => {
+            matches!(r, Ok(Ok(true)))
+        }
+        _ = async {
+            while let Some(Ok(_)) = stream.next().await {}
+        } => false
+    };
+
+    state
+        .convites_pendentes
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .remove(&req_id);
+
+    if aceitou {
+        let host_ip = endereco.ip().to_string();
+        let _ = state.db().salvar_contato(&remoto.nome, &host_ip, porta_remota);
+        if !remoto.fingerprint.is_empty() {
+            let _ = state.db().definir_fingerprint(&remoto.nome, &remoto.fingerprint);
+        }
+        state.emitir("contatos", json!({}));
+        let _ = enviar_seguro(
+            &mut sink,
+            &chave_envio,
+            &json!({
+                "type": "pair-accept",
+                "nome": nome_local,
+                "porta": state.porta,
+                "fingerprint": state.identidade.fingerprint(),
+            }),
+        )
+        .await;
+    } else {
+        let _ = enviar_seguro(&mut sink, &chave_envio, &json!({ "type": "pair-reject" })).await;
+    }
+
+    Ok(())
+}
+
+/// Conecta por IP a uma máquina (mesmo em Modo Invisível) enviando um pedido de
+/// aprovação. A máquina destino só aparece após aceitar o convite.
+pub async fn solicitar_por_ip(state: Arc<AppState>, host: String, porta: u16) -> Result<Value> {
+    let url = format!("ws://{}:{}/", host, porta);
+    let (ws, _) = timeout(Duration::from_secs(5), connect_async(url.as_str()))
+        .await
+        .map_err(|_| anyhow!("tempo esgotado ao tentar alcançar {host}:{porta}"))?
+        .with_context(|| format!("não foi possível alcançar {host}:{porta}"))?;
+
+    let (mut sink, mut stream) = ws.split();
+    let self_id = state.identidade.peer_id().to_string();
+    let nome_local = state.nome_local();
+    let hs = Handshake::novo();
+    let ts = protocol::agora_ms();
+    let nonce = protocol::novo_nonce();
+    let ed_publica = state.identidade.publica_b64();
+    let eph_publica = hs.publica_b64();
+    let canonico = protocol::canonico(
+        protocol::VERSAO,
+        &self_id,
+        &nome_local,
+        &ed_publica,
+        &eph_publica,
+        ts,
+        &nonce,
+    );
+    let assinatura = state.identidade.assinar(canonico.as_bytes());
+    let hello = json!({
+        "type": "hello",
+        "v": protocol::VERSAO,
+        "peer_id": self_id,
+        "nome": nome_local,
+        "ed_publica": ed_publica,
+        "eph_publica": eph_publica,
+        "ts": ts,
+        "nonce": nonce,
+        "sig": assinatura,
+        "modo": "convite",
+    });
+
+    enviar_texto(&mut sink, hello.to_string()).await?;
+    let remoto = protocol::verificar_hello(&ler_json(&mut stream).await?)?;
+    if remoto.peer_id == self_id {
+        return Err(anyhow!("esse IP pertence a este mesmo computador"));
+    }
+
+    let (chave_envio, chave_receb) =
+        hs.derivar(&remoto.eph_publica, self_id.as_str() < remoto.peer_id.as_str())?;
+
+    enviar_seguro(&mut sink, &chave_envio, &json!({ "type": "ready", "nome": nome_local })).await?;
+    let primeiro = abrir_frame(&chave_receb, &ler_json(&mut stream).await?)?;
+    if primeiro.get("type").and_then(Value::as_str) != Some("ready") {
+        return Err(anyhow!("handshake inesperado"));
+    }
+
+    enviar_seguro(
+        &mut sink,
+        &chave_envio,
+        &json!({ "type": "pair-request", "porta": state.porta }),
+    )
+    .await?;
+
+    let resp = abrir_frame(&chave_receb, &ler_json(&mut stream).await?)?;
+    let tipo = resp.get("type").and_then(Value::as_str).unwrap_or("");
+    if tipo == "pair-pending" {
+        let st_bg = state.clone();
+        let host_bg = host.clone();
+        let porta_bg = porta;
+        tauri::async_runtime::spawn(async move {
+            let _sink_keep = sink;
+            if let Ok(Ok(frame)) = timeout(Duration::from_secs(185), ler_json(&mut stream)).await {
+                if let Ok(msg) = abrir_frame(&chave_receb, &frame) {
+                    match msg.get("type").and_then(Value::as_str).unwrap_or("") {
+                        "pair-accept" => {
+                            let nome_r = msg
+                                .get("nome")
+                                .and_then(Value::as_str)
+                                .unwrap_or(&remoto.nome)
+                                .to_string();
+                            let porta_r = msg
+                                .get("porta")
+                                .and_then(Value::as_u64)
+                                .map(|p| p as u16)
+                                .unwrap_or(porta_bg);
+                            let fp_r = msg
+                                .get("fingerprint")
+                                .and_then(Value::as_str)
+                                .unwrap_or(&remoto.fingerprint)
+                                .to_string();
+                            let _ = st_bg.db().salvar_contato(&nome_r, &host_bg, porta_r);
+                            if !fp_r.is_empty() {
+                                let _ = st_bg.db().definir_fingerprint(&nome_r, &fp_r);
+                            }
+                            st_bg.emitir("contatos", json!({}));
+                            st_bg.emitir("convite-aceito", json!({ "nome": nome_r, "host": host_bg }));
+                            let _ = discar(st_bg, nome_r).await;
+                        }
+                        _ => {
+                            st_bg.emitir("convite-recusado", json!({ "host": host_bg }));
+                        }
+                    }
+                }
+            }
+        });
+        return Ok(json!({ "status": "pendente", "host": host }));
+    }
+
+    Err(anyhow!("resposta inesperada da máquina destino"))
 }
 
 /// Conecta, faz o handshake e devolve o nome da máquina remota. A conversa
@@ -511,7 +780,7 @@ pub async fn discar(state: Arc<AppState>, nome: String) -> Result<String> {
         .map_err(|_| anyhow!("tempo esgotado ao conectar em {nome}"))?
         .with_context(|| format!("não consegui conectar em {}:{}", contato.host, contato.porta))?;
 
-    let Some(sessao) = negociar(state.clone(), ws, Direcao::Saida, None).await? else {
+    let Some(sessao) = negociar_com_hello(state.clone(), ws, Direcao::Saida, None, None).await? else {
         return Ok(nome);
     };
 
@@ -533,16 +802,31 @@ struct Sessao<S> {
     rx: mpsc::Receiver<String>,
 }
 
-async fn negociar<S>(
+async fn negociar_com_hello<S>(
     state: Arc<AppState>,
     ws: WebSocketStream<S>,
     direcao: Direcao,
     origem: Option<SocketAddr>,
+    hello_ja_lido: Option<Value>,
 ) -> Result<Option<Sessao<S>>>
 where
     S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
 {
-    let (mut sink, mut stream) = ws.split();
+    let (sink, stream) = ws.split();
+    negociar_partes(state, sink, stream, direcao, origem, hello_ja_lido).await
+}
+
+async fn negociar_partes<S>(
+    state: Arc<AppState>,
+    mut sink: SinkWs<S>,
+    mut stream: StreamWs<S>,
+    direcao: Direcao,
+    origem: Option<SocketAddr>,
+    hello_ja_lido: Option<Value>,
+) -> Result<Option<Sessao<S>>>
+where
+    S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
+{
 
     let self_id = state.identidade.peer_id().to_string();
     let nome_local = state.nome_local();
@@ -577,11 +861,27 @@ where
 
     enviar_texto(&mut sink, hello.to_string()).await?;
 
-    let remoto = protocol::verificar_hello(&ler_json(&mut stream).await?)?;
+    let bruto_remoto = match hello_ja_lido {
+        Some(v) => v,
+        None => ler_json(&mut stream).await?,
+    };
+    let remoto = protocol::verificar_hello(&bruto_remoto)?;
 
     if remoto.peer_id == self_id {
         let _ = enviar_texto(&mut sink, json!({"type": "bye"}).to_string()).await;
         return Err(anyhow!("conexão com a própria máquina"));
+    }
+
+    // Se este computador está em Modo Invisível e o peer entrando não está autorizado na agenda,
+    // exige solicitação explícita por IP (não aceita descoberta/conexão automática de estranhos).
+    if matches!(direcao, Direcao::Entrada) && state.eh_invisivel() {
+        let autorizado = state.db().contato(&remoto.nome)?.is_some()
+            || (!remoto.fingerprint.is_empty()
+                && state.db().contato_por_fingerprint(&remoto.fingerprint)?.is_some());
+        if !autorizado {
+            let _ = enviar_texto(&mut sink, json!({"type": "bye"}).to_string()).await;
+            return Ok(None);
+        }
     }
 
     let (chave_envio, chave_receb) =

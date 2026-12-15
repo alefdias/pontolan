@@ -46,6 +46,9 @@ fn host_local() -> String {
 /// Monta o anúncio. O nome da instância é o `peer_id` (estável), e o nome
 /// amigável vai no TXT — assim renomear a máquina não cria um serviço órfão.
 fn montar_info(state: &AppState) -> Option<ServiceInfo> {
+    if state.eh_invisivel() {
+        return None;
+    }
     let ips = ips_locais();
     if ips.is_empty() {
         return None;
@@ -99,7 +102,9 @@ pub fn iniciar(state: Arc<AppState>) {
                     estado_busca.atualizar_descoberto(descoberto);
 
                     // Adiciona ou atualiza IP automaticamente na lista de conversas e conecta
-                    if !nome_d.is_empty()
+                    // (se este computador não estiver em Modo Invisível / fora da rede).
+                    if !estado_busca.eh_invisivel()
+                        && !nome_d.is_empty()
                         && !nome_d.eq_ignore_ascii_case(&estado_busca.nome_local())
                     {
                         let mudou = match estado_busca.db().contato(&nome_d) {
@@ -142,6 +147,11 @@ pub fn reanunciar(state: &Arc<AppState>) {
 }
 
 fn anunciar_com(daemon: &ServiceDaemon, state: &AppState) {
+    if state.eh_invisivel() {
+        let fullname = format!("{}.{}", state.identidade.peer_id(), SERVICO);
+        let _ = daemon.unregister(&fullname);
+        return;
+    }
     if let Some(info) = montar_info(state) {
         // Re-registrar o mesmo nome substitui o anúncio anterior.
         let _ = daemon.register(info);

@@ -69,6 +69,7 @@ pub(crate) struct Status {
     /// disponivel | ocupado | ausente | nao_perturbe
     presenca: String,
     chamadas_perdidas: i64,
+    invisivel: bool,
 }
 
 #[tauri::command]
@@ -83,6 +84,7 @@ pub fn status(state: Estado<'_>) -> Res<Status> {
         dados: state.dados.to_string_lossy().to_string(),
         presenca: state.presenca_local(),
         chamadas_perdidas: state.db().chamadas_nao_vistas().unwrap_or(0),
+        invisivel: state.eh_invisivel(),
     })
 }
 
@@ -575,6 +577,45 @@ pub fn update_settings(state: Estado<'_>, nome: String) -> Res<()> {
     discovery::reanunciar(&st);
 
     state.emitir("contatos", json!({}));
+    Ok(())
+}
+
+#[tauri::command]
+pub fn set_privacy(state: Estado<'_>, invisivel: bool) -> Res<()> {
+    state.definir_invisivel(invisivel).map_err(erro)?;
+    let st = state.inner().clone();
+    discovery::reanunciar(&st);
+    state.emitir("contatos", json!({}));
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn request_peer_by_ip(state: Estado<'_>, host: String, porta: Option<u16>) -> Res<Value> {
+    let bruto = host.trim();
+    if bruto.is_empty() {
+        return Err("informe o endereço IP da máquina".into());
+    }
+    let (h, p) = if let Some((ip, pt)) = bruto.rsplit_once(':') {
+        let porta_parse = pt.parse::<u16>().unwrap_or(porta.unwrap_or(net::PORTA_PADRAO));
+        (ip.trim().to_string(), porta_parse)
+    } else {
+        (bruto.to_string(), porta.unwrap_or(net::PORTA_PADRAO))
+    };
+
+    let st = state.inner().clone();
+    net::solicitar_por_ip(st, h, p).await.map_err(erro)
+}
+
+#[tauri::command]
+pub fn respond_pair_request(state: Estado<'_>, id: String, aceitar: bool) -> Res<()> {
+    let tx = state
+        .convites_pendentes
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .remove(id.trim());
+    if let Some(sender) = tx {
+        let _ = sender.send(aceitar);
+    }
     Ok(())
 }
 

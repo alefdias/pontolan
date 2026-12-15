@@ -113,6 +113,7 @@
     localStorage.setItem('pontolan_grupo_msgs', JSON.stringify(mensagensGrupo))
   }
   let alertaUrgente = $state(null) // { contato, texto }
+  let pedidoConexao = $state(null) // { id, nome, host, porta, fingerprint }
   let encaminhando = $state(null) // mensagem a encaminhar
   let updateDisponivel = $state(null) // objeto update do Tauri
   let atualizandoApp = $state(false)
@@ -235,6 +236,21 @@
 
   function removerLembrete(id) {
     salvarLembretes(lembretes.filter((l) => l.id !== id))
+  }
+
+  async function responderPedidoConexao(aceitar) {
+    if (!pedidoConexao) return
+    const p = pedidoConexao
+    pedidoConexao = null
+    try {
+      await api.responderConvite(p.id, aceitar)
+      if (aceitar) {
+        toast(`${p.nome} aceito! Ele agora pode conversar com você.`, 'ok')
+        await carregarBase()
+      }
+    } catch (e) {
+      toast(e, 'erro')
+    }
   }
 
   async function confirmarUrgente() {
@@ -671,6 +687,35 @@
       )
 
       cancelamentos.push(
+        await listen('pedido-conexao', (e) => {
+          if (!vivo || !e.payload) return
+          if (somAtivo) tocarSom('receber')
+          pedidoConexao = e.payload
+          notificar(
+            'PontoLAN — Solicitação por IP',
+            `${e.payload.nome} (${e.payload.host}) quer conectar com você`
+          )
+        })
+      )
+
+      cancelamentos.push(
+        await listen('convite-aceito', async (e) => {
+          if (!vivo) return
+          const { nome: n, host: h } = e.payload || {}
+          toast(`✅ ${n || h} aceitou sua solicitação e aparece nas conversas!`, 'ok')
+          await carregarBase()
+          if (n) await abrirConversa(n)
+        })
+      )
+
+      cancelamentos.push(
+        await listen('convite-recusado', (e) => {
+          if (!vivo) return
+          toast(`❌ Solicitação recusada por ${e.payload?.host || 'computador remoto'}`, 'erro')
+        })
+      )
+
+      cancelamentos.push(
         await listen('alerta', (e) => {
           if (vivo) toast(e.payload?.mensagem || 'alerta de segurança', 'erro')
         })
@@ -789,6 +834,12 @@
           if (event.payload?.type !== 'drop') return
           const paths = event.payload?.paths || []
           if (!paths.length) return
+          const alvoRemoto = remoteModal?.parAtivo?.()
+          if (alvoRemoto) {
+            paths.forEach((p) => api.enviarCaminho(alvoRemoto, p).catch((e) => toast(e, 'erro')))
+            toast(`Enviando arquivo(s) para ${alvoRemoto} no acesso remoto`, 'ok')
+            return
+          }
           if (!atual) {
             toast('abra uma conversa antes de soltar arquivos ou pastas', 'erro')
             return
@@ -1043,13 +1094,14 @@
         <Settings
           aberto={configAberta}
           {status}
+          {temaEscuro}
+          onTema={alternarTema}
           onfechar={() => {
             localStorage.setItem('cais_nome_definido', '1')
             configAberta = false
           }}
           onatualizar={() => {
             localStorage.setItem('cais_nome_definido', '1')
-            configAberta = false
             carregarBase()
           }}
           {toast}
@@ -1089,6 +1141,7 @@
           onadicionar={adicionarDescoberto}
           onnova={novaConversa}
           onatualizar={carregarBase}
+          {toast}
         />
       </div>
     {/if}
@@ -1097,6 +1150,10 @@
   <RemoteModal
     bind:this={remoteModal}
     contato={atual}
+    {ofertas}
+    {progressos}
+    onAceitarArquivo={aceitarArquivo}
+    onRecusarArquivo={recusarArquivo}
     onAviso={(msg) => toast(msg)}
     onErro={(msg) => toast(msg, 'erro')}
   />
@@ -1210,6 +1267,40 @@
     >
       ✕
     </button>
+  </div>
+{/if}
+
+{#if pedidoConexao}
+  <div style="position:fixed;inset:0;background:rgba(15,23,42,0.65);display:grid;place-items:center;z-index:1310">
+    <div style="background:var(--panel);border:2px solid var(--accent);border-radius:16px;padding:24px;width:430px;max-width:92vw;color:var(--text);box-shadow:0 20px 50px rgba(15,23,42,0.28)">
+      <div style="color:var(--accent);font-weight:800;font-size:16px;margin-bottom:8px">
+        🔒 Solicitação de conexão por IP
+      </div>
+      <p style="font-size:14px;margin:0 0 10px">
+        O computador <strong>{pedidoConexao.nome}</strong> ({pedidoConexao.host}) está procurando este PC e pediu para adicionar você nas conversas.
+      </p>
+      {#if pedidoConexao.fingerprint}
+        <div style="font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);margin-bottom:16px;padding:8px 10px;border-radius:8px;background:var(--bg-soft);border:1px solid var(--border)">
+          Fingerprint: {pedidoConexao.fingerprint}
+        </div>
+      {/if}
+      <div style="display:flex;justify-content:flex-end;gap:10px">
+        <button
+          type="button"
+          class="btn-ghost"
+          onclick={() => responderPedidoConexao(false)}
+        >
+          Recusar
+        </button>
+        <button
+          type="button"
+          class="btn primario"
+          onclick={() => responderPedidoConexao(true)}
+        >
+          ✅ Aceitar e aparecer
+        </button>
+      </div>
+    </div>
   </div>
 {/if}
 

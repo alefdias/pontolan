@@ -5,6 +5,30 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.0] - 2026-12-14
+
+### Adicionado
+- **Privacidade & Modo Invisível (Fora da Rede):** escolha já na instalação ou em **Configurações → Privacidade** deixar o computador oculto da descoberta automática da rede local.
+- **Busca e Solicitação por IP com Aceite Mútuo:** em **Descobrir na Rede**, procure um computador escondido pelo IP; a máquina destino salta na tela com pedido de aprovação e só aparece para conversar após clicar em **Aceitar e aparecer**.
+- **Configurações Profissionais por Abas:** organizadas em **Conta**, **Privacidade**, **Aparência**, **Rede & Backup** e **Sistema**.
+- **Transferência de Arquivos dentro do Acesso Remoto (X ↔ Y):** botões **Enviar arquivo** / **Enviar pasta**, arrastar-e-soltar na tela remota e aceite direto de arquivos recebidos sem sair da sessão remota.
+
+## [0.8.9] - 2026-12-14
+
+### Melhorado
+- Troca de `reg.exe` pela API nativa `winreg` e `SolidCompression=no` no Inno Setup para reduzir falsos positivos em antivírus.
+
+## [0.8.8] - 2026-12-14
+
+### Adicionado
+- Vídeo da chamada ocupando toda a área da conversa com gaveta lateral responsiva de chat.
+- Captura nativa da tela inteira no acesso remoto do Windows (`xcap`), sem janela de seleção de tela, e foco automático ao receber chamada ou pedido remoto.
+
+## [0.8.7] - 2026-12-13
+
+### Adicionado
+- Proteção antivírus em 3 camadas nas transferências: varredura via Windows Defender (`MpCmdRun.exe`), bloqueio de extensão dupla disfarçada e gravação de `Zone.Identifier`.
+
 ## [0.8.6] - 2026-12-12
 
 ### Corrigido
