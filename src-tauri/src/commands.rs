@@ -590,6 +590,13 @@ pub fn set_privacy(state: Estado<'_>, invisivel: bool) -> Res<()> {
 }
 
 #[tauri::command]
+pub fn discover_now(state: Estado<'_>) -> Res<()> {
+    let st = state.inner().clone();
+    discovery::procurar_agora(&st);
+    Ok(())
+}
+
+#[tauri::command]
 pub async fn request_peer_by_ip(state: Estado<'_>, host: String, porta: Option<u16>) -> Res<Value> {
     let bruto = host.trim();
     if bruto.is_empty() {

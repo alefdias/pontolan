@@ -72,7 +72,16 @@
 
     <div class="desc-head">
       <span class="muted">Computadores visíveis automaticamente na rede local:</span>
-      <button type="button" class="btn-ghost" onclick={onatualizar}>🔄 Atualizar</button>
+      <button
+        type="button"
+        class="btn-ghost"
+        onclick={async () => {
+          await api.procurarRede().catch(() => {})
+          setTimeout(onatualizar, 500)
+        }}
+      >
+        🔄 Atualizar
+      </button>
     </div>
 
     {#if descobertos.length > 0}

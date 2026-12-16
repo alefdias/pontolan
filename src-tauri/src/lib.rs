@@ -149,6 +149,7 @@ pub fn run() {
             commands::import_contacts,
             commands::update_settings,
             commands::set_privacy,
+            commands::discover_now,
             commands::request_peer_by_ip,
             commands::respond_pair_request,
             commands::send_file,

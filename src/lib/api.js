@@ -23,6 +23,7 @@ export const api = {
   importarContatos: (caminho) => invoke('import_contacts', { caminho }),
   configurar: (nome) => invoke('update_settings', { nome }),
   definirPrivacidade: (invisivel) => invoke('set_privacy', { invisivel }),
+  procurarRede: () => invoke('discover_now'),
   solicitarPorIp: (host, porta = null) => invoke('request_peer_by_ip', { host, porta }),
   responderConvite: (id, aceitar) => invoke('respond_pair_request', { id, aceitar }),
   enviarArquivo: (nome, caminho) => invoke('send_file', { nome, caminho }),
