@@ -152,9 +152,11 @@
     if (!updateDisponivel || atualizandoApp) return
     atualizandoApp = true
     try {
-      toast(`Baixando PontoLAN ${updateDisponivel.version}...`, 'ok')
+      toast(`Baixando PontoLAN ${updateDisponivel.version}... O app será reiniciado ao concluir.`, 'ok')
       await updateDisponivel.downloadAndInstall()
-      await relaunch()
+      if (!navigator.userAgent.includes('Windows')) {
+        await relaunch()
+      }
     } catch (e) {
       toast(`Erro ao atualizar: ${e}`, 'erro')
       atualizandoApp = false
@@ -899,7 +901,7 @@
   })
 
   const totalNaoLidas = $derived(
-    conversas.reduce((acc, c) => acc + (c.nao_lidas || 0), 0)
+    (conversas || []).reduce((acc, c) => acc + (c?.nao_lidas || 0), 0)
   )
 
   async function atualizarBadgeBarraTarefas(qtd) {
@@ -1322,8 +1324,6 @@
     </div>
   </div>
 {/if}
-
-<Atualizacao />
 
 <div class="toasts" aria-live="polite">
   {#each toasts as t (t.id)}

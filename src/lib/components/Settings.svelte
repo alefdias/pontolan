@@ -233,7 +233,9 @@
       }
       toast(`Atualização ${update.version} encontrada! Baixando e instalando...`, 'ok')
       await update.downloadAndInstall()
-      await relaunch()
+      if (!navigator.userAgent.includes('Windows')) {
+        await relaunch()
+      }
     } catch (e) {
       toast(`Não foi possível verificar atualizações: ${e}`, 'erro')
     } finally {
