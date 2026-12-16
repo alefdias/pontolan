@@ -875,10 +875,13 @@ where
     // Se este computador está em Modo Invisível e o peer entrando não está autorizado na agenda,
     // exige solicitação explícita por IP (não aceita descoberta/conexão automática de estranhos).
     if matches!(direcao, Direcao::Entrada) && state.eh_invisivel() {
-        let autorizado = state.db().contato(&remoto.nome)?.is_some()
-            || (!remoto.fingerprint.is_empty()
-                && state.db().contato_por_fingerprint(&remoto.fingerprint)?.is_some());
-        if !autorizado {
+        let por_nome = state.db().contato(&remoto.nome)?.is_some();
+        let por_fp = if !por_nome && !remoto.fingerprint.is_empty() {
+            state.db().contato_por_fingerprint(&remoto.fingerprint)?.is_some()
+        } else {
+            false
+        };
+        if !por_nome && !por_fp {
             let _ = enviar_texto(&mut sink, json!({"type": "bye"}).to_string()).await;
             return Ok(None);
         }
@@ -971,7 +974,8 @@ fn preparar_contato(
 ) -> Result<()> {
     let mut existente = state.db().contato(nome_remoto)?;
     if existente.is_none() && !fingerprint.is_empty() {
-        if let Some(antigo) = state.db().contato_por_fingerprint(fingerprint)? {
+        let antigo = state.db().contato_por_fingerprint(fingerprint)?;
+        if let Some(antigo) = antigo {
             if antigo.nome != nome_remoto {
                 if state.db().renomear_contato(&antigo.nome, nome_remoto).unwrap_or(false) {
                     state.emitir(

@@ -74,17 +74,21 @@ pub(crate) struct Status {
 
 #[tauri::command]
 pub fn status(state: Estado<'_>) -> Res<Status> {
+    let online = state.online().len();
+    let presenca = state.presenca_local();
+    let chamadas_perdidas = state.db().chamadas_nao_vistas().unwrap_or(0);
+    let invisivel = state.eh_invisivel();
     Ok(Status {
         nome: state.nome_local(),
         porta: state.porta,
         ips: net::ips_locais(),
         fingerprint: state.identidade.fingerprint(),
         versao: env!("CARGO_PKG_VERSION").to_string(),
-        online: state.online().len(),
+        online,
         dados: state.dados.to_string_lossy().to_string(),
-        presenca: state.presenca_local(),
-        chamadas_perdidas: state.db().chamadas_nao_vistas().unwrap_or(0),
-        invisivel: state.eh_invisivel(),
+        presenca,
+        chamadas_perdidas,
+        invisivel,
     })
 }
 

@@ -5,6 +5,11 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.4] - 2026-12-16
+
+### Corrigido
+- **Travamento ao abrir no Windows e Linux ("não está respondendo"):** eliminado deadlock no mutex do banco de dados (`state.db()`) dentro de `commands::status` (onde `chamadas_perdidas` e `invisivel` disputavam o mesmo lock na thread principal), além de outros dois deadlocks semelhantes em `net.rs` (`negociar_partes` no modo invisível e `preparar_contato` ao renomear por fingerprint). Com isso, todos os contatos e conversas antigas do banco `cais.db` carregam imediatamente ao iniciar.
+
 ## [0.9.0] - 2026-12-14
 
 ### Adicionado
