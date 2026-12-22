@@ -5,6 +5,14 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.8] - 2026-12-22
+
+### Adicionado
+- **Apagar conversa na lista lateral:** clique com o botão direito ou no ícone `⋮` em qualquer conversa para **Favoritar**, **Limpar mensagens** ou **Apagar conversa**. Conversas apagadas somem da lista e não são re-adicionadas automaticamente pelo radar da rede até você adicioná-las novamente em **Descobrir na Rede** ou na **Agenda**.
+
+### Corrigido
+- **Arquivo enviado aparece na hora no chat:** corrigido `oferecer_arquivo` em [net.rs](file:///home/alef/Cais%20menssenger/src-tauri/src/net.rs) (agora emite o evento `mensagem`) e `enviarArquivo` em [App.svelte](file:///home/alef/Cais%20menssenger/src/App.svelte) para exibir o card do arquivo imediatamente após enviar, sem precisar fechar e reabrir o aplicativo.
+
 ## [0.9.7] - 2026-12-22
 
 ### Melhorado

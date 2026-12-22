@@ -13,7 +13,20 @@
     onconfig = () => {},
     onadicionar = () => {},
     ondescobrir = () => {},
+    onlimpar = () => {},
+    onapagar = () => {},
   } = $props();
+
+  let menuConv = $state(null); // { nome, x, y }
+  let confirmarApagar = $state(null); // nome da conversa
+
+  function abrirMenuConv(e, nome) {
+    e.preventDefault();
+    e.stopPropagation();
+    const x = Math.min(e.clientX || 180, window.innerWidth - 210);
+    const y = Math.min(e.clientY || 180, window.innerHeight - 160);
+    menuConv = { nome, x, y };
+  }
 
   let alvo = $state("");
   let buscando = $state(false);
@@ -169,7 +182,10 @@
 
   <ul class="lista">
     {#each [...visiveis].sort((a, b) => Number(favoritos.includes(b.nome)) - Number(favoritos.includes(a.nome))) as c (c.nome)}
-      <li style="position:relative">
+      <li
+        style="position:relative"
+        oncontextmenu={(e) => abrirMenuConv(e, c.nome)}
+      >
         <button
           class="conv"
           class:active={c.nome === atual}
@@ -204,14 +220,25 @@
             <span class="unread">{c.nao_lidas > 99 ? "99+" : c.nao_lidas}</span>
           {/if}
         </button>
-        <button
-          type="button"
-          onclick={(e) => alternarFavorito(e, c.nome)}
-          title={favoritos.includes(c.nome) ? 'Remover dos favoritos' : 'Favoritar no topo'}
-          style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:none;background:transparent;cursor:pointer;font-size:13px;opacity:{favoritos.includes(c.nome) ? 1 : 0.35}"
-        >
-          {favoritos.includes(c.nome) ? '⭐' : '☆'}
-        </button>
+        <div class="conv-actions-float">
+          <button
+            type="button"
+            onclick={(e) => alternarFavorito(e, c.nome)}
+            title={favoritos.includes(c.nome) ? 'Remover dos favoritos' : 'Favoritar no topo'}
+            style="border:none;background:transparent;cursor:pointer;font-size:13px;padding:2px 4px;opacity:{favoritos.includes(c.nome) ? 1 : 0.35}"
+          >
+            {favoritos.includes(c.nome) ? '⭐' : '☆'}
+          </button>
+          <button
+            type="button"
+            onclick={(e) => abrirMenuConv(e, c.nome)}
+            title="Opções da conversa"
+            aria-label="Opções da conversa"
+            class="btn-conv-more"
+          >
+            ⋮
+          </button>
+        </div>
       </li>
     {:else}
       <li class="desc-item" style="padding:12px 16px">
@@ -269,6 +296,78 @@
   </div>
 </aside>
 
+{#if menuConv}
+  <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
+  <div class="ctx-backdrop" onclick={() => (menuConv = null)}>
+    <div
+      class="ctx-menu"
+      style={`left:${menuConv.x}px;top:${menuConv.y}px`}
+      onclick={(e) => e.stopPropagation()}
+    >
+      <button
+        type="button"
+        class="ctx-item"
+        onclick={(e) => {
+          const n = menuConv.nome;
+          menuConv = null;
+          alternarFavorito(e, n);
+        }}
+      >
+        {favoritos.includes(menuConv.nome) ? '☆ Remover favorito' : '⭐ Favoritar no topo'}
+      </button>
+      <button
+        type="button"
+        class="ctx-item"
+        onclick={() => {
+          const n = menuConv.nome;
+          menuConv = null;
+          onlimpar(n);
+        }}
+      >
+        🧹 Limpar mensagens
+      </button>
+      <button
+        type="button"
+        class="ctx-item perigo"
+        onclick={() => {
+          confirmarApagar = menuConv.nome;
+          menuConv = null;
+        }}
+      >
+        🗑️ Apagar conversa
+      </button>
+    </div>
+  </div>
+{/if}
+
+{#if confirmarApagar}
+  <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
+  <div class="ctx-confirm-overlay" onclick={() => (confirmarApagar = null)}>
+    <div class="ctx-confirm-box" onclick={(e) => e.stopPropagation()}>
+      <h4 style="margin:0 0 8px;font-size:15px">🗑️ Apagar conversa?</h4>
+      <p style="margin:0 0 14px;font-size:13px;color:var(--muted)">
+        A conversa com <strong>{confirmarApagar}</strong> será apagada e removida da lista. Se quiser conversar de novo depois, basta adicionar novamente em <strong>Descobrir na Rede</strong> ou na <strong>Agenda</strong>.
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button type="button" class="btn-ghost" onclick={() => (confirmarApagar = null)}>
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn perigo"
+          onclick={() => {
+            const n = confirmarApagar;
+            confirmarApagar = null;
+            onapagar(n);
+          }}
+        >
+          Apagar conversa
+        </button>
+      </div>
+    </div>
+  </div>
+{/if}
+
 <style>
   .filtros-rapidos {
     display: flex;
@@ -295,5 +394,81 @@
     background: var(--accent-soft);
     color: var(--accent);
     border-color: var(--accent);
+  }
+  .conv-actions-float {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .btn-conv-more {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    padding: 2px 5px;
+    border-radius: 6px;
+    opacity: 0.55;
+  }
+  .btn-conv-more:hover {
+    opacity: 1;
+    background: var(--bg-soft);
+  }
+  .ctx-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+  }
+  .ctx-menu {
+    position: fixed;
+    min-width: 190px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .ctx-item {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .ctx-item:hover {
+    background: var(--bg-soft);
+  }
+  .ctx-item.perigo {
+    color: #dc2626;
+  }
+  .ctx-confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: grid;
+    place-items: center;
+    z-index: 1250;
+  }
+  .ctx-confirm-box {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    width: 380px;
+    max-width: 92vw;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
   }
 </style>

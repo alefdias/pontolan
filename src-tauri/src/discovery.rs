@@ -88,6 +88,7 @@ fn processar_descoberto(state: &Arc<AppState>, descoberto: Descoberto) {
     if !state.eh_invisivel()
         && !nome_d.is_empty()
         && !nome_d.eq_ignore_ascii_case(&state.nome_local())
+        && !state.eh_contato_oculto(&nome_d)
     {
         let mudou = match state.db().contato(&nome_d) {
             Ok(Some(c)) => c.host != host_d || c.porta != porta_d,

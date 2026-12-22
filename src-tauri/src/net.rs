@@ -146,6 +146,49 @@ impl AppState {
             .definir_config("privacidade_invisivel", if v { "1" } else { "0" })
     }
 
+    fn ler_ocultos(&self) -> Vec<String> {
+        self.db()
+            .obter_config("contatos_ocultos")
+            .ok()
+            .flatten()
+            .and_then(|s| serde_json::from_str::<Vec<String>>(&s).ok())
+            .unwrap_or_default()
+    }
+
+    pub fn eh_contato_oculto(&self, nome: &str) -> bool {
+        let alvo = nome.trim().to_lowercase();
+        self.ler_ocultos().iter().any(|n| n.to_lowercase() == alvo)
+    }
+
+    pub fn ocultar_contato(&self, nome: &str) {
+        let limpo = nome.trim();
+        if limpo.is_empty() {
+            return;
+        }
+        let mut lista = self.ler_ocultos();
+        if !lista.iter().any(|n| n.eq_ignore_ascii_case(limpo)) {
+            lista.push(limpo.to_string());
+            if let Ok(json) = serde_json::to_string(&lista) {
+                let _ = self.db().definir_config("contatos_ocultos", &json);
+            }
+        }
+    }
+
+    pub fn desocultar_contato(&self, nome: &str) {
+        let limpo = nome.trim();
+        if limpo.is_empty() {
+            return;
+        }
+        let mut lista = self.ler_ocultos();
+        let antes = lista.len();
+        lista.retain(|n| !n.eq_ignore_ascii_case(limpo));
+        if lista.len() != antes {
+            if let Ok(json) = serde_json::to_string(&lista) {
+                let _ = self.db().definir_config("contatos_ocultos", &json);
+            }
+        }
+    }
+
     pub fn db(&self) -> MutexGuard<'_, Store> {
         self.db.lock().unwrap_or_else(|e| e.into_inner())
     }
@@ -1630,6 +1673,10 @@ pub async fn oferecer_arquivo(
     };
 
     state.db().inserir_mensagem(&mensagem)?;
+    state.emitir(
+        "mensagem",
+        json!({ "nome": contato, "mensagem": mensagem }),
+    );
     state.transfers().insert(
         id.clone(),
         Transferencia::Envio(Envio {

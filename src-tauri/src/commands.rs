@@ -125,6 +125,7 @@ pub fn add_contact(state: Estado<'_>, nome: String, host: String, porta: u16) ->
     }
     conferir_ip_livre(&state, nome, host)?;
 
+    state.desocultar_contato(nome);
     state
         .db()
         .salvar_contato(nome, host, porta)
@@ -156,6 +157,7 @@ pub fn update_contact(state: Estado<'_>, nome: String, host: String, porta: u16)
     validar_contato(nome, host, porta)?;
     conferir_ip_livre(&state, nome, host)?;
 
+    state.desocultar_contato(nome);
     state
         .db()
         .salvar_contato(nome, host, porta)
@@ -166,7 +168,10 @@ pub fn update_contact(state: Estado<'_>, nome: String, host: String, porta: u16)
 
 #[tauri::command]
 pub fn remove_contact(state: Estado<'_>, nome: String) -> Res<()> {
-    state.db().remover_contato(nome.trim()).map_err(erro)?;
+    let limpo = nome.trim();
+    state.ocultar_contato(limpo);
+    let _ = state.db().limpar_conversa(limpo);
+    state.db().remover_contato(limpo).map_err(erro)?;
     state.emitir("contatos", json!({}));
     Ok(())
 }

@@ -193,6 +193,21 @@
     }
   }
 
+  async function apagarConversa(nomeAlvo) {
+    if (!nomeAlvo) return
+    try {
+      await api.removerContato(nomeAlvo)
+      if (atual === nomeAlvo) {
+        atual = null
+        mensagens = []
+      }
+      await carregarBase()
+      toast(`Conversa com ${nomeAlvo} apagada`, 'ok')
+    } catch (e) {
+      toast(e, 'erro')
+    }
+  }
+
   async function limparConversaAtual(nomeAlvo) {
     if (!nomeAlvo) return
     try {
@@ -488,7 +503,13 @@
     }
     try {
       // `send_path` compacta a pasta em .zip no backend; arquivo vai direto.
-      await api.enviarCaminho(atual, caminho)
+      const m = await api.enviarCaminho(atual, caminho)
+      if (m?.id && !mensagens.some((x) => x.id === m.id)) {
+        mensagens = [...mensagens, m]
+      } else {
+        mensagens = await api.mensagens(atual)
+      }
+      await carregarBase()
       toast('arquivo colocado na fila de envio', 'ok')
     } catch (e) {
       toast(e, 'erro')
@@ -1081,6 +1102,8 @@
     onadicionar={adicionarDescoberto}
     onstatus={mudarPresenca}
     ondescobrir={() => abrirAba('descobrir')}
+    onlimpar={limparConversaAtual}
+    onapagar={apagarConversa}
   />
 
   <div style="display:flex;flex-direction:column;flex:1;min-width:0;min-height:0">
