@@ -5,6 +5,11 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.7] - 2026-12-22
+
+### Melhorado
+- **Volume máximo nos sons de notificação e chamada:** [sound.js](file:///home/alef/Cais%20menssenger/src/lib/sound.js) agora usa compressor de áudio (`DynamicsCompressorNode`), ondas combinadas (`triangle` + `square`) e ganho máximo (`0.95`–`1.0`) para que mensagens, avisos gerais, alertas urgentes e chamadas toquem bem alto e nítido.
+
 ## [0.9.6] - 2026-12-22
 
 ### Adicionado
