@@ -149,8 +149,31 @@
 
   const arquivosConversa = $derived(mensagens.filter((m) => m.tipo === 'arquivo' && m.arquivo))
 
-  function apagarMsg(id) {
+  let apagarAlvo = $state(null)
+  let apagadasParaMim = $state(
+    (() => {
+      try {
+        const lista = JSON.parse(localStorage.getItem('pontolan_apagadas_mim') || '[]')
+        return Array.isArray(lista) ? lista : []
+      } catch {
+        return []
+      }
+    })()
+  )
+
+  function apagarParaTodos(id) {
+    apagarAlvo = null
     onenviar(`[del:${id}]`)
+  }
+
+  function apagarParaMim(id) {
+    apagarAlvo = null
+    if (apagadasParaMim.includes(id)) return
+    const nova = [...apagadasParaMim, id]
+    apagadasParaMim = nova
+    try {
+      localStorage.setItem('pontolan_apagadas_mim', JSON.stringify(nova))
+    } catch {}
   }
 
   function iniciarEdicao(m) {
@@ -494,6 +517,7 @@
     const saida = []
     let ultimo = null
     for (const m of mensagens) {
+      if (apagadasParaMim.includes(m.id)) continue
       const t = m.texto || ''
       if (
         /^\[aviso-ok:[^\]]+\]$/.test(t) ||
@@ -830,7 +854,9 @@
                 <button type="button" onclick={() => fixarMensagem(m)} title="Fixar no topo">📌</button>
                 {#if m.direcao === 'enviada' && m.tipo !== 'arquivo' && !apagadasSet.has(m.id)}
                   <button type="button" onclick={() => iniciarEdicao(m)} title="Editar">✏️</button>
-                  <button type="button" onclick={() => apagarMsg(m.id)} title="Apagar">🗑️</button>
+                {/if}
+                {#if !apagadasSet.has(m.id)}
+                  <button type="button" onclick={() => (apagarAlvo = m)} title="Apagar">🗑️</button>
                 {/if}
               </div>
               {#if m.tipo === 'arquivo' && m.arquivo}
@@ -1214,6 +1240,38 @@
     </form>
   {/if}
 </section>
+
+{#if apagarAlvo}
+  <div class="overlay" role="presentation" onclick={() => (apagarAlvo = null)}>
+    <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
+    <div class="modal" style="max-width:360px" onclick={(e) => e.stopPropagation()}>
+      <header class="modal-head">
+        <h3>🗑️ Apagar mensagem</h3>
+        <button class="icon" onclick={() => (apagarAlvo = null)} aria-label="Fechar">✕</button>
+      </header>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:10px">
+        <p class="muted" style="margin:0;font-size:13px">
+          Escolha como deseja apagar esta mensagem:
+        </p>
+        {#if apagarAlvo.direcao === 'enviada'}
+          <button type="button" class="btn perigo" onclick={() => apagarParaTodos(apagarAlvo.id)}>
+            Apagar para todos
+          </button>
+        {/if}
+        <button
+          type="button"
+          class={apagarAlvo.direcao === 'enviada' ? 'btn' : 'btn perigo'}
+          onclick={() => apagarParaMim(apagarAlvo.id)}
+        >
+          Apagar apenas para mim
+        </button>
+        <button type="button" class="btn-ghost" onclick={() => (apagarAlvo = null)}>
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+{/if}
 
 {#if imagemAmpliada}
   <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->

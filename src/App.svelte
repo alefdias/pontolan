@@ -22,7 +22,7 @@
   import Chamadas from './lib/components/Chamadas.svelte'
   import Busca from './lib/components/Busca.svelte'
   import Atualizacao from './lib/components/Atualizacao.svelte'
-  import { tocarSom } from './lib/sound.js'
+  import { iniciarToqueChamada, pararToqueChamada, tocarSom } from './lib/sound.js'
   import { api } from './lib/api.js'
 
   let status = $state(null)
@@ -281,15 +281,47 @@
   let chamadaInfo = null
   let somAtivo = $state(localStorage.getItem('cais_som') !== '0')
 
-  function notificar(titulo, corpo) {
+  async function janelaFocada() {
     try {
-      if (typeof Notification === 'undefined' || !document.hidden) return
+      const win = getCurrentWindow()
+      const focada = await win.isFocused()
+      return focada && !document.hidden
+    } catch {
+      return !document.hidden && document.hasFocus()
+    }
+  }
+
+  async function notificar(titulo, corpo, forcar = false) {
+    try {
+      if (typeof Notification === 'undefined') return
+      const focada = await janelaFocada()
+      if (!forcar && focada) return
+      const exibir = () => {
+        const n = new Notification(titulo, { body: corpo })
+        n.onclick = async () => {
+          try {
+            const win = getCurrentWindow()
+            await win.unminimize()
+            await win.show()
+            await win.setFocus()
+          } catch {}
+        }
+      }
       if (Notification.permission === 'granted') {
-        new Notification(titulo, { body: corpo })
+        exibir()
       } else if (Notification.permission === 'default') {
-        Notification.requestPermission().then((p) => {
-          if (p === 'granted') new Notification(titulo, { body: corpo })
-        })
+        const p = await Notification.requestPermission()
+        if (p === 'granted') exibir()
+      }
+    } catch {}
+  }
+
+  async function chamarAtencaoJanela(nivel = 1) {
+    try {
+      const win = getCurrentWindow()
+      const focada = await win.isFocused()
+      if (!focada) {
+        await win.requestUserAttention(nivel)
       }
     } catch {}
   }
@@ -467,6 +499,7 @@
       return
     }
 
+    pararToqueChamada()
     chamadaRecebida = null
     chamadaComVideo = video
     chamadaAtiva = true
@@ -491,7 +524,9 @@
 
   /// Grava a chamada no histórico e atualiza o contador de perdidas.
   async function fecharChamada(motivo = null) {
+    pararToqueChamada()
     chamadaAtiva = false
+    pararToqueChamada()
     chamadaRecebida = null
 
     const info = chamadaInfo
@@ -531,7 +566,9 @@
   }
 
   function aceitarChamada(video) {
+    pararToqueChamada()
     chamadaComVideo = video
+    pararToqueChamada()
     chamadaRecebida = null
     chamadaAtiva = true
     if (chamadaInfo) {
@@ -552,12 +589,14 @@
       cancelamentos.push(
         await listen('mensagem', async (e) => {
           if (!vivo) return
-          if (e.payload?.direcao === 'recebida') {
-            const txt = e.payload?.texto || ''
+          const msg = e.payload?.mensagem || e.payload || {}
+          const nome = e.payload?.nome || msg?.contato || ''
+          if (msg?.direcao === 'recebida') {
+            const txt = msg?.texto || ''
             const matchAvisoOk = txt.match(/^\[aviso-ok:([^\]]+)\]$/)
             if (matchAvisoOk) {
               const avId = matchAvisoOk[1]
-              const quem = e.payload?.contato || ''
+              const quem = msg?.contato || nome
               if (quem) {
                 try {
                   const lista = JSON.parse(localStorage.getItem('pontolan_broadcasts') || '[]')
@@ -576,30 +615,37 @@
             const matchGrupo = txt.match(/^\[grupo:([^\]]+)\]\s*(.*)$/s)
             if (matchGrupo) {
               registrarMsgGrupo({
-                id: e.payload?.id || `${Date.now()}`,
+                id: msg?.id || `${Date.now()}`,
                 grupo: matchGrupo[1],
-                de: e.payload?.contato || 'Colega',
+                de: msg?.contato || nome || 'Colega',
                 texto: matchGrupo[2],
                 hora: new Date().toLocaleTimeString().slice(0, 5),
                 eu: false
               })
             }
+            const ehAvisoGeral = /^📢\s*\[AVISO:/.test(txt)
             if (txt.includes('🚨 [URGENTE]')) {
               if (somAtivo) tocarSom('urgente')
-              alertaUrgente = { contato: e.payload?.contato || 'Setor', texto: txt }
-              notificar(`🚨 URGENTE — ${e.payload?.contato || ''}`, txt)
+              alertaUrgente = { contato: msg?.contato || nome || 'Setor', texto: txt }
+              await chamarAtencaoJanela(2)
+              notificar(`🚨 URGENTE — ${msg?.contato || nome}`, txt)
+            } else if (ehAvisoGeral) {
+              if (somAtivo) tocarSom('aviso')
+              const quemEnviou = msg?.contato || nome || 'Aviso Geral'
+              const corpoAviso = txt.replace(/^📢\s*\[AVISO:[^\]]+\]\s*/, '')
+              if (quemEnviou !== atual || !(await janelaFocada())) {
+                mostrarNotifMensagem(`📢 ${quemEnviou}`, corpoAviso || 'Novo aviso geral')
+              }
+              await chamarAtencaoJanela(2)
+              notificar(`📢 Aviso Geral — ${quemEnviou}`, corpoAviso || txt)
             } else if (!/^\[(react|edit|del|vote|rsvp|aviso-ok):/.test(txt)) {
               if (somAtivo) tocarSom('receber')
-              const previa = txt || e.payload?.arquivo?.nome || 'Novo arquivo recebido'
-              const quemEnviou = e.payload?.contato || 'Nova mensagem'
-              if (quemEnviou !== atual) {
+              const previa = txt || msg?.arquivo?.nome || 'Novo arquivo recebido'
+              const quemEnviou = msg?.contato || nome || 'Nova mensagem'
+              if (quemEnviou !== atual || !(await janelaFocada())) {
                 mostrarNotifMensagem(quemEnviou, previa)
               }
-              try {
-                const win = getCurrentWindow()
-                const focada = await win.isFocused()
-                if (!focada) await win.requestUserAttention(1)
-              } catch {}
+              await chamarAtencaoJanela(1)
               notificar(`PontoLAN — ${quemEnviou}`, previa)
             }
             // Auto-resposta quando Ausente ou Ocupado (max 1x a cada 5 min por contato)
@@ -608,13 +654,13 @@
               localStorage.getItem('pontolan_auto_reply') ??
               'No momento estou ausente/ocupado, respondo em breve!'
             ).trim()
-            const remetente = e.payload?.contato
+            const remetente = msg?.contato || nome
             if (
               remetente &&
               autoMsg &&
               (st === 'ausente' || st === 'ocupado') &&
               !txt.startsWith('🤖 [Auto]') &&
-              !/^\[(react|edit|del|grupo):/.test(txt)
+              !/^\[(react|edit|del|grupo|vote|rsvp|aviso-ok):/.test(txt)
             ) {
               const agoraMs = Date.now()
               const prev = ultimoAutoReply.get(remetente) || 0
@@ -624,12 +670,13 @@
               }
             }
           }
-          const { nome, mensagem } = e.payload
           if (nome === atual) {
-            if (!mensagens.some((m) => m.id === mensagem.id)) {
-              mensagens = [...mensagens, mensagem]
+            if (!mensagens.some((m) => m.id === msg.id)) {
+              mensagens = [...mensagens, msg]
             }
-            if (mensagem.direcao === 'recebida') api.marcarLido(nome).catch(() => {})
+            if (msg.direcao === 'recebida' && (await janelaFocada())) {
+              api.marcarLido(nome).catch(() => {})
+            }
           }
           await carregarBase()
         })
@@ -789,7 +836,8 @@
 
           if (sinal.grupo) {
             if (sinal.tipo === 'group-invite') {
-              if (somAtivo) tocarSom('receber')
+              if (somAtivo) tocarSom('chamada')
+              chamarAtencaoJanela(2)
               notificar('PontoLAN — Chamada em grupo', `${quem} convidou para uma chamada de vídeo em grupo`)
             }
             groupCallModal?.processarSinal(quem, sinal)
@@ -801,6 +849,12 @@
               api.enviarSinalChamada(quem, { tipo: 'reject' }).catch(() => {})
               return
             }
+            if (somAtivo) iniciarToqueChamada()
+            chamarAtencaoJanela(2)
+            notificar(
+              sinal.video ? '📹 Chamada de vídeo — PontoLAN' : '📞 Chamada de voz — PontoLAN',
+              `${quem} está ligando para você`
+            )
             chamadaRecebida = { nome: quem, sdp: sinal.sdp, video: !!sinal.video }
             chamadaComVideo = !!sinal.video
             chamadaInfo = {
@@ -813,6 +867,10 @@
               motivo: null
             }
             return
+          }
+
+          if (sinal.tipo === 'reject' || sinal.tipo === 'hangup') {
+            pararToqueChamada()
           }
 
           // "reject"/"hangup" antes de atender: registra o motivo real.
@@ -885,11 +943,20 @@
     }, 4000)
 
     window.addEventListener('pontolan-avatar', enviarMeuAvatarParaOnline)
+    const aoFocar = () => {
+      if (atual) {
+        api.marcarLido(atual).then(() => carregarBase()).catch(() => {})
+      }
+    }
+    window.addEventListener('focus', aoFocar)
 
     return () => {
       vivo = false
+      pararToqueChamada()
       clearInterval(timer)
       window.removeEventListener('keydown', atalho)
+      window.removeEventListener('focus', aoFocar)
+      window.removeEventListener('pontolan-avatar', enviarMeuAvatarParaOnline)
       for (const cancelar of cancelamentos) {
         try {
           cancelar()

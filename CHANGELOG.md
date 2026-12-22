@@ -5,6 +5,17 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.5] - 2026-12-22
+
+### Adicionado
+- **Apagar para todos ou apenas para mim:** ao clicar na lixeira de uma mensagem, é possível escolher **Apagar para todos** (nas mensagens enviadas) ou **Apagar apenas para mim** (em qualquer mensagem).
+- **Botões rápidos no Aviso Geral:** adicionados **Marcar todos** e **Desmarcar todos** na seleção de destinatários.
+
+### Corrigido
+- **Sons, notificações e badge na barra de tarefas (minimizado):** corrigido o formato do payload no listener de mensagens (`e.payload.mensagem`) que impedia tocar o som, alertar avisos gerais e chamar atenção quando minimizado; adicionados toque contínuo para ligações recebidas (`iniciarToqueChamada`/`pararToqueChamada`), desbloqueio seguro de `AudioContext` no WebView2, notificações quando a janela está minimizada ou sem foco, e contagem de não lidas preservada enquanto minimizado para exibir o balão vermelho com o número no ícone da barra de tarefas.
+- **Seleção de destinatários no Aviso Geral:** corrigido `$effect` que resetava as caixas marcadas a cada atualização em segundo plano.
+- **Nome inicial do computador:** corrigido `$effect` no onboarding que repreenchia o nome antigo ao apagar todos os caracteres do campo.
+
 ## [0.9.4] - 2026-12-16
 
 ### Corrigido

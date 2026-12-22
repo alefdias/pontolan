@@ -32,13 +32,18 @@
     return () => window.removeEventListener('pontolan-broadcast-lido', atualizar)
   })
 
+  let inicializado = false
+
   $effect(() => {
-    if (aberto) {
+    if (aberto && !inicializado) {
       historico = carregarHistorico()
       selecionados = contatos.filter((c) => c.online).map((c) => c.nome)
       if (selecionados.length === 0) {
         selecionados = contatos.map((c) => c.nome)
       }
+      inicializado = true
+    } else if (!aberto) {
+      inicializado = false
     }
   })
 
@@ -100,6 +105,30 @@
       required
       style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);resize:vertical"
     ></textarea>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <span style="font-size:12px;color:var(--muted)">
+        Destinatários ({selecionados.length}/{contatos.length})
+      </span>
+      <div style="display:flex;gap:6px">
+        <button
+          type="button"
+          class="btn-ghost"
+          style="font-size:11.5px;padding:3px 8px"
+          onclick={() => (selecionados = contatos.map((c) => c.nome))}
+        >
+          Marcar todos
+        </button>
+        <button
+          type="button"
+          class="btn-ghost"
+          style="font-size:11.5px;padding:3px 8px"
+          onclick={() => (selecionados = [])}
+        >
+          Desmarcar todos
+        </button>
+      </div>
+    </div>
 
     <div class="bc-list">
       {#each contatos as c (c.nome)}

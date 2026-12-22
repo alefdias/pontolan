@@ -14,10 +14,14 @@
   let senhaRemota = $state('')
   let invisivel = $state(false)
   let ocupando = $state(false)
+  let preencheuInicial = false
 
   $effect(() => {
-    if (aberto && !nome && nomeInicial) {
+    if (aberto && !preencheuInicial && nomeInicial) {
       nome = nomeInicial
+      preencheuInicial = true
+    } else if (!aberto) {
+      preencheuInicial = false
     }
   })
 
