@@ -5,6 +5,11 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.10] - 2026-12-22
+
+### Corrigido
+- **Travamento total e balão branco ao receber mensagem no Windows:** `show_toast_popup` e `open_from_popup` agora são comandos assíncronos (`async fn`), evitando o deadlock do WebView2 na thread principal ao criar a janela do balão no Windows. Além disso, o balão agora reutiliza a janela oculta (`hide`/`show`) com cor de fundo `#0f172a` para nunca piscar branco nem travar o sistema.
+
 ## [0.9.9] - 2026-12-22
 
 ### Adicionado

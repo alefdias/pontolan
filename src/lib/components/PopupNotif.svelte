@@ -19,8 +19,12 @@
   async function fechar(e) {
     e?.stopPropagation()
     try {
-      await getCurrentWindow().close()
-    } catch {}
+      await invoke('hide_toast_popup')
+    } catch {
+      try {
+        await getCurrentWindow().hide()
+      } catch {}
+    }
   }
 
   async function abrirConversa() {

@@ -167,6 +167,7 @@ pub fn run() {
             commands::wake_on_lan,
             commands::send_path,
             commands::show_toast_popup,
+            commands::hide_toast_popup,
             commands::open_from_popup,
         ])
         .run(tauri::generate_context!())

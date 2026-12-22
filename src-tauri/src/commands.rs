@@ -841,53 +841,73 @@ pub async fn send_path(state: Estado<'_>, nome: String, caminho: String) -> Res<
 }
 
 #[tauri::command]
-pub fn show_toast_popup(app: tauri::AppHandle, remetente: String, texto: String) -> Res<()> {
-    use tauri::{Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
+pub async fn show_toast_popup(
+    app: tauri::AppHandle,
+    remetente: String,
+    texto: String,
+) -> Res<()> {
+    use tauri::{Emitter, Manager, PhysicalPosition, WebviewUrl, WebviewWindowBuilder};
+
+    let largura = 350.0_f64;
+    let altura = 116.0_f64;
+    let (pos_x, pos_y, phys_x, phys_y) = if let Ok(Some(mon)) = app.primary_monitor() {
+        let scale = mon.scale_factor();
+        let w = mon.size().width as f64 / scale;
+        let h = mon.size().height as f64 / scale;
+        let lx = (w - largura - 16.0).max(0.0);
+        let ly = (h - altura - 58.0).max(0.0);
+        (lx, ly, (lx * scale) as i32, (ly * scale) as i32)
+    } else {
+        (1540.0, 900.0, 1540, 900)
+    };
 
     if let Some(existente) = app.get_webview_window("notif_popup") {
+        let _ = existente.set_position(PhysicalPosition::new(phys_x, phys_y));
         let _ = existente.emit(
             "popup-msg",
             json!({ "remetente": remetente, "texto": texto }),
         );
+        let _ = existente.show();
         return Ok(());
     }
-
-    let largura = 350.0_f64;
-    let altura = 116.0_f64;
-    let (pos_x, pos_y) = if let Ok(Some(mon)) = app.primary_monitor() {
-        let scale = mon.scale_factor();
-        let w = mon.size().width as f64 / scale;
-        let h = mon.size().height as f64 / scale;
-        ((w - largura - 16.0).max(0.0), (h - altura - 58.0).max(0.0))
-    } else {
-        (1540.0, 900.0)
-    };
 
     let de_enc = url_encode_simple(&remetente);
     let msg_enc = url_encode_simple(&texto);
     let url = format!("index.html?popup=1&de={de_enc}&msg={msg_enc}");
 
-    let _ = WebviewWindowBuilder::new(&app, "notif_popup", WebviewUrl::App(url.into()))
+    let win = WebviewWindowBuilder::new(&app, "notif_popup", WebviewUrl::App(url.into()))
         .title("PontoLAN — Nova mensagem")
         .inner_size(largura, altura)
         .position(pos_x, pos_y)
+        .background_color(tauri::window::Color(15, 23, 42, 255))
         .decorations(false)
         .always_on_top(true)
         .skip_taskbar(true)
         .focused(false)
         .resizable(false)
+        .visible(false)
         .build()
         .map_err(erro)?;
 
+    let _ = win.show();
     Ok(())
 }
 
 #[tauri::command]
-pub fn open_from_popup(app: tauri::AppHandle, remetente: String) -> Res<()> {
+pub async fn hide_toast_popup(app: tauri::AppHandle) -> Res<()> {
+    use tauri::Manager;
+    if let Some(popup) = app.get_webview_window("notif_popup") {
+        let _ = popup.hide();
+    }
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn open_from_popup(app: tauri::AppHandle, remetente: String) -> Res<()> {
     use tauri::{Emitter, Manager};
 
     if let Some(popup) = app.get_webview_window("notif_popup") {
-        let _ = popup.close();
+        let _ = popup.hide();
     }
     if let Some(main) = app.get_webview_window("main") {
         let _ = main.unminimize();
