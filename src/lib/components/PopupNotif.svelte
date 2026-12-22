@@ -73,15 +73,15 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #0f172a;
+    background: #ffffff;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   }
   .popup-card {
     box-sizing: border-box;
     width: 100%;
     height: 100%;
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    color: #f8fafc;
+    background: #ffffff;
+    color: #0f172a;
     border: 2px solid #2563eb;
     border-radius: 10px;
     padding: 10px 14px;
@@ -107,21 +107,21 @@
     width: 10px;
     height: 10px;
     border-radius: 999px;
-    background: #22c55e;
+    background: #16a34a;
     flex-shrink: 0;
   }
   .popup-title {
     font-weight: 700;
     font-size: 14px;
-    color: #ffffff;
+    color: #0f172a;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .popup-close {
     border: none;
-    background: rgba(255, 255, 255, 0.12);
-    color: #cbd5e1;
+    background: #f1f5f9;
+    color: #475569;
     width: 22px;
     height: 22px;
     border-radius: 6px;
@@ -131,12 +131,12 @@
     flex-shrink: 0;
   }
   .popup-close:hover {
-    background: rgba(239, 68, 68, 0.85);
-    color: #ffffff;
+    background: #fee2e2;
+    color: #dc2626;
   }
   .popup-body {
     font-size: 13px;
-    color: #e2e8f0;
+    color: #334155;
     line-height: 1.35;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -147,7 +147,8 @@
   }
   .popup-foot {
     font-size: 10.5px;
-    color: #93c5fd;
+    font-weight: 600;
+    color: #2563eb;
   }
 </style>
 

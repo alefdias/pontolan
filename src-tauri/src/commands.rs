@@ -879,7 +879,7 @@ pub async fn show_toast_popup(
         .title("PontoLAN — Nova mensagem")
         .inner_size(largura, altura)
         .position(pos_x, pos_y)
-        .background_color(tauri::window::Color(15, 23, 42, 255))
+        .background_color(tauri::window::Color(255, 255, 255, 255))
         .decorations(false)
         .always_on_top(true)
         .skip_taskbar(true)

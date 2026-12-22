@@ -602,8 +602,12 @@
 
   function crescer(el) {
     if (!el) return
-    el.style.height = 'auto'
-    el.style.height = `${Math.min(el.scrollHeight, 160)}px`
+    if (!el.value) {
+      el.style.height = '40px'
+      return
+    }
+    el.style.height = '40px'
+    el.style.height = `${Math.max(40, Math.min(el.scrollHeight, 160))}px`
   }
 
   function aoDigitar(e) {
@@ -1269,7 +1273,7 @@
           oninput={aoDigitar}
           onkeydown={tecla}
           onpaste={aoColar}
-          placeholder={`Mensagem para ${nome} (Ctrl+V para colar print)`}
+          placeholder={`Mensagem para ${nome}...`}
           rows="1"
           aria-label="Mensagem"
         ></textarea>

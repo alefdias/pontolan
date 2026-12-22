@@ -333,28 +333,10 @@ import { listen } from '@tauri-apps/api/event'
 
   async function notificar(titulo, corpo, forcar = false) {
     try {
-      if (typeof Notification === 'undefined') return
       const focada = await janelaFocada()
       if (!forcar && focada) return
       const alvoNome = titulo.replace(/^PontoLAN\s*[—-]\s*/, '').replace(/^📢\s*Aviso Geral\s*[—-]\s*/, '')
       invoke('show_toast_popup', { remetente: alvoNome || titulo, texto: corpo }).catch(() => {})
-      const exibir = () => {
-        const n = new Notification(titulo, { body: corpo })
-        n.onclick = async () => {
-          try {
-            const win = getCurrentWindow()
-            await win.unminimize()
-            await win.show()
-            await win.setFocus()
-          } catch {}
-        }
-      }
-      if (Notification.permission === 'granted') {
-        exibir()
-      } else if (Notification.permission === 'default') {
-        const p = await Notification.requestPermission()
-        if (p === 'granted') exibir()
-      }
     } catch {}
   }
 
@@ -672,29 +654,36 @@ import { listen } from '@tauri-apps/api/event'
               })
             }
             const ehAvisoGeral = /^📢\s*\[AVISO:/.test(txt)
+            const focadaAgora = await janelaFocada()
             if (txt.includes('🚨 [URGENTE]')) {
               if (somAtivo) tocarSom('urgente')
               alertaUrgente = { contato: msg?.contato || nome || 'Setor', texto: txt }
               await chamarAtencaoJanela(2)
-              notificar(`🚨 URGENTE — ${msg?.contato || nome}`, txt)
+              if (!focadaAgora) notificar(`🚨 URGENTE — ${msg?.contato || nome}`, txt)
             } else if (ehAvisoGeral) {
               if (somAtivo) tocarSom('aviso')
               const quemEnviou = msg?.contato || nome || 'Aviso Geral'
               const corpoAviso = txt.replace(/^📢\s*\[AVISO:[^\]]+\]\s*/, '')
-              if (quemEnviou !== atual || !(await janelaFocada())) {
-                mostrarNotifMensagem(`📢 ${quemEnviou}`, corpoAviso || 'Novo aviso geral')
+              if (focadaAgora) {
+                if (quemEnviou !== atual) {
+                  mostrarNotifMensagem(`📢 ${quemEnviou}`, corpoAviso || 'Novo aviso geral')
+                }
+              } else {
+                await chamarAtencaoJanela(2)
+                notificar(`📢 Aviso Geral — ${quemEnviou}`, corpoAviso || txt)
               }
-              await chamarAtencaoJanela(2)
-              notificar(`📢 Aviso Geral — ${quemEnviou}`, corpoAviso || txt)
             } else if (!/^\[(react|edit|del|vote|rsvp|aviso-ok):/.test(txt)) {
               if (somAtivo) tocarSom('receber')
               const previa = txt || msg?.arquivo?.nome || 'Novo arquivo recebido'
               const quemEnviou = msg?.contato || nome || 'Nova mensagem'
-              if (quemEnviou !== atual || !(await janelaFocada())) {
-                mostrarNotifMensagem(quemEnviou, previa)
+              if (focadaAgora) {
+                if (quemEnviou !== atual) {
+                  mostrarNotifMensagem(quemEnviou, previa)
+                }
+              } else {
+                await chamarAtencaoJanela(1)
+                notificar(`PontoLAN — ${quemEnviou}`, previa)
               }
-              await chamarAtencaoJanela(1)
-              notificar(`PontoLAN — ${quemEnviou}`, previa)
             }
             // Auto-resposta quando Ausente ou Ocupado (max 1x a cada 5 min por contato)
             const st = localStorage.getItem('pontolan_status') || 'disponivel'

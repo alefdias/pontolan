@@ -267,7 +267,7 @@
     <button type="button" class="set-tab" class:ativo={secao === 'rede'} onclick={() => (secao = 'rede')}>
       🌐 Rede & Backup
     </button>
-    <button type="button" class="set-tab" class:ativo={secao === 'sistema'} onclick={() => (secao === 'sistema')}>
+    <button type="button" class="set-tab" class:ativo={secao === 'sistema'} onclick={() => (secao = 'sistema')}>
       ⚙️ Sistema
     </button>
   </div>

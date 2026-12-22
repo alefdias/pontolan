@@ -5,6 +5,14 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.11] - 2026-12-22
+
+### Corrigido
+- **Aba Sistema em Configurações:** corrigido erro de digitação (`secao === 'sistema'` → `secao = 'sistema'`) em [Settings.svelte](file:///home/alef/Cais%20menssenger/src/lib/components/Settings.svelte) que impedia abrir a aba Sistema ao clicar.
+- **Campo de texto compacto no chat:** altura inicial fixada em `40px` alinhada aos botões e placeholder encurtado em [Chat.svelte](file:///home/alef/Cais%20menssenger/src/lib/components/Chat.svelte) e [app.css](file:///home/alef/Cais%20menssenger/src/app.css).
+- **Balão único em tema claro:** exibido apenas o balão interno quando o app está aberto/em foco (em outra conversa) e apenas o balão flutuante claro no canto inferior direito quando minimizado/em segundo plano, sem duplicar com a notificação nativa do Windows.
+- **Chat responsivo durante chamada de vídeo:** botões e cabeçalho da gaveta lateral `.call-chat-drawer` adaptados para caber sem cortar e quebrar para baixo em janelas até `1050px`.
+
 ## [0.9.10] - 2026-12-22
 
 ### Corrigido
