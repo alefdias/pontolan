@@ -242,6 +242,11 @@
     return /\.(webm|ogg|mp3|wav|m4a)$/.test(n) && !!arq?.caminho
   }
 
+  function ehNotaDeVoz(arq) {
+    const n = (arq?.nome || '').toLowerCase()
+    return /^audio-\d{8}-\d{6}\.(wav|webm|ogg|mp3|m4a)$/.test(n)
+  }
+
   function ehExecutavel(arq) {
     const n = (arq?.nome || arq?.caminho || '').toLowerCase()
     return /\.(exe|bat|cmd|ps1|vbs|vbe|msi|msp|scr|hta|lnk|js|jse|jar|reg|com|pif|cpl|inf)$/.test(n)
@@ -273,6 +278,48 @@
     return `${m}:${String(r).padStart(2, '0')}`
   }
 
+  async function converterParaWav(arrayBuffer) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext
+    if (!AudioCtx) return null
+    const ctx = new AudioCtx()
+    try {
+      const decoded = await ctx.decodeAudioData(arrayBuffer.slice(0))
+      const ch = decoded.getChannelData(0)
+      const taxa = Math.min(decoded.sampleRate, 22050)
+      const passo = decoded.sampleRate / taxa
+      const amostras = Math.floor(ch.length / passo)
+      const wavBuf = new ArrayBuffer(44 + amostras * 2)
+      const view = new DataView(wavBuf)
+      const str = (off, s) => {
+        for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i))
+      }
+      str(0, 'RIFF')
+      view.setUint32(4, 36 + amostras * 2, true)
+      str(8, 'WAVE')
+      str(12, 'fmt ')
+      view.setUint32(16, 16, true)
+      view.setUint16(20, 1, true)
+      view.setUint16(22, 1, true)
+      view.setUint32(24, taxa, true)
+      view.setUint32(28, taxa * 2, true)
+      view.setUint16(32, 2, true)
+      view.setUint16(34, 16, true)
+      str(36, 'data')
+      view.setUint32(40, amostras * 2, true)
+      let offset = 44
+      for (let i = 0; i < amostras; i++) {
+        const s = Math.max(-1, Math.min(1, ch[Math.floor(i * passo)] || 0))
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true)
+        offset += 2
+      }
+      return new Uint8Array(wavBuf)
+    } catch {
+      return null
+    } finally {
+      ctx.close().catch(() => {})
+    }
+  }
+
   async function iniciarGravacao() {
     if (gravandoAudio || !nome) return
     try {
@@ -295,7 +342,10 @@
         try {
           const blob = new Blob(audioChunks, { type: mediaRecorder?.mimeType || 'audio/webm' })
           const buf = await blob.arrayBuffer()
-          const caminho = await api.salvarAudio(Array.from(new Uint8Array(buf)))
+          const wavBytes = await converterParaWav(buf)
+          const caminho = wavBytes
+            ? await api.salvarAudio(Array.from(wavBytes), 'wav')
+            : await api.salvarAudio(Array.from(new Uint8Array(buf)), 'webm')
           await onarquivo(caminho)
         } catch {}
       }
@@ -872,9 +922,15 @@
                   <div class="msg-audio-wrap">
                     <span style="font-size:12px;font-weight:600">🎙️ Mensagem de voz</span>
                     <audio controls src={urlImagem(m.arquivo.caminho)} class="msg-audio"></audio>
+                    {#if pct(m) !== null && pct(m) < 100}
+                      <div class="arquivo-barra" style="margin-top:4px">
+                        <div class="arquivo-preenchida" style={`width:${pct(m)}%`}></div>
+                      </div>
+                    {/if}
                   </div>
                 {/if}
-                <div class="arquivo-card">
+                {#if !(ehAudio(m.arquivo) && ehNotaDeVoz(m.arquivo))}
+                  <div class="arquivo-card">
                   <div class="arquivo-icone">📄</div>
                   <div class="arquivo-info">
                     <span class="arquivo-nome" title={m.arquivo.nome}>{m.arquivo.nome}</span>
@@ -915,6 +971,7 @@
                     {/if}
                   </div>
                 </div>
+                {/if}
               {:else if apagadasSet.has(m.id)}
                 <div class="msg-texto" style="font-style:italic;opacity:0.65">🚫 Mensagem apagada</div>
               {:else if parseEnquete(m.texto)}

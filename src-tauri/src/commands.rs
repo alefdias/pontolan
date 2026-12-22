@@ -325,10 +325,18 @@ pub fn save_clipboard_image(bytes: Vec<u8>) -> Res<String> {
 }
 
 #[tauri::command]
-pub fn save_voice_note(bytes: Vec<u8>) -> Res<String> {
+pub fn save_voice_note(bytes: Vec<u8>, ext: Option<String>) -> Res<String> {
     let dir = std::env::temp_dir().join("pontolan-audios");
     std::fs::create_dir_all(&dir).map_err(|e| format!("erro criando pasta de áudio: {e}"))?;
-    let nome = format!("audio-{}.webm", chrono::Local::now().format("%Y%m%d-%H%M%S"));
+    let extensao = match ext.as_deref().map(str::trim) {
+        Some("wav" | "mp3" | "ogg" | "webm" | "m4a") => ext.as_deref().unwrap_or("wav"),
+        _ => "wav",
+    };
+    let nome = format!(
+        "audio-{}.{}",
+        chrono::Local::now().format("%Y%m%d-%H%M%S"),
+        extensao
+    );
     let caminho = dir.join(nome);
     std::fs::write(&caminho, &bytes).map_err(|e| format!("erro salvando áudio: {e}"))?;
     Ok(caminho.to_string_lossy().to_string())
@@ -830,6 +838,77 @@ pub async fn send_path(state: Estado<'_>, nome: String, caminho: String) -> Res<
     net::oferecer_arquivo(&st, &nome, &alvo.to_string_lossy())
         .await
         .map_err(erro)
+}
+
+#[tauri::command]
+pub fn show_toast_popup(app: tauri::AppHandle, remetente: String, texto: String) -> Res<()> {
+    use tauri::{Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
+
+    if let Some(existente) = app.get_webview_window("notif_popup") {
+        let _ = existente.emit(
+            "popup-msg",
+            json!({ "remetente": remetente, "texto": texto }),
+        );
+        return Ok(());
+    }
+
+    let largura = 350.0_f64;
+    let altura = 116.0_f64;
+    let (pos_x, pos_y) = if let Ok(Some(mon)) = app.primary_monitor() {
+        let scale = mon.scale_factor();
+        let w = mon.size().width as f64 / scale;
+        let h = mon.size().height as f64 / scale;
+        ((w - largura - 16.0).max(0.0), (h - altura - 58.0).max(0.0))
+    } else {
+        (1540.0, 900.0)
+    };
+
+    let de_enc = url_encode_simple(&remetente);
+    let msg_enc = url_encode_simple(&texto);
+    let url = format!("index.html?popup=1&de={de_enc}&msg={msg_enc}");
+
+    let _ = WebviewWindowBuilder::new(&app, "notif_popup", WebviewUrl::App(url.into()))
+        .title("PontoLAN — Nova mensagem")
+        .inner_size(largura, altura)
+        .position(pos_x, pos_y)
+        .decorations(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .focused(false)
+        .resizable(false)
+        .build()
+        .map_err(erro)?;
+
+    Ok(())
+}
+
+#[tauri::command]
+pub fn open_from_popup(app: tauri::AppHandle, remetente: String) -> Res<()> {
+    use tauri::{Emitter, Manager};
+
+    if let Some(popup) = app.get_webview_window("notif_popup") {
+        let _ = popup.close();
+    }
+    if let Some(main) = app.get_webview_window("main") {
+        let _ = main.unminimize();
+        let _ = main.show();
+        let _ = main.set_focus();
+        let _ = main.emit("abrir-conversa", json!({ "nome": remetente }));
+    }
+    Ok(())
+}
+
+fn url_encode_simple(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for b in s.as_bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(*b as char)
+            }
+            _ => out.push_str(&format!("%{:02X}", b)),
+        }
+    }
+    out
 }
 
 #[cfg(test)]

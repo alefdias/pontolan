@@ -166,6 +166,8 @@ pub fn run() {
             commands::set_contact_mac,
             commands::wake_on_lan,
             commands::send_path,
+            commands::show_toast_popup,
+            commands::open_from_popup,
         ])
         .run(tauri::generate_context!())
         .expect("erro fatal ao iniciar o Cais Messenger");

@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte'
-  import { listen } from '@tauri-apps/api/event'
+  import { invoke } from '@tauri-apps/api/core'
+import { listen } from '@tauri-apps/api/event'
   import { getCurrentWebview } from '@tauri-apps/api/webview'
   import { getCurrentWindow } from '@tauri-apps/api/window'
   import { Image as TauriImage } from '@tauri-apps/api/image'
@@ -335,6 +336,8 @@
       if (typeof Notification === 'undefined') return
       const focada = await janelaFocada()
       if (!forcar && focada) return
+      const alvoNome = titulo.replace(/^PontoLAN\s*[—-]\s*/, '').replace(/^📢\s*Aviso Geral\s*[—-]\s*/, '')
+      invoke('show_toast_popup', { remetente: alvoNome || titulo, texto: corpo }).catch(() => {})
       const exibir = () => {
         const n = new Notification(titulo, { body: corpo })
         n.onclick = async () => {
@@ -753,7 +756,17 @@
         })
       )
 
-      cancelamentos.push(await listen('contatos', () => vivo && carregarBase()))
+      cancelamentos.push(
+        await listen('abrir-conversa', async (e) => {
+          if (!vivo) return
+          const n = e.payload?.nome
+          if (n) await abrirConversa(n)
+        })
+      )
+
+      cancelamentos.push(
+        await listen('contatos', () => vivo && carregarBase())
+      )
 
       cancelamentos.push(
         await listen('contato-renomeado', async (e) => {

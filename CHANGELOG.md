@@ -5,6 +5,14 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.9] - 2026-12-22
+
+### Adicionado
+- **Balão flutuante no canto inferior direito:** ao receber mensagem ou aviso com o PontoLAN minimizado ou em segundo plano, sobe um balão próprio no canto inferior direito da tela mostrando quem enviou e o texto para ler sem precisar abrir o app (fecha sozinho após 8,5s ou abre a conversa ao clicar).
+
+### Melhorado
+- **Áudio em WAV compatível com Windows e player limpo no chat:** mensagens de voz gravadas agora são convertidas para `.wav` (100% nativo no Windows) e exibem apenas o player de áudio direto na conversa, sem mostrar cartão de arquivo para abrir pasta.
+
 ## [0.9.8] - 2026-12-22
 
 ### Adicionado

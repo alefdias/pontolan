@@ -3,7 +3,8 @@
   "identifier": "default",
   "description": "Permissões do Cais Messenger",
   "windows": [
-    "main"
+    "main",
+    "notif_popup"
   ],
   "permissions": [
     "core:default",
@@ -14,6 +15,7 @@
     "core:window:allow-set-title",
     "core:window:allow-request-user-attention",
     "core:window:allow-is-focused",
+    "core:window:allow-close",
     "updater:default",
     "process:allow-restart"
   ]

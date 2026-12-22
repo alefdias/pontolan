@@ -28,7 +28,7 @@ export const api = {
   responderConvite: (id, aceitar) => invoke('respond_pair_request', { id, aceitar }),
   enviarArquivo: (nome, caminho) => invoke('send_file', { nome, caminho }),
   salvarPrint: (bytes) => invoke('save_clipboard_image', { bytes }),
-  salvarAudio: (bytes) => invoke('save_voice_note', { bytes }),
+  salvarAudio: (bytes, ext = 'wav') => invoke('save_voice_note', { bytes, ext }),
   abrirArquivo: (caminho) => invoke('open_file', { caminho }),
   abrirPasta: (caminho) => invoke('open_folder', { caminho }),
   limparConversa: (nome) => invoke('clear_conversation', { nome }),

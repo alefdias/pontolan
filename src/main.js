@@ -1,6 +1,7 @@
 import { mount } from 'svelte'
 import './app.css'
 import App from './App.svelte'
+import PopupNotif from './lib/components/PopupNotif.svelte'
 
 function mostrarErroFatal(titulo, err) {
   const el = document.getElementById('app')
@@ -29,7 +30,8 @@ window.addEventListener('unhandledrejection', (e) => {
 })
 
 try {
-  mount(App, { target: document.getElementById('app') })
+  const ehPopup = new URLSearchParams(window.location.search).get('popup') === '1'
+  mount(ehPopup ? PopupNotif : App, { target: document.getElementById('app') })
 } catch (e) {
   mostrarErroFatal('Erro ao iniciar o PontoLAN', e)
 }
