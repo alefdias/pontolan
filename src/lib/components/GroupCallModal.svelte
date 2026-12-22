@@ -5,6 +5,9 @@
   let {
     contatos = [],
     meuNome = '',
+    chatAberto = false,
+    onAlternarChat = () => {},
+    onEstado = () => {},
     onAviso = () => {},
     onErro = () => {}
   } = $props()
@@ -24,6 +27,10 @@
   const iceFila = new Map() // nome -> RTCIceCandidateInit[]
 
   const onlineContatos = $derived(contatos.filter((c) => c.online))
+
+  $effect(() => {
+    onEstado({ ativa: modo === 'ativa', convite: modo === 'convite' })
+  })
 
   $effect(() => {
     if (videoLocalEl && streamLocal) {
@@ -349,40 +356,46 @@
     </div>
   </div>
 {:else if modo === 'ativa'}
-  <div class="grp-overlay">
-    <div class="grp-stage">
-      <div class="grp-header">
-        <span>Chamada em grupo (LAN) — {Object.keys(remotos).length + 1} na sala</span>
-        <button class="btn-danger" onclick={sair}>Sair da chamada</button>
+  <div class="grp-stage-inline">
+    <div class="grp-header">
+      <span>🎥 Chamada em grupo (LAN) — {Object.keys(remotos).length + 1} na sala</span>
+      <button class="btn-danger" onclick={sair}>Sair da chamada</button>
+    </div>
+
+    <div class="grp-grid">
+      <div class="grp-tile">
+        {#if streamLocal}
+          <video bind:this={videoLocalEl} autoplay playsinline muted></video>
+        {:else}
+          <div class="grp-placeholder">Sem câmera</div>
+        {/if}
+        <span class="grp-label">{meuNome || 'Você'} (você)</span>
       </div>
 
-      <div class="grp-grid">
+      {#each Object.entries(remotos) as [nomePeer, stream] (nomePeer)}
         <div class="grp-tile">
-          {#if streamLocal}
-            <video bind:this={videoLocalEl} autoplay playsinline muted></video>
-          {:else}
-            <div class="grp-placeholder">Sem câmera</div>
-          {/if}
-          <span class="grp-label">{meuNome || 'Você'} (você)</span>
+          <video use:anexarVideo={stream} autoplay playsinline></video>
+          <span class="grp-label">{nomePeer}</span>
         </div>
+      {/each}
+    </div>
 
-        {#each Object.entries(remotos) as [nomePeer, stream] (nomePeer)}
-          <div class="grp-tile">
-            <video use:anexarVideo={stream} autoplay playsinline></video>
-            <span class="grp-label">{nomePeer}</span>
-          </div>
-        {/each}
-      </div>
-
-      <div class="grp-actions center">
-        <button class="btn-ctrl" onclick={alternarMudo} disabled={!streamLocal}>
-          {mudo ? 'Ativar mic' : 'Silenciar'}
-        </button>
-        <button class="btn-ctrl" onclick={alternarCamera} disabled={!streamLocal}>
-          {cameraOff ? 'Ligar câmera' : 'Desligar câmera'}
-        </button>
-        <button class="btn-danger" onclick={sair}>Encerrar</button>
-      </div>
+    <div class="grp-actions center">
+      <button class="btn-ctrl" onclick={alternarMudo} disabled={!streamLocal}>
+        {mudo ? '🔇 Ativar mic' : '🎙️ Silenciar'}
+      </button>
+      <button class="btn-ctrl" onclick={alternarCamera} disabled={!streamLocal}>
+        {cameraOff ? '📷 Ligar câmera' : '🚫 Desligar câmera'}
+      </button>
+      <button
+        class="btn-ctrl"
+        class:ativo={chatAberto}
+        onclick={onAlternarChat}
+        title="Abrir/fechar chat lateral"
+      >
+        💬 Chat
+      </button>
+      <button class="btn-danger" onclick={sair}>📞 Encerrar</button>
     </div>
   </div>
 {/if}
@@ -435,17 +448,16 @@
     margin-left: auto;
     color: #64748b;
   }
-  .grp-stage {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
+  .grp-stage-inline {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    background: #0b1220;
     padding: 16px;
-    width: min(1040px, 94vw);
-    max-height: 90vh;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    color: #0f172a;
+    color: #f8fafc;
   }
   .grp-header {
     display: flex;
@@ -454,9 +466,12 @@
     font-weight: 600;
   }
   .grp-grid {
+    flex: 1;
+    min-height: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+    align-content: center;
     overflow-y: auto;
   }
   .grp-tile {
@@ -509,7 +524,9 @@
     cursor: not-allowed;
   }
   .btn-ok { background: var(--accent); color: #ffffff; }
-  .btn-cancel, .btn-ctrl { background: #e2e8f0; color: #0f172a; }
+  .btn-cancel { background: #e2e8f0; color: #0f172a; }
+  .btn-ctrl { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+  .btn-ctrl.ativo { background: var(--accent); color: #ffffff; }
   .btn-danger { background: #dc2626; color: #ffffff; }
 </style>
 

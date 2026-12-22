@@ -192,6 +192,18 @@ impl AppState {
         }
     }
 
+    /// Traz a janela principal para a frente e mantém sobreposta a qualquer janela
+    /// enquanto uma chamada de voz/vídeo estiver tocando.
+    pub fn trazer_para_frente_chamada(&self) {
+        if let Some(janela) = self.app.get_webview_window("main") {
+            let _ = janela.unminimize();
+            let _ = janela.show();
+            let _ = janela.set_always_on_top(true);
+            let _ = janela.set_focus();
+            let _ = janela.request_user_attention(Some(tauri::UserAttentionType::Critical));
+        }
+    }
+
     pub fn esta_online(&self, nome: &str) -> bool {
         self.peers().contains_key(nome)
     }
@@ -1175,8 +1187,9 @@ async fn tratar_interno(
 
         "call-signal" => {
             if let Some(sinal) = interno.get("sinal") {
-                if sinal.get("tipo").and_then(Value::as_str) == Some("offer") {
-                    state.trazer_para_frente();
+                let tipo = sinal.get("tipo").and_then(Value::as_str);
+                if matches!(tipo, Some("offer" | "group-invite")) {
+                    state.trazer_para_frente_chamada();
                 }
                 state.emitir("chamada-sinal", json!({ "nome": contato, "sinal": sinal }));
             }

@@ -59,16 +59,18 @@ function dispararSom(c, tipo) {
 
   if (tipo === 'chamada') {
     [0, 0.28].forEach((offset) => {
-      const o = c.createOscillator()
-      const g = c.createGain()
-      o.type = 'sine'
-      o.frequency.setValueAtTime(offset === 0 ? 523.25 : 659.25, agora + offset)
-      g.gain.setValueAtTime(0.2, agora + offset)
-      g.gain.exponentialRampToValueAtTime(0.001, agora + offset + 0.24)
-      o.connect(g)
-      g.connect(c.destination)
-      o.start(agora + offset)
-      o.stop(agora + offset + 0.24)
+      [784, 988].forEach((freq, idx) => {
+        const o = c.createOscillator()
+        const g = c.createGain()
+        o.type = idx === 0 ? 'triangle' : 'sine'
+        o.frequency.setValueAtTime(freq, agora + offset)
+        g.gain.setValueAtTime(0.55, agora + offset)
+        g.gain.exponentialRampToValueAtTime(0.001, agora + offset + 0.24)
+        o.connect(g)
+        g.connect(c.destination)
+        o.start(agora + offset)
+        o.stop(agora + offset + 0.24)
+      })
     })
     return
   }
@@ -119,7 +121,7 @@ export function iniciarToqueChamada() {
   tocarSom('chamada')
   timerChamada = setInterval(() => {
     tocarSom('chamada')
-  }, 1900)
+  }, 1500)
 }
 
 export function pararToqueChamada() {

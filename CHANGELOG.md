@@ -5,6 +5,12 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.6] - 2026-12-22
+
+### Adicionado
+- **Chamada em grupo integrada na tela da conversa:** a chamada em grupo ativa agora preenche a área da conversa (igual à chamada individual), com botão **💬 Chat** para abrir e fechar o painel lateral responsivo durante a chamada.
+- **Toque alto e sobreposição total em chamadas:** ao receber uma chamada de voz ou vídeo (individual ou em grupo), o PontoLAN toca um aviso sonoro mais alto e contínuo, sai da bandeja/minimizado e fica sobreposto a qualquer janela aberta (`always_on_top`) até você atender ou recusar (mensagens comuns continuam apenas notificando).
+
 ## [0.9.5] - 2026-12-22
 
 ### Adicionado

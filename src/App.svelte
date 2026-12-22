@@ -268,7 +268,31 @@
   }
   let chamadaAtiva = $state(false)
   let chamadaRecebida = $state(null)
+  let chamadaGrupoAtiva = $state(false)
+  let chamadaGrupoConvite = $state(false)
   let chamadaComVideo = $state(true)
+  const emChamada = $derived(chamadaAtiva || chamadaGrupoAtiva)
+
+  $effect(() => {
+    const tocando = !!(chamadaRecebida || chamadaGrupoConvite)
+    ;(async () => {
+      try {
+        const win = getCurrentWindow()
+        if (tocando) {
+          await win.unminimize()
+          await win.show()
+          await win.setAlwaysOnTop(true)
+          await win.setFocus()
+          await win.requestUserAttention(2)
+        } else {
+          await win.setAlwaysOnTop(false)
+        }
+      } catch {}
+    })()
+    if (!tocando) {
+      pararToqueChamada()
+    }
+  })
   let callModal = $state(null)
   let groupCallModal = $state(null)
   let remoteModal = $state(null)
@@ -836,9 +860,9 @@
 
           if (sinal.grupo) {
             if (sinal.tipo === 'group-invite') {
-              if (somAtivo) tocarSom('chamada')
+              if (somAtivo) iniciarToqueChamada()
               chamarAtencaoJanela(2)
-              notificar('PontoLAN — Chamada em grupo', `${quem} convidou para uma chamada de vídeo em grupo`)
+              notificar('📹 Chamada em grupo — PontoLAN', `${quem} convidou para uma chamada de vídeo em grupo`)
             }
             groupCallModal?.processarSinal(quem, sinal)
             return
@@ -1060,75 +1084,78 @@
   />
 
   <div style="display:flex;flex-direction:column;flex:1;min-width:0;min-height:0">
-    {#if abaAtiva === 'chats'}
-      <div class="chat-call-shell" class:em-chamada={chamadaAtiva}>
-        <CallModal
-          bind:this={callModal}
-          contato={contatoChamada}
-          {chamadaAtiva}
-          {chamadaRecebida}
-          comVideo={chamadaComVideo}
-          chatAberto={chatNaChamada}
-          onAlternarChat={() => (chatNaChamada = !chatNaChamada)}
-          onEncerrar={() => {
-            chatNaChamada = false
-            fecharChamada()
-          }}
-          onAtendida={aceitarChamada}
-          onErro={(m) => toast(m, 'erro')}
-          onAviso={(m) => toast(m, 'info')}
-        />
+    <div
+      class="chat-call-shell"
+      class:em-chamada={emChamada}
+      style={abaAtiva !== 'chats' ? 'display:none' : ''}
+    >
+      <CallModal
+        bind:this={callModal}
+        contato={contatoChamada}
+        {chamadaAtiva}
+        {chamadaRecebida}
+        comVideo={chamadaComVideo}
+        chatAberto={chatNaChamada}
+        onAlternarChat={() => (chatNaChamada = !chatNaChamada)}
+        onEncerrar={() => {
+          chatNaChamada = false
+          fecharChamada()
+        }}
+        onAtendida={() => {
+          fecharTodasAbas()
+          aceitarChamada()
+        }}
+        onErro={(m) => toast(m, 'erro')}
+        onAviso={(m) => toast(m, 'info')}
+      />
 
-        {#if !chamadaAtiva || chatNaChamada}
-          <div class:call-chat-drawer={chamadaAtiva} style={!chamadaAtiva ? 'display:flex;flex-direction:column;flex:1;min-width:0;min-height:0' : ''}>
-            <Chat
-              nome={atual}
-              contato={contatoAtual}
-              avatarRemoto={atual ? avatares[atual] || '' : ''}
-              {mensagens}
-              {digitando}
-              ofertas={ofertas.filter((o) => o.contato === atual)}
-              {progressos}
-              onenviar={enviar}
-              ondigitar={avisarDigitando}
-              onaceitar={aceitarArquivo}
-              onrecusar={recusarArquivo}
-              onarquivo={enviarArquivo}
-              onconectar={conectarContato}
-              onvoz={() => abrirChamada(false)}
-              onvideo={() => abrirChamada(true)}
-              onremoto={() => remoteModal?.solicitar(atual)}
-              onencaminhar={(m) => (encaminhando = m)}
-              onlimpar={limparConversaAtual}
-            />
-          </div>
-        {/if}
-      </div>
-    {:else}
-      {#if chamadaAtiva || chamadaRecebida}
-        <CallModal
-          bind:this={callModal}
-          contato={contatoChamada}
-          {chamadaAtiva}
-          {chamadaRecebida}
-          comVideo={chamadaComVideo}
-          chatAberto={false}
-          onAlternarChat={() => {
+      <GroupCallModal
+        bind:this={groupCallModal}
+        {contatos}
+        meuNome={status?.nome || ''}
+        chatAberto={chatNaChamada}
+        onAlternarChat={() => (chatNaChamada = !chatNaChamada)}
+        onEstado={({ ativa, convite }) => {
+          if (ativa && !chamadaGrupoAtiva) {
             fecharTodasAbas()
-            chatNaChamada = true
-          }}
-          onEncerrar={() => {
+          }
+          if (!ativa && chamadaGrupoAtiva) {
             chatNaChamada = false
-            fecharChamada()
-          }}
-          onAtendida={() => {
-            fecharTodasAbas()
-            aceitarChamada()
-          }}
-          onErro={(m) => toast(m, 'erro')}
-          onAviso={(m) => toast(m, 'info')}
-        />
+          }
+          chamadaGrupoAtiva = ativa
+          chamadaGrupoConvite = convite
+        }}
+        onAviso={(msg) => toast(msg)}
+        onErro={(msg) => toast(msg, 'erro')}
+      />
+
+      {#if !emChamada || chatNaChamada}
+        <div class:call-chat-drawer={emChamada} style={!emChamada ? 'display:flex;flex-direction:column;flex:1;min-width:0;min-height:0' : ''}>
+          <Chat
+            nome={atual}
+            contato={contatoAtual}
+            avatarRemoto={atual ? avatares[atual] || '' : ''}
+            {mensagens}
+            {digitando}
+            ofertas={ofertas.filter((o) => o.contato === atual)}
+            {progressos}
+            onenviar={enviar}
+            ondigitar={avisarDigitando}
+            onaceitar={aceitarArquivo}
+            onrecusar={recusarArquivo}
+            onarquivo={enviarArquivo}
+            onconectar={conectarContato}
+            onvoz={() => abrirChamada(false)}
+            onvideo={() => abrirChamada(true)}
+            onremoto={() => remoteModal?.solicitar(atual)}
+            onencaminhar={(m) => (encaminhando = m)}
+            onlimpar={limparConversaAtual}
+          />
+        </div>
       {/if}
+    </div>
+
+    {#if abaAtiva !== 'chats'}
       <div class="embedded-stage">
         <Chamadas
           bind:this={chamadasModal}
@@ -1223,14 +1250,6 @@
     {progressos}
     onAceitarArquivo={aceitarArquivo}
     onRecusarArquivo={recusarArquivo}
-    onAviso={(msg) => toast(msg)}
-    onErro={(msg) => toast(msg, 'erro')}
-  />
-
-  <GroupCallModal
-    bind:this={groupCallModal}
-    {contatos}
-    meuNome={status?.nome || ''}
     onAviso={(msg) => toast(msg)}
     onErro={(msg) => toast(msg, 'erro')}
   />
