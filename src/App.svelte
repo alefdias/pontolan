@@ -674,7 +674,9 @@ import { listen } from '@tauri-apps/api/event'
               }
             } else if (!/^\[(react|edit|del|vote|rsvp|aviso-ok):/.test(txt)) {
               if (somAtivo) tocarSom('receber')
-              const previa = txt || msg?.arquivo?.nome || 'Novo arquivo recebido'
+              const nomeArq = msg?.arquivo?.nome || ''
+              const ehVoz = /^audio-\d{8}-\d{6}\.(wav|webm|ogg|mp3|m4a)$/i.test(nomeArq)
+              const previa = txt || (ehVoz ? '🎙️ Mensagem de voz' : nomeArq) || 'Novo arquivo recebido'
               const quemEnviou = msg?.contato || nome || 'Nova mensagem'
               if (focadaAgora) {
                 if (quemEnviou !== atual) {
@@ -818,10 +820,30 @@ import { listen } from '@tauri-apps/api/event'
       )
 
       cancelamentos.push(
-        await listen('arquivo-oferta', (e) => {
+        await listen('arquivo-oferta', async (e) => {
           if (!vivo) return
           const o = e.payload
+          if (!o?.id) return
+          const ehVoz = /^audio-\d{8}-\d{6}\.(wav|webm|ogg|mp3|m4a)$/i.test(o.nome || '')
+          if (ehVoz) {
+            // Mensagem de voz é aceita automaticamente para já aparecer o player e notificar no evento 'mensagem'
+            api.aceitarArquivo(o.contato, o.id).catch(() => {
+              if (!ofertas.some((x) => x.id === o.id)) ofertas = [...ofertas, o]
+            })
+            return
+          }
           if (!ofertas.some((x) => x.id === o.id)) ofertas = [...ofertas, o]
+          if (somAtivo) tocarSom('receber')
+          const focadaAgora = await janelaFocada()
+          const textoArq = `📄 Arquivo: ${o.nome}`
+          if (focadaAgora) {
+            if (o.contato !== atual) {
+              mostrarNotifMensagem(o.contato, textoArq)
+            }
+          } else {
+            await chamarAtencaoJanela(1)
+            notificar(`PontoLAN — ${o.contato}`, textoArq)
+          }
         })
       )
 

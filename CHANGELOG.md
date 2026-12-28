@@ -5,6 +5,11 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.12] - 2026-12-28
+
+### Corrigido
+- **Notificação de mensagens de áudio e arquivos:** mensagens de voz recebidas (`audio-*`) agora são aceitas automaticamente em segundo plano e disparam som, balão de notificação (`🎙️ Mensagem de voz`) e destaque na barra de tarefas assim como mensagens de texto. Ofertas de arquivos comuns também passam a tocar som e exibir notificação ao chegar.
+
 ## [0.9.11] - 2026-12-22
 
 ### Corrigido
