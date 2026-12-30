@@ -75,7 +75,7 @@
     height: 100%;
     overflow: hidden;
     background: #ffffff;
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-family: 'Segoe UI', system-ui, -apple-system, 'PontoLAN Emoji', sans-serif;
   }
   .popup-card {
     box-sizing: border-box;

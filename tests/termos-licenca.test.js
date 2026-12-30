@@ -105,8 +105,11 @@ test('termos legais existem em pt-BR, en e es com conteúdo e oferta de código-
 
 test('arquivo combinado do instalador reúne os três idiomas e está pronto para NSIS/MSI', () => {
   const bytes = lerBuf('legal/termos-e-privacidade-instalador.txt')
-  assert.deepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf])
+  // Sem BOM: o Tauri converte o arquivo em RTF cp1252 para o WiX e o U+FEFF
+  // quebra o light.exe (LGHT0311). O NSIS recebe BOM próprio do Tauri.
+  assert.notDeepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf])
   const texto = bytes.toString('utf8')
+  assert.ok(!texto.includes('\uFEFF'), 'o RTF do WiX não aceita BOM (U+FEFF)')
   assert.match(texto, /TERMOS DE USO E POLÍTICA DE PRIVACIDADE DO PONTOLAN/)
   assert.match(texto, /PONTOLAN TERMS OF USE AND PRIVACY POLICY/)
   assert.match(texto, /TÉRMINOS DE USO Y POLÍTICA DE PRIVACIDAD DE PONTOLAN/)

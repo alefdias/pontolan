@@ -13,10 +13,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Página obrigatória de Termos de Uso e Política de Privacidade no instalador Inno Setup, com seletor de idioma (`pt-BR`, `English`, `Español`), textos localizados e validação do aceite.
 - Instaladores NSIS e MSI configurados com os três idiomas e `legal/termos-e-privacidade-instalador.txt`.
 - README com prints reais de todas as telas do aplicativo em `docs/screenshots/`.
+- Fonte **Noto Color Emoji** embarcada em `src/assets/fonts/` (licença OFL) como fallback global para os emojis aparecerem iguais em qualquer Windows.
+- Botão **Criar conversa** na Agenda para abrir o chat direto com um contato cadastrado.
 
 ### Alterado
 - Desinstalador NSIS com mensagem localizada nos três idiomas e aviso sobre o código-fonte livre.
-- Documentação de release, workflow do Windows e changelogs atualizados para o PontoLAN 0.9.20 e a licença AGPL-3.0-or-later.
+- Agenda simplificada: cadastro/remoção de contatos, teste de conexão e criação de conversa; removidos edição e Wake-on-LAN pela interface.
+
+### Corrigido
+- Instalador **MSI (WiX)** falhava no `light.exe` (`LGHT0311`, code page 1252) por causa do BOM UTF-8 em `legal/termos-e-privacidade-instalador.txt`; o arquivo combinado agora fica sem BOM (o NSIS recebe BOM próprio do Tauri).
 
 ## [0.9.19] - 2026-12-30
 

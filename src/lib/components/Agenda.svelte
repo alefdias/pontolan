@@ -10,6 +10,7 @@
     onfechar = () => {},
     onatualizar = async () => {},
     ondescobrir = () => {},
+    onnova = async () => false,
     toast = () => {}
   } = $props()
 
@@ -18,27 +19,15 @@
   let nome = $state('')
   let host = $state('')
   let porta = $state(String(PORTA_PADRAO))
-  let mac = $state('')
-  let editando = $state(null)
   let salvando = $state(false)
   let testando = $state(null)
-  let acordando = $state(null)
+  let criando = $state(null)
   let diagnostico = $state({})
 
   function limpar() {
     nome = ''
     host = ''
     porta = String(PORTA_PADRAO)
-    mac = ''
-    editando = null
-  }
-
-  function editar(c) {
-    editando = c.nome
-    nome = c.nome
-    host = c.host
-    porta = String(c.porta ?? PORTA_PADRAO)
-    mac = c.mac || ''
   }
 
   function valido() {
@@ -53,11 +42,8 @@
       const n = nome.trim()
       const h = host.trim()
       const p = Number(porta)
-      if (editando) await api.atualizarContato(n, h, p)
-      else await api.adicionarContato(n, h, p)
-      // O MAC fica em comando separado para não invalidar a agenda antiga.
-      await api.definirMac(n, mac.trim())
-      toast(editando ? t('contato {nome} atualizado', { nome: n }) : t('contato {nome} adicionado', { nome: n }), 'ok')
+      await api.adicionarContato(n, h, p)
+      toast(t('contato {nome} adicionado', { nome: n }), 'ok')
       limpar()
       await onatualizar()
     } catch (err) {
@@ -70,7 +56,6 @@
   async function remover(c) {
     try {
       await api.removerContato(c.nome)
-      if (editando === c.nome) limpar()
       toast(t('contato {nome} removido', { nome: c.nome }), 'ok')
       await onatualizar()
     } catch (err) {
@@ -91,15 +76,12 @@
     }
   }
 
-  async function ligar(c) {
-    acordando = c.nome
+  async function conversar(c) {
+    criando = c.nome
     try {
-      await api.ligarMaquina(c.nome)
-      toast(t('pacote mágico enviado para {nome} — aguarde alguns segundos', { nome: c.nome }), 'ok')
-    } catch (err) {
-      toast(err, 'erro')
+      await onnova(c.nome)
     } finally {
-      acordando = null
+      criando = null
     }
   }
 
@@ -136,7 +118,7 @@
         <span class="dot" class:online={!!c.online}></span>
         <div class="info">
           <strong>{c.nome}</strong>
-          <span>{c.host}:{c.porta}{c.mac ? t(' · MAC {mac}', { mac: c.mac }) : ''}</span>
+          <span>{c.host}:{c.porta}</span>
         </div>
         {#if diagnostico[c.nome]}
           <span class="tag" class:ok={diagnostico[c.nome].ok} class:erro={!diagnostico[c.nome].ok}>
@@ -146,15 +128,9 @@
         <button class="btn-ghost" onclick={() => testar(c)} disabled={testando === c.nome}>
           {testando === c.nome ? '…' : t('Testar')}
         </button>
-        <button
-          class="btn-ghost"
-          onclick={() => ligar(c)}
-          disabled={!c.mac || acordando === c.nome}
-          title={c.mac ? t('Enviar Wake-on-LAN') : t('Cadastre o MAC para ligar remotamente')}
-        >
-          {acordando === c.nome ? '…' : t('Ligar')}
+        <button class="btn-ghost" onclick={() => conversar(c)} disabled={criando === c.nome}>
+          {criando === c.nome ? '…' : t('Criar conversa')}
         </button>
-        <button class="btn-ghost" onclick={() => editar(c)}>{t('Editar')}</button>
         <button class="btn-ghost perigo" onclick={() => remover(c)}>{t('Remover')}</button>
       </div>
     {:else}
@@ -189,26 +165,13 @@
         <input id="agenda-porta" bind:value={porta} inputmode="numeric" />
       </div>
     </div>
-    <div class="campo">
-      <label for="agenda-mac">{t('MAC da placa de rede (opcional, para ligar a máquina)')}</label>
-      <input
-        id="agenda-mac"
-        bind:value={mac}
-        placeholder="{t('AA:BB:CC:DD:EE:FF')}"
-        autocomplete="off"
-        spellcheck="false"
-      />
-    </div>
     <button class="btn primario" type="submit" disabled={!valido() || salvando}>
-      {editando ? t('Salvar alterações') : t('Adicionar à agenda')}
+      {t('Adicionar à agenda')}
     </button>
-    {#if editando}
-      <button class="btn" type="button" onclick={limpar}>{t('Cancelar edição')}</button>
-    {/if}
   </form>
 
   <p class="muted" style="margin-top:14px">
-    {t('Todos os computadores usam a mesma porta (padrão 47800). Só quem recebe precisa dela liberada no firewall. O MAC permite ligar a máquina pela rede (Wake-on-LAN), mas ele também precisa estar habilitado na BIOS e na placa de rede do outro computador.')}
+    {t('Todos os computadores usam a mesma porta (padrão 47800). Só quem recebe precisa dela liberada no firewall.')}
   </p>
 
   {#snippet rodape()}

@@ -7,6 +7,14 @@
 - Termos de Uso e Política de Privacidade em pt-BR, English e Español, com aceite obrigatório somente após rolagem até o fim (app e instalador Inno Setup).
 - Instaladores para Windows em três idiomas (`PortugueseBR`, `English`, `Spanish`; MSI `pt-BR`, `en-US`, `es-ES`).
 - Prints de todas as telas do aplicativo no README (`docs/screenshots/`).
+- Fonte Noto Color Emoji embarcada (licença OFL) para emojis consistentes no Windows.
+- Botão **Criar conversa** na Agenda para abrir o chat com um contato cadastrado.
+
+### Alterado
+- Agenda simplificada, sem edição de contato nem Wake-on-LAN pela interface.
+
+### Corrigido
+- Instalador MSI (WiX) falhava com `LGHT0311` (code page 1252) por causa do BOM UTF-8 do arquivo de termos; o arquivo combinado agora é salvo sem BOM.
 
 ## [0.9.19] — 2026-12-30
 

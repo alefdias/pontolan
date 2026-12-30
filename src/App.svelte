@@ -1295,6 +1295,7 @@ import { listen } from '@tauri-apps/api/event'
           onfechar={() => (agendaAberta = false)}
           onatualizar={carregarBase}
           ondescobrir={() => abrirModal('descobrir')}
+          onnova={novaConversa}
           {toast}
         />
 

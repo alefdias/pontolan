@@ -15,7 +15,7 @@ O projeto segue `MAJOR.MINOR.PATCH` (ex.: `0.9.20`):
 - [ ] Teste manual em pelo menos **2 máquinas** na rede local (texto + arquivo).
 - [ ] `CHANGELOG.md` e `docs/CHANGELOG.md` atualizados com a data e as mudanças da versão.
 - [ ] Versão alinhada em `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` e `installer/pontolan.iss` (`MyAppVersion`).
-- [ ] Textos legais em `legal/` revisados e `legal/termos-e-privacidade-instalador.txt` regenerado (BOM UTF-8 + CRLF).
+- [ ] Textos legais em `legal/` revisados e `legal/termos-e-privacidade-instalador.txt` regenerado (UTF-8 **sem BOM** + CRLF; o NSIS adiciona o BOM e o WiX converte o texto em RTF cp1252).
 - [ ] Checksums (`SHA256SUMS.txt`) gerados e conferidos.
 
 ## Termos e idiomas do instalador
