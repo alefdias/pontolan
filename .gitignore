@@ -12,3 +12,6 @@ dist-installer/
 
 __pycache__/
 *.pyc
+
+# site local (não versionar)
+pontolan-website/

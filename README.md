@@ -1,10 +1,21 @@
 # PontoLAN
 
+[![Licença: AGPL-3.0-or-later](https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0--or--later-blue.svg)](LICENSE)
+[![Versão](https://img.shields.io/badge/vers%C3%A3o-0.9.20-informational.svg)](https://github.com/alefdias/pontolan/releases)
+[![Build Windows](https://github.com/alefdias/pontolan/actions/workflows/build-windows.yml/badge.svg)](https://github.com/alefdias/pontolan/actions/workflows/build-windows.yml)
+[![Plataformas](https://img.shields.io/badge/plataformas-Windows%20%7C%20Linux-lightgrey.svg)](#requisitos)
+[![Idiomas](https://img.shields.io/badge/idiomas-pt--BR%20%7C%20English%20%7C%20Espa%C3%B1ol-success.svg)](#recursos)
+
+**Português** | [English](README.en.md)
+
 Chat **ponto a ponto** para a rede local. Sem conta, sem senha, sem servidor e sem nuvem:
 os computadores conversam **direto entre si**, pela porta **47800/TCP**.
 
 Feito para redes cabeadas com IP fixo — farmácia, oficina, cozinha, escritório — onde
 todo mundo só precisa falar com as máquinas do lado.
+
+> ⭐ **Gostou do PontoLAN?** Deixe uma estrela no GitHub e compartilhe com quem precisa
+> de um chat privado na rede local. Isso ajuda o projeto a aparecer para mais pessoas.
 
 ## Telas do aplicativo
 

@@ -13,7 +13,9 @@ import {
 } from '../src/lib/termos.js'
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const ler = (p) => fs.readFileSync(path.join(raiz, p), 'utf8')
+// Normaliza CRLF para LF: no Windows o checkout do Git pode converter quebras
+// de linha e os testes de texto devem passar igual em qualquer sistema.
+const ler = (p) => fs.readFileSync(path.join(raiz, p), 'utf8').replace(/\r\n/g, '\n')
 const lerBuf = (p) => fs.readFileSync(path.join(raiz, p))
 
 function memoriaStorage(inicial = {}) {
