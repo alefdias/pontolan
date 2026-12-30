@@ -15,7 +15,7 @@
     toast = () => {}
   } = $props()
 
-  let secao = $state('conta') // 'conta' | 'privacidade' | 'aparencia' | 'rede' | 'sistema'
+  let secao = $state('conta') // 'conta' | 'privacidade' | 'sistema'
   let nome = $state('')
   let invisivel = $state(false)
   let salvandoPrivacidade = $state(false)
@@ -259,13 +259,7 @@
       👤 Conta
     </button>
     <button type="button" class="set-tab" class:ativo={secao === 'privacidade'} onclick={() => (secao = 'privacidade')}>
-      🛡️ Privacidade
-    </button>
-    <button type="button" class="set-tab" class:ativo={secao === 'aparencia'} onclick={() => (secao = 'aparencia')}>
-      🎨 Aparência
-    </button>
-    <button type="button" class="set-tab" class:ativo={secao === 'rede'} onclick={() => (secao = 'rede')}>
-      🌐 Rede & Backup
+      🛡️ Privacidade e Rede
     </button>
     <button type="button" class="set-tab" class:ativo={secao === 'sistema'} onclick={() => (secao = 'sistema')}>
       ⚙️ Sistema
@@ -345,24 +339,38 @@
     <div class="agenda-lista">
       <div class="agenda-item">
         <div class="info">
-          <strong>Resposta automática (Ausente / Ocupado)</strong>
-          <input
-            bind:value={respostaAuto}
-            placeholder="Deixe vazio para desativar"
-            style="margin-top:6px;width:100%"
-          />
-        </div>
-        <button class="btn-ghost" onclick={salvarRespostaAuto}>Salvar</button>
-      </div>
-
-      <div class="agenda-item">
-        <div class="info">
           <strong>Fingerprint da identidade</strong>
           <span style="overflow-wrap:anywhere">{fingerprint}</span>
         </div>
         <button class="btn-ghost" onclick={() => copiar(fingerprint, 'fingerprint')}>
           Copiar
         </button>
+      </div>
+
+      <div class="agenda-item">
+        <div class="info">
+          <strong>Modo de cores</strong>
+          <span>{temaEscuro ? 'Modo Escuro (Carbono Neutro) ativo' : 'Modo Claro padrão ativo'}</span>
+        </div>
+        <button type="button" class="btn-ghost" onclick={onTema}>
+          {temaEscuro ? '☀️ Mudar para Claro' : '🌙 Mudar para Escuro'}
+        </button>
+      </div>
+
+      <div class="agenda-item">
+        <div class="info">
+          <strong>Cor de destaque</strong>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            {#each coresTema as c (c.hex)}
+              <button
+                type="button"
+                onclick={() => escolherCor(c)}
+                title={c.nome}
+                style="width:28px;height:28px;border-radius:999px;background:{c.hex};border:{corTema === c.hex ? '3px solid var(--text)' : '2px solid #ffffff'};cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.2)"
+              ></button>
+            {/each}
+          </div>
+        </div>
       </div>
     </div>
 
@@ -392,6 +400,18 @@
 
       <div class="agenda-item">
         <div class="info">
+          <strong>Resposta automática (Ausente / Ocupado)</strong>
+          <input
+            bind:value={respostaAuto}
+            placeholder="Deixe vazio para desativar"
+            style="margin-top:6px;width:100%"
+          />
+        </div>
+        <button class="btn-ghost" onclick={salvarRespostaAuto}>Salvar</button>
+      </div>
+
+      <div class="agenda-item">
+        <div class="info">
           <strong>🔐 Senha de acesso remoto (opcional)</strong>
           <span style="display:block;margin-top:2px">
             Se configurada, quem souber a senha conecta direto sem pedir confirmação na tela.
@@ -415,39 +435,7 @@
         </div>
         <span class="tag ok">3 camadas</span>
       </div>
-    </div>
 
-  {:else if secao === 'aparencia'}
-    <div class="agenda-lista">
-      <div class="agenda-item">
-        <div class="info">
-          <strong>Modo de cores</strong>
-          <span>{temaEscuro ? 'Modo Escuro (Carbono Neutro) ativo' : 'Modo Claro padrão ativo'}</span>
-        </div>
-        <button type="button" class="btn-ghost" onclick={onTema}>
-          {temaEscuro ? '☀️ Mudar para Claro' : '🌙 Mudar para Escuro'}
-        </button>
-      </div>
-
-      <div class="agenda-item">
-        <div class="info">
-          <strong>Cor de destaque</strong>
-          <div style="display:flex;gap:8px;margin-top:8px">
-            {#each coresTema as c (c.hex)}
-              <button
-                type="button"
-                onclick={() => escolherCor(c)}
-                title={c.nome}
-                style="width:28px;height:28px;border-radius:999px;background:{c.hex};border:{corTema === c.hex ? '3px solid var(--text)' : '2px solid #ffffff'};cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,0.2)"
-              ></button>
-            {/each}
-          </div>
-        </div>
-      </div>
-    </div>
-
-  {:else if secao === 'rede'}
-    <div class="agenda-lista">
       <div class="agenda-item">
         <div class="info">
           <strong>Porta de escuta</strong>
@@ -515,6 +503,14 @@
           <span>O PontoLAN inicia automaticamente ao ligar o computador em modo de instância única.</span>
         </div>
         <span class="tag ok">ativo</span>
+      </div>
+
+      <div class="agenda-item">
+        <div class="info">
+          <strong>Sobre o PontoLAN</strong>
+          <span>Chat P2P para rede local, sem conta e sem servidor central.</span>
+        </div>
+        <span class="tag">v{versao}</span>
       </div>
     </div>
   {/if}

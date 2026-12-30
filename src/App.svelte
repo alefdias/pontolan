@@ -57,38 +57,35 @@ import { listen } from '@tauri-apps/api/event'
     buscaAberto = false
   }
 
+  // Modais contextuais (Descobrir, Salas, Broadcast e Notas) não ocupam mais
+  // abas próprias: abrem sobre a conversa atual.
+  function abrirModal(nome) {
+    fecharTodasAbas()
+    if (nome === 'descobrir') descobrirAberto = true
+    else if (nome === 'salas') salasAberto = true
+    else if (nome === 'broadcast') broadcastAberto = true
+    else if (nome === 'notas') notasAberto = true
+  }
+
   function abrirAba(alvo) {
     const jaAberta = abaAtiva === alvo
     fecharTodasAbas()
     if (jaAberta || alvo === 'chats') return
-    if (alvo === 'descobrir') descobrirAberto = true
-    else if (alvo === 'busca') abrirBusca()
-    else if (alvo === 'salas') salasAberto = true
-    else if (alvo === 'broadcast') broadcastAberto = true
-    else if (alvo === 'notas') notasAberto = true
-    else if (alvo === 'chamadas') abrirChamadas()
+    if (alvo === 'chamadas') abrirChamadas()
     else if (alvo === 'agenda') agendaAberta = true
     else if (alvo === 'ajustes') configAberta = true
   }
 
   const abaAtiva = $derived(
-    descobrirAberto
-      ? 'descobrir'
+    chamadasAberto
+      ? 'chamadas'
       : buscaAberto
         ? 'busca'
-        : salasAberto
-          ? 'salas'
-          : broadcastAberto
-            ? 'broadcast'
-            : notasAberto
-              ? 'notas'
-              : chamadasAberto
-                ? 'chamadas'
-                : agendaAberta
-                  ? 'agenda'
-                  : configAberta
-                    ? 'ajustes'
-                    : 'chats'
+        : agendaAberta
+          ? 'agenda'
+          : configAberta
+            ? 'ajustes'
+            : 'chats'
   )
 
   $effect(() => {
@@ -418,6 +415,7 @@ import { listen } from '@tauri-apps/api/event'
   }
 
   function abrirBusca() {
+    fecharTodasAbas()
     buscaAberto = true
     setTimeout(() => buscaModal?.focar(), 30)
   }
@@ -1143,13 +1141,7 @@ import { listen } from '@tauri-apps/api/event'
     perdidas={status?.chamadas_perdidas || 0}
     onAba={() => fecharTodasAbas()}
     onChamadas={() => abrirAba('chamadas')}
-    onBusca={() => abrirAba('busca')}
-    onDescobrir={() => abrirAba('descobrir')}
     onAgenda={() => abrirAba('agenda')}
-    onGrupo={() => groupCallModal?.abrirSeletor()}
-    onSalas={() => abrirAba('salas')}
-    onBroadcast={() => abrirAba('broadcast')}
-    onNotas={() => abrirAba('notas')}
     onSom={() => {
       somAtivo = !somAtivo
       localStorage.setItem('cais_som', somAtivo ? '1' : '0')
@@ -1169,7 +1161,15 @@ import { listen } from '@tauri-apps/api/event'
     onconfig={() => abrirAba('ajustes')}
     onadicionar={adicionarDescoberto}
     onstatus={mudarPresenca}
-    ondescobrir={() => abrirAba('descobrir')}
+    ondescobrir={() => abrirModal('descobrir')}
+    onsalas={() => abrirModal('salas')}
+    onbroadcast={() => abrirModal('broadcast')}
+    onnotas={() => abrirModal('notas')}
+    ongrupo={() => {
+      fecharTodasAbas()
+      groupCallModal?.abrirSeletor()
+    }}
+    onbusca={abrirBusca}
     onlimpar={limparConversaAtual}
     onapagar={apagarConversa}
   />
@@ -1239,6 +1239,7 @@ import { listen } from '@tauri-apps/api/event'
             onvoz={() => abrirChamada(false)}
             onvideo={() => abrirChamada(true)}
             onremoto={() => remoteModal?.solicitar(atual)}
+            onnotas={() => abrirModal('notas')}
             onencaminhar={(m) => (encaminhando = m)}
             onlimpar={limparConversaAtual}
           />
@@ -1294,44 +1295,45 @@ import { listen } from '@tauri-apps/api/event'
           {toast}
         />
 
-        <BroadcastModal
-          aberto={broadcastAberto}
-          {contatos}
-          onfechar={() => (broadcastAberto = false)}
-          onenviado={carregarBase}
-          {toast}
-        />
-
-        <NotasModal
-          aberto={notasAberto}
-          {lembretes}
-          onfechar={() => (notasAberto = false)}
-          onAdicionarLembrete={adicionarLembrete}
-          onRemoverLembrete={removerLembrete}
-          {toast}
-        />
-
-        <GruposModal
-          aberto={salasAberto}
-          {contatos}
-          meuNome={status?.nome || ''}
-          {mensagensGrupo}
-          onfechar={() => (salasAberto = false)}
-          onEnviarGrupo={registrarMsgGrupo}
-          {toast}
-        />
-
-        <DescobrirModal
-          aberto={descobrirAberto}
-          {descobertos}
-          onfechar={() => (descobrirAberto = false)}
-          onadicionar={adicionarDescoberto}
-          onnova={novaConversa}
-          onatualizar={carregarBase}
-          {toast}
-        />
       </div>
     {/if}
+
+    <BroadcastModal
+      aberto={broadcastAberto}
+      {contatos}
+      onfechar={() => (broadcastAberto = false)}
+      onenviado={carregarBase}
+      {toast}
+    />
+
+    <NotasModal
+      aberto={notasAberto}
+      {lembretes}
+      onfechar={() => (notasAberto = false)}
+      onAdicionarLembrete={adicionarLembrete}
+      onRemoverLembrete={removerLembrete}
+      {toast}
+    />
+
+    <GruposModal
+      aberto={salasAberto}
+      {contatos}
+      meuNome={status?.nome || ''}
+      {mensagensGrupo}
+      onfechar={() => (salasAberto = false)}
+      onEnviarGrupo={registrarMsgGrupo}
+      {toast}
+    />
+
+    <DescobrirModal
+      aberto={descobrirAberto}
+      {descobertos}
+      onfechar={() => (descobrirAberto = false)}
+      onadicionar={adicionarDescoberto}
+      onnova={novaConversa}
+      onatualizar={carregarBase}
+      {toast}
+    />
   </div>
 
   <RemoteModal

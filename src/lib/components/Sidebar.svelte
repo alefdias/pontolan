@@ -13,12 +13,25 @@
     onconfig = () => {},
     onadicionar = () => {},
     ondescobrir = () => {},
+    onsalas = () => {},
+    onbroadcast = () => {},
+    onnotas = () => {},
+    ongrupo = () => {},
+    onbusca = () => {},
     onlimpar = () => {},
     onapagar = () => {},
   } = $props();
 
   let menuConv = $state(null); // { nome, x, y }
   let confirmarApagar = $state(null); // nome da conversa
+  let menuMaisAberto = $state(false);
+  let menuFiltroAberto = $state(false);
+  const opcoesFiltro = [
+    { valor: "todos", rotulo: "Todas as conversas" },
+    { valor: "online", rotulo: "Somente online" },
+    { valor: "nao_lidas", rotulo: "Não lidas" },
+    { valor: "favoritos", rotulo: "Favoritas" },
+  ];
 
   function abrirMenuConv(e, nome) {
     e.preventDefault();
@@ -73,6 +86,9 @@
   }
   let filtro = $state("");
   let abaFiltro = $state("todos"); // 'todos' | 'online' | 'nao_lidas' | 'favoritos'
+  const rotuloFiltro = $derived(
+    opcoesFiltro.find((o) => o.valor === abaFiltro)?.rotulo || "Todas as conversas",
+  );
 
   const visiveis = $derived(
     conversas.filter((c) => {
@@ -112,10 +128,92 @@
 </script>
 
 <aside class="sidebar">
-  <div class="brand" style="padding:18px 16px 10px">
+  <div class="brand" style="padding:18px 16px 10px;position:relative;justify-content:space-between">
     <div class="brand-text">
       <h1 style="font-size:20px;font-weight:700;color:var(--text);letter-spacing:-0.01em">Conversas</h1>
     </div>
+    <button
+      type="button"
+      class="btn-mais"
+      onclick={() => (menuMaisAberto = !menuMaisAberto)}
+      title="Mais ações"
+      aria-label="Mais ações"
+      aria-haspopup="menu"
+      aria-expanded={menuMaisAberto}
+    >
+      +
+    </button>
+    {#if menuMaisAberto}
+      <div class="menu-backdrop" onclick={() => (menuMaisAberto = false)}></div>
+      <div class="menu-mais" role="menu" aria-label="Mais ações">
+        <button
+          type="button"
+          class="menu-mais-item"
+          role="menuitem"
+          onclick={() => {
+            menuMaisAberto = false;
+            ondescobrir();
+          }}
+        >
+          <span aria-hidden="true">🔍</span> Descobrir na rede
+        </button>
+        <button
+          type="button"
+          class="menu-mais-item"
+          role="menuitem"
+          onclick={() => {
+            menuMaisAberto = false;
+            onsalas();
+          }}
+        >
+          <span aria-hidden="true">👥</span> Novo grupo (Salas)
+        </button>
+        <button
+          type="button"
+          class="menu-mais-item"
+          role="menuitem"
+          onclick={() => {
+            menuMaisAberto = false;
+            onbroadcast();
+          }}
+        >
+          <span aria-hidden="true">📢</span> Enviar aviso para todos
+        </button>
+        <button
+          type="button"
+          class="menu-mais-item"
+          role="menuitem"
+          onclick={() => {
+            menuMaisAberto = false;
+            onnotas();
+          }}
+        >
+          <span aria-hidden="true">📝</span> Notas e lembretes
+        </button>
+        <button
+          type="button"
+          class="menu-mais-item"
+          role="menuitem"
+          onclick={() => {
+            menuMaisAberto = false;
+            ongrupo();
+          }}
+        >
+          <span aria-hidden="true">📹</span> Chamada em grupo
+        </button>
+        <button
+          type="button"
+          class="menu-mais-item"
+          role="menuitem"
+          onclick={() => {
+            menuMaisAberto = false;
+            onbusca();
+          }}
+        >
+          <span aria-hidden="true">🔎</span> Buscar no histórico (Ctrl+K)
+        </button>
+      </div>
+    {/if}
   </div>
 
   <div class="novo" style="margin:0 16px 12px;position:relative">
@@ -144,40 +242,54 @@
     />
   </div>
 
-  <div class="filtros-rapidos" role="tablist" aria-label="Filtrar conversas">
+  <div class="filtros-rapidos" style="position:relative">
     <button
       type="button"
-      class="filtro-pill"
-      class:ativo={abaFiltro === "todos"}
-      onclick={() => (abaFiltro = "todos")}
+      class="filtro-btn"
+      onclick={() => (menuFiltroAberto = !menuFiltroAberto)}
+      aria-haspopup="menu"
+      aria-expanded={menuFiltroAberto}
+      aria-label="Filtrar conversas"
     >
-      Todos
+      <svg
+        viewBox="0 0 24 24"
+        width="14"
+        height="14"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+      </svg>
+      <span>{rotuloFiltro}</span>
+      <span class="filtro-seta" aria-hidden="true">▾</span>
     </button>
-    <button
-      type="button"
-      class="filtro-pill"
-      class:ativo={abaFiltro === "online"}
-      onclick={() => (abaFiltro = "online")}
-    >
-      Online
-    </button>
-    <button
-      type="button"
-      class="filtro-pill"
-      class:ativo={abaFiltro === "nao_lidas"}
-      onclick={() => (abaFiltro = "nao_lidas")}
-    >
-      Não lidas
-    </button>
-    <button
-      type="button"
-      class="filtro-pill"
-      class:ativo={abaFiltro === "favoritos"}
-      onclick={() => (abaFiltro = "favoritos")}
-      title="Favoritos"
-    >
-      ⭐
-    </button>
+    {#if menuFiltroAberto}
+      <div class="menu-backdrop" onclick={() => (menuFiltroAberto = false)}></div>
+      <div class="filtro-menu" role="menu" aria-label="Filtrar conversas">
+        {#each opcoesFiltro as opcao (opcao.valor)}
+          <button
+            type="button"
+            class="filtro-opcao"
+            class:ativo={abaFiltro === opcao.valor}
+            role="menuitemradio"
+            aria-checked={abaFiltro === opcao.valor}
+            onclick={() => {
+              abaFiltro = opcao.valor;
+              menuFiltroAberto = false;
+            }}
+          >
+            <span>{opcao.rotulo}</span>
+            {#if abaFiltro === opcao.valor}
+              <span aria-hidden="true">✓</span>
+            {/if}
+          </button>
+        {/each}
+      </div>
+    {/if}
   </div>
 
   <ul class="lista">
@@ -244,12 +356,16 @@
       <li class="desc-item" style="padding:12px 16px">
         <div class="info">
           <strong>
-            {filtro.trim() ? "nada encontrado" : "nenhuma conversa"}
+            {filtro.trim() || abaFiltro !== "todos" ? "nada encontrado" : "nenhuma conversa"}
           </strong>
           <span>
-            {filtro.trim()
-              ? `nenhum nome com “${filtro.trim()}”`
-              : "clique no globo na barra esquerda para descobrir PCs na rede"}
+            {#if filtro.trim()}
+              nenhum nome com “{filtro.trim()}”
+            {:else if abaFiltro !== "todos"}
+              nenhuma conversa com esse filtro
+            {:else}
+              clique no botão + acima para descobrir PCs na rede
+            {/if}
           </span>
         </div>
       </li>
@@ -346,7 +462,7 @@
     <div class="ctx-confirm-box" onclick={(e) => e.stopPropagation()}>
       <h4 style="margin:0 0 8px;font-size:15px">🗑️ Apagar conversa?</h4>
       <p style="margin:0 0 14px;font-size:13px;color:var(--muted)">
-        A conversa com <strong>{confirmarApagar}</strong> será apagada e removida da lista. Se quiser conversar de novo depois, basta adicionar novamente em <strong>Descobrir na Rede</strong> ou na <strong>Agenda</strong>.
+        A conversa com <strong>{confirmarApagar}</strong> será apagada e removida da lista. Se quiser conversar de novo depois, basta adicionar novamente em <strong>+ → Descobrir na rede</strong> ou na <strong>Agenda</strong>.
       </p>
       <div style="display:flex;justify-content:flex-end;gap:8px">
         <button type="button" class="btn-ghost" onclick={() => (confirmarApagar = null)}>
@@ -372,13 +488,73 @@
   .filtros-rapidos {
     display: flex;
     align-items: center;
-    gap: 6px;
     padding: 0 16px 10px;
   }
-  .filtro-pill {
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 11.5px;
+  .btn-mais {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+  .btn-mais:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--bg-soft);
+  }
+  .menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: transparent;
+  }
+  .menu-mais {
+    position: absolute;
+    top: 48px;
+    right: 16px;
+    width: 238px;
+    z-index: 1201;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .menu-mais-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+  }
+  .menu-mais-item:hover {
+    background: var(--bg-soft);
+  }
+  .filtro-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--muted);
     background: var(--bg-soft);
@@ -386,14 +562,51 @@
     cursor: pointer;
     transition: background 0.15s, color 0.15s, border-color 0.15s;
   }
-  .filtro-pill:hover {
+  .filtro-btn:hover {
     color: var(--text);
     border-color: var(--accent);
   }
-  .filtro-pill.ativo {
-    background: var(--accent-soft);
+  .filtro-seta {
+    margin-left: auto;
+    font-size: 11px;
+    opacity: 0.7;
+  }
+  .filtro-menu {
+    position: absolute;
+    top: 36px;
+    left: 0;
+    right: 0;
+    z-index: 1201;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .filtro-opcao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .filtro-opcao:hover {
+    background: var(--bg-soft);
+  }
+  .filtro-opcao.ativo {
     color: var(--accent);
-    border-color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 700;
   }
   .conv-actions-float {
     position: absolute;

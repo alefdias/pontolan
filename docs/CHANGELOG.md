@@ -1,5 +1,13 @@
 # Changelog — Cais Messenger
 
+## [0.9.15] — 2026-12-30
+
+### Alterado
+- Interface simplificada: barra lateral com apenas 4 abas principais (Conversas, Chamadas, Agenda e Ajustes).
+- Descobrir na rede, Salas/Grupos, Broadcast, Notas e Chamada em grupo agora ficam no menu `+` dentro de Conversas; Notas também aparece no cabeçalho do chat e a busca no histórico continua em `Ctrl+K`.
+- Ajustes reorganizados em 3 seções: Conta (perfil, nome, tema e cor), Privacidade e Rede e Sistema.
+- Filtros da lista de conversas viraram um único botão com menu (Todas, Online, Não lidas e Favoritas).
+
 ## [0.9.14] — 2026-12-30
 
 ### Corrigido
