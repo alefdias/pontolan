@@ -1,5 +1,10 @@
 # Changelog — Cais Messenger
 
+## [0.9.14] — 2026-12-30
+
+### Corrigido
+- Reprodução de áudios e imagens direto no chat: habilitado o protocolo `asset` do Tauri e liberado o acesso à pasta interna `cais-messenger` (áudios em `sistema`), a `Downloads` e aos áudios temporários antigos.
+
 ## [0.9.13] — 2026-12-30
 
 ### Corrigido

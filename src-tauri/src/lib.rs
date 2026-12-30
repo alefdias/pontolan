@@ -269,3 +269,41 @@ fn garantir_inicio_windows() {
 
 #[cfg(not(windows))]
 fn garantir_inicio_windows() {}
+
+#[cfg(test)]
+mod testes {
+    use super::*;
+
+    #[test]
+    fn asset_protocol_libera_sistema_e_downloads() {
+        let conf: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        let security = &conf["app"]["security"];
+        assert_eq!(
+            security["assetProtocol"]["enable"].as_bool(),
+            Some(true),
+            "assetProtocol.enable precisa estar ligado para tocar áudio/imagem no app"
+        );
+        let escopo = security["assetProtocol"]["scope"]
+            .as_array()
+            .expect("assetProtocol.scope precisa ser uma lista");
+        let escopo: Vec<&str> = escopo.iter().filter_map(|v| v.as_str()).collect();
+        assert!(
+            escopo.iter().any(|p| p.contains("$CONFIG/cais-messenger")),
+            "faltou liberar $CONFIG/cais-messenger/**: {escopo:?}"
+        );
+        assert!(
+            escopo.iter().any(|p| p.starts_with("$DOWNLOAD")),
+            "faltou liberar $DOWNLOAD/**: {escopo:?}"
+        );
+    }
+
+    #[test]
+    fn tauri_compila_com_protocol_asset() {
+        let manifest = include_str!("../Cargo.toml");
+        assert!(
+            manifest.matches("protocol-asset").count() >= 2,
+            "o feature protocol-asset do tauri precisa estar ativo no Windows e no Linux"
+        );
+    }
+}
