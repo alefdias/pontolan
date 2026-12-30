@@ -315,6 +315,11 @@ impl Store {
               LEFT JOIN messages m ON m.id = (
                    SELECT y.id FROM messages y
                     WHERE y.contato = c.nome
+                      AND y.texto NOT LIKE '[edit:%'
+                      AND y.texto NOT LIKE '[del:%'
+                      AND y.texto NOT LIKE '[vote:%'
+                      AND y.texto NOT LIKE '[rsvp:%'
+                      AND y.texto NOT LIKE '[aviso-ok:%'
                     ORDER BY y.ts DESC, y.rowid DESC
                     LIMIT 1
               )
@@ -497,7 +502,13 @@ impl Store {
             r#"
             SELECT id, contato, direcao, tipo, texto, ts, status, arquivo
               FROM messages
-             WHERE texto LIKE ?1 ESCAPE '\' OR arquivo LIKE ?1 ESCAPE '\'
+             WHERE (texto LIKE ?1 ESCAPE '\' OR arquivo LIKE ?1 ESCAPE '\')
+               AND texto NOT LIKE '[react:%'
+               AND texto NOT LIKE '[edit:%'
+               AND texto NOT LIKE '[del:%'
+               AND texto NOT LIKE '[vote:%'
+               AND texto NOT LIKE '[rsvp:%'
+               AND texto NOT LIKE '[aviso-ok:%'
              ORDER BY ts DESC, rowid DESC
              LIMIT ?2
             "#,
@@ -607,6 +618,17 @@ fn linha_para_mensagem(r: &Row<'_>) -> rusqlite::Result<Mensagem> {
     })
 }
 
+/// Emoji de uma mensagem de reação no formato `[react:<id>:<emoji>]`.
+fn emoji_reacao(texto: &str) -> Option<&str> {
+    let resto = texto.strip_prefix("[react:")?.strip_suffix(']')?;
+    let (_, emoji) = resto.split_once(':')?;
+    if emoji.is_empty() {
+        None
+    } else {
+        Some(emoji)
+    }
+}
+
 fn montar_previa(tipo: Option<String>, texto: Option<String>, arquivo: Option<String>) -> String {
     match tipo.as_deref() {
         Some("arquivo") => {
@@ -618,7 +640,11 @@ fn montar_previa(tipo: Option<String>, texto: Option<String>, arquivo: Option<St
             format!("📎 {nome}")
         }
         Some(_) => {
-            let limpo = texto.unwrap_or_default().replace('\n', " ");
+            let bruto = texto.unwrap_or_default();
+            if let Some(emoji) = emoji_reacao(bruto.trim()) {
+                return format!("{emoji} Reação");
+            }
+            let limpo = bruto.replace('\n', " ");
             let limpo = limpo.trim();
             if limpo.chars().count() > 90 {
                 let corte: String = limpo.chars().take(90).collect();
@@ -753,6 +779,50 @@ mod testes {
         store.inserir_mensagem(&m).unwrap();
 
         assert_eq!(store.conversas().unwrap()[0].previa, "📎 nota.pdf");
+    }
+
+    #[test]
+    fn previa_de_reacao_mostra_o_emoji() {
+        let (store, _) = temp_store();
+        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
+        store.inserir_mensagem(&texto("m1", "recebida", 10)).unwrap();
+
+        let mut reacao = texto("r1", "enviada", 20);
+        reacao.texto = "[react:m1:🙏]".into();
+        store.inserir_mensagem(&reacao).unwrap();
+
+        assert_eq!(store.conversas().unwrap()[0].previa, "🙏 Reação");
+    }
+
+    #[test]
+    fn previa_ignora_edicao_e_exclusao() {
+        let (store, _) = temp_store();
+        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
+        let mut m = texto("m1", "recebida", 10);
+        m.texto = "mensagem original".into();
+        store.inserir_mensagem(&m).unwrap();
+
+        let mut edicao = texto("e1", "recebida", 20);
+        edicao.texto = "[edit:m1:texto novo]".into();
+        store.inserir_mensagem(&edicao).unwrap();
+
+        let mut exclusao = texto("d1", "recebida", 30);
+        exclusao.texto = "[del:m1]".into();
+        store.inserir_mensagem(&exclusao).unwrap();
+
+        assert_eq!(store.conversas().unwrap()[0].previa, "mensagem original");
+    }
+
+    #[test]
+    fn busca_ignora_mensagens_de_reacao() {
+        let (store, _) = store_temporario();
+        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
+        let mut reacao = texto("r1", "enviada", 10);
+        reacao.texto = "[react:m1:🙏]".into();
+        store.inserir_mensagem(&reacao).unwrap();
+
+        assert!(store.buscar_mensagens("react", 50).unwrap().is_empty());
+        assert!(store.buscar_mensagens("🙏", 50).unwrap().is_empty());
     }
 
     #[test]

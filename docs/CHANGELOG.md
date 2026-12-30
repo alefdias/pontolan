@@ -1,5 +1,11 @@
 # Changelog — Cais Messenger
 
+## [0.9.17] — 2026-12-30
+
+### Corrigido
+- Reações não aparecem mais como código no histórico: a prévia da conversa mostra o emoji da reação (ex.: `🙏 Reação`) em vez de `[react:...]`.
+- Edições, exclusões, votos e confirmações internas deixam de poluir a prévia das conversas e os resultados da busca no histórico.
+
 ## [0.9.16] — 2026-12-30
 
 ### Alterado
