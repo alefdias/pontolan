@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../i18n.svelte.js'
   import { onDestroy } from 'svelte'
   import { api } from '../api.js'
 
@@ -29,7 +30,7 @@
   let telaCheia = $state(false)
   let compartilhandoTela = $state(false)
   let telaTrack = null
-  let status = $state('Conectando...')
+  let status = $state(t('Conectando...'))
   // Candidatos ICE que chegam antes de o peer local existir ou antes de a
   // oferta ser aplicada. Sem esta fila o lado que atende perde os candidatos
   // do chamador e a chamada fica eternamente em "Conectando".
@@ -54,21 +55,21 @@
   function mensagemErro(e) {
     const nome = e?.name || ''
     if (nome === 'NotAllowedError' || nome === 'PermissionDeniedError') {
-      return 'permissão de microfone/câmera negada — permita o acesso e tente de novo'
+      return t('permissão de microfone/câmera negada — permita o acesso e tente de novo')
     }
     if (nome === 'NotFoundError' || nome === 'DevicesNotFoundError') {
-      return 'esta máquina não encontrou microfone ou câmera'
+      return t('esta máquina não encontrou microfone ou câmera')
     }
     if (nome === 'NotReadableError' || nome === 'TrackStartError') {
-      return 'microfone/câmera está em uso por outro programa'
+      return t('microfone/câmera está em uso por outro programa')
     }
     if (nome === 'OverconstrainedError') {
-      return 'a câmera não suporta o formato pedido'
+      return t('a câmera não suporta o formato pedido')
     }
     if (nome === 'SecurityError') {
-      return 'o sistema bloqueou o acesso a microfone/câmera'
+      return t('o sistema bloqueou o acesso a microfone/câmera')
     }
-    return e?.message || 'não consegui iniciar o áudio/vídeo'
+    return e?.message || t('não consegui iniciar o áudio/vídeo')
   }
 
   async function abrirMidia(video) {
@@ -93,13 +94,13 @@
       if (!semCamera.includes(e?.name)) throw e
       const stream = await navigator.mediaDevices.getUserMedia({ audio, video: false })
       temCamera = false
-      onAviso?.('câmera indisponível nesta máquina — seguindo só com voz')
+      onAviso?.(t('câmera indisponível nesta máquina — seguindo só com voz'))
       return stream
     }
   }
 
   export async function iniciar(alvo, video = true) {
-    status = 'Chamando...'
+    status = t('Chamando...')
     try {
       await prepararPeer(alvo, video, false)
       const offer = await pc.createOffer()
@@ -118,7 +119,7 @@
   export async function aceitar(alvo, offerSdp, video = true) {
     if (atendendo) return
     atendendo = true
-    status = 'Atendendo…'
+    status = t('Atendendo…')
     try {
       // mantém os candidatos ICE que o chamador já mandou antes do clique
       await prepararPeer(alvo, video, true)
@@ -127,7 +128,7 @@
       const answer = await pc.createAnswer()
       await pc.setLocalDescription(answer)
       await api.enviarSinalChamada(alvo, { tipo: 'answer', sdp: answer.sdp })
-      status = 'Em chamada (LAN)'
+      status = t('Em chamada (LAN)')
       onAtendida?.(video)
       await drenarIce()
     } catch (e) {
@@ -173,10 +174,10 @@
       if (pc.signalingState !== 'have-local-offer') return
       try {
         await pc.setRemoteDescription({ type: 'answer', sdp: sinal.sdp })
-        status = 'Em chamada (LAN)'
+        status = t('Em chamada (LAN)')
         await drenarIce()
       } catch {
-        status = 'Falha ao conectar'
+        status = t('Falha ao conectar')
       }
     }
   }
@@ -206,7 +207,7 @@
     } catch {
       // Sem microfone/câmera: entra apenas para ouvir e ver a outra pessoa
       temCamera = false
-      onAviso('Sem microfone/câmera — entrando apenas para ouvir e ver')
+      onAviso(t('Sem microfone/câmera — entrando apenas para ouvir e ver'))
     }
     streamLocal = stream
 
@@ -227,7 +228,7 @@
     pc.ontrack = (ev) => {
       if (ev.streams && ev.streams[0]) {
         streamRemoto = ev.streams[0]
-        status = 'Em chamada (LAN)'
+        status = t('Em chamada (LAN)')
       }
     }
 
@@ -243,7 +244,7 @@
       if (!pc) return
       const estado = pc.connectionState
       if (estado === 'disconnected' || estado === 'failed') {
-        status = 'Conexão perdida'
+        status = t('Conexão perdida')
         encerrar()
       }
     }
@@ -289,7 +290,7 @@
       }
       if (videoLocalEl) videoLocalEl.srcObject = ds
     } catch {
-      onAviso('Compartilhamento de tela cancelado')
+      onAviso(t('Compartilhamento de tela cancelado'))
     }
   }
 
@@ -333,7 +334,7 @@
     fecharMidia()
     icePendentes = []
     parChamada = null
-    status = 'Conectando...'
+    status = t('Conectando...')
   }
 
   function aoTecla(e) {
@@ -353,12 +354,12 @@
       class="call-card"
       role="dialog"
       aria-modal="true"
-      aria-label={`Chamada recebida de ${chamadaRecebida.nome}`}
+      aria-label={t('Chamada recebida de {nome}', { nome: chamadaRecebida.nome })}
     >
-      <div class="call-title">Chamada recebida</div>
+      <div class="call-title">{t('Chamada recebida')}</div>
       <div class="call-peer">{chamadaRecebida.nome}</div>
       <div class="call-sub">
-        {chamadaRecebida.video ? 'Chamada de vídeo (LAN)' : 'Chamada de voz (LAN)'}
+        {chamadaRecebida.video ? t('Chamada de vídeo (LAN)') : t('Chamada de voz (LAN)')}
       </div>
       <div class="call-actions">
         <button
@@ -366,9 +367,9 @@
           disabled={atendendo}
           onclick={() => aceitar(chamadaRecebida.nome, chamadaRecebida.sdp, chamadaRecebida.video)}
         >
-          {atendendo ? 'Atendendo…' : 'Atender'}
+          {atendendo ? t('Atendendo…') : t('Atender')}
         </button>
-        <button class="btn-hangup" onclick={recusar}>Recusar</button>
+        <button class="btn-hangup" onclick={recusar}>{t('Recusar')}</button>
       </div>
     </div>
   </div>
@@ -378,10 +379,10 @@
       class="call-stage"
       class:docked={!telaCheia}
       role="region"
-      aria-label={`Chamada com ${contato}`}
+      aria-label={t('Chamada com {nome}', { nome: contato })}
     >
       <div class="call-header">
-        <span>🎥 {parChamada || contato || 'chamada'}</span>
+        <span>🎥 {parChamada || contato || t('chamada')}</span>
         <span class="call-status">{status}</span>
       </div>
 
@@ -394,15 +395,15 @@
 
       <div class="call-actions">
         <button class="btn-ctrl" onclick={alternarMudo}>
-          {mudo ? 'Ativar mic' : 'Silenciar'}
+          {mudo ? t('Ativar mic') : t('Silenciar')}
         </button>
         {#if comVideo && temCamera}
           <button class="btn-ctrl" onclick={alternarCamera}>
-            {cameraOff ? 'Ligar câmera' : 'Desligar câmera'}
+            {cameraOff ? t('Ligar câmera') : t('Desligar câmera')}
           </button>
         {/if}
         <button class="btn-ctrl" onclick={alternarTela}>
-          {compartilhandoTela ? 'Parar tela' : '🖥️ Tela'}
+          {compartilhandoTela ? t('Parar tela') : t('🖥️ Tela')}
         </button>
         {#if !telaCheia}
           <button
@@ -410,13 +411,13 @@
             style={chatAberto ? 'background:var(--accent);color:#ffffff' : ''}
             onclick={onAlternarChat}
           >
-            💬 {chatAberto ? 'Ocultar chat' : 'Chat'}
+            💬 {chatAberto ? t('Ocultar chat') : t('Chat')}
           </button>
         {/if}
         <button class="btn-ctrl" onclick={() => (telaCheia = !telaCheia)}>
-          {telaCheia ? '⤡ Voltar à janela' : '⤢ Tela cheia'}
+          {telaCheia ? t('⤡ Voltar à janela') : t('⤢ Tela cheia')}
         </button>
-        <button class="btn-hangup" onclick={encerrar}>Encerrar</button>
+        <button class="btn-hangup" onclick={encerrar}>{t('Encerrar')}</button>
       </div>
     </div>
   </div>

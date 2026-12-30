@@ -2,7 +2,7 @@
   <rect width="1280" height="800" fill="#0b0f14"/>
   <rect width="300" height="800" fill="#11161d"/>
   <line x1="300" y1="0" x2="300" y2="800" stroke="#242f3d"/>
-  <text x="20" y="38" fill="#f3f6fa" font-size="18" font-weight="700">Cais Messenger</text>
+  <text x="20" y="38" fill="#f3f6fa" font-size="18" font-weight="700">PontoLAN</text>
   <!-- Oferta recebida -->
   <rect x="328" y="100" width="420" height="108" rx="12" fill="#171e28" stroke="#242f3d"/>
   <text x="348" y="128" fill="#f3f6fa" font-size="14" font-weight="600">relatorio-estoque.pdf (4,2 MB)</text>

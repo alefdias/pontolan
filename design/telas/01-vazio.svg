@@ -3,7 +3,7 @@
   <!-- Sidebar -->
   <rect width="300" height="800" fill="#11161d"/>
   <line x1="300" y1="0" x2="300" y2="800" stroke="#242f3d"/>
-  <text x="20" y="38" fill="#f3f6fa" font-size="18" font-weight="700">Cais Messenger</text>
+  <text x="20" y="38" fill="#f3f6fa" font-size="18" font-weight="700">PontoLAN</text>
   <text x="20" y="58" fill="#0dbd8b" font-size="12">● farmacia (192.168.1.66)</text>
   <rect x="16" y="76" width="268" height="36" rx="6" fill="#171e28" stroke="#242f3d"/>
   <text x="28" y="99" fill="#637282" font-size="13">Buscar ou conectar por nome...</text>

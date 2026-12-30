@@ -1,6 +1,6 @@
-# Segurança e Privacidade — Cais Messenger
+# Segurança e Privacidade — PontoLAN
 
-Este documento explica, em linguagem direta, o que o **Cais Messenger** protege e quais são os cuidados necessários no dia a dia.
+Este documento explica, em linguagem direta, o que o **PontoLAN** protege e quais são os cuidados necessários no dia a dia.
 
 ---
 
@@ -14,14 +14,14 @@ Este documento explica, em linguagem direta, o que o **Cais Messenger** protege 
 ## O que é Fingerprint e TOFU
 
 - **Fingerprint** é a "impressão digital" criptográfica única de cada máquina.
-- **TOFU (Trust On First Use — Confiar no Primeiro Uso)** significa que, na primeira vez que você conversa com um computador, o Cais Messenger guarda a fingerprint dele.
+- **TOFU (Trust On First Use — Confiar no Primeiro Uso)** significa que, na primeira vez que você conversa com um computador, o PontoLAN guarda a fingerprint dele.
 - Se um dia a fingerprint mudar, o aplicativo exibe um **alerta de segurança**. Isso pode acontecer se o Windows foi formatado, se o app foi reinstalado do zero ou se outro equipamento assumiu o mesmo IP. **Confirme com o colega** antes de aceitar a nova chave.
 
 ---
 
 ## Por que não existe conta nem senha
 
-- O Cais Messenger foi feito para funcionar **sem servidor central** em rede local.
+- O PontoLAN foi feito para funcionar **sem servidor central** em rede local.
 - Cada máquina se identifica pelo nome configurado e pela sua chave local.
 - **Implicação:** quem estiver sentado diante do computador desbloqueado consegue usar o app daquela estação. Use senha de bloqueio de tela no Windows.
 

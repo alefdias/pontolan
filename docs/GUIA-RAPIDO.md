@@ -1,7 +1,7 @@
-# Guia Rápido (1 Página A4) — Cais Messenger
+# Guia Rápido (1 Página A4) — PontoLAN
 
 1. **Instalar o `.exe`**
-   Execute `Cais-Messenger-Setup-0.2.0.exe`. Se o Windows mostrar aviso de editor desconhecido, clique em **Mais informações → Executar assim mesmo**.
+   Execute `PontoLAN-Setup-0.2.0.exe`. Se o Windows mostrar aviso de editor desconhecido, clique em **Mais informações → Executar assim mesmo**.
 2. **Definir o nome da máquina**
    Ao abrir pela primeira vez, digite o nome desta estação (ex.: `farmacia`, `manutenção` ou `cozinha`).
 3. **Preencher a Agenda de IPs**
@@ -25,5 +25,5 @@
 ## Se não conectar (Checklist de 4 itens)
 - [ ] **IP:** o endereço IP na Agenda confere com o IP atual da outra máquina?
 - [ ] **Porta:** ambas as máquinas estão usando a porta `47800/TCP`?
-- [ ] **Firewall:** a regra de entrada `"Cais Messenger"` (`47800/TCP`) está ativa no Windows?
-- [ ] **App aberto:** o Cais Messenger está aberto nos dois computadores?
+- [ ] **Firewall:** a regra de entrada `"PontoLAN"` (`47800/TCP`) está ativa no Windows?
+- [ ] **App aberto:** o PontoLAN está aberto nos dois computadores?

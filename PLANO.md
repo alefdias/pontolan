@@ -1,4 +1,4 @@
-# Cais Messenger — Plano do projeto
+# PontoLAN — Plano do projeto
 
 Chat P2P para rede local, inspirado no **visual** do Element, **sem conta, sem servidor**
 e sem nuvem. Conexão por **nome de computador** via **agenda de IPs**.
@@ -122,17 +122,17 @@ Controle em texto claro: `hello`, `ping`, `pong`, `bye`.
 ## 7. Armazenamento
 
 ```
-~/.config/cais-messenger/      (Linux)
-%APPDATA%\cais-messenger\      (Windows)
+~/.config/pontolan/      (Linux)
+%APPDATA%\pontolan\      (Windows)
 ├── identity.json              # Ed25519 (0600)
-└── cais.db                    # SQLite (WAL)
+└── pontolan.db                    # SQLite (WAL)
 ```
 
 Tabelas: `settings`, `contacts`, `messages`, `outbox`.
 
 - `messages.texto` guarda o texto; para arquivos, guarda metadados JSON
   (`nome`, `tamanho`, `caminho`, `sha256`, `status`).
-- Arquivos recebidos vão para `~/Downloads/Cais Messenger/<contato>/`.
+- Arquivos recebidos vão para `~/Downloads/PontoLAN/<contato>/`.
 - Cada máquina tem a **sua cópia**; não há sincronização central.
 - Exportação de conversa em JSON para backup.
 
@@ -159,7 +159,7 @@ Tabelas: `settings`, `contacts`, `messages`, `outbox`.
 - Modais: agenda (nome/IP/porta), configurações (nome da máquina, fingerprint).
 - Tema escuro, acento verde (estilo Element), PT-BR.
 
-## 11. Element vs Cais (esclarecimento)
+## 11. Element vs PontoLAN (esclarecimento)
 
 O repositório `element-hq` **não foi clonado nem reutilizado**. Ele serviu apenas de
 referência visual. Motivos:
@@ -167,7 +167,7 @@ referência visual. Motivos:
 - Element é um **cliente Matrix**: funciona com **homeserver** (Synapse/Conduit),
   **contas** e federação. Isso contraria o requisito "sem conta, sem servidor".
 - Reutilizar o código traria obrigações da licença **AGPLv3**.
-- O Cais é um produto diferente: P2P direto, agenda de IPs, sem servidor.
+- O PontoLAN é um produto diferente: P2P direto, agenda de IPs, sem servidor.
 
 Portanto: **inspiração de UX**, não fork de código.
 

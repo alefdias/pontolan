@@ -1,17 +1,18 @@
 [package]
-name = "cais-messenger"
-version = "0.9.18"
+name = "pontolan"
+version = "0.9.20"
 description = "Chat P2P para rede local — sem conta, sem servidor"
-authors = ["Cais"]
+authors = ["PontoLAN"]
 edition = "2021"
 rust-version = "1.77"
+license = "AGPL-3.0-or-later"
 
 [lib]
-name = "cais_messenger_lib"
+name = "pontolan_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [[bin]]
-name = "cais-messenger"
+name = "pontolan"
 path = "src/main.rs"
 
 [build-dependencies]

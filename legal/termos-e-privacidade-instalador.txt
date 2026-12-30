@@ -1,0 +1,143 @@
+﻿TERMOS DE USO E POLÍTICA DE PRIVACIDADE DO PONTOLAN
+Versão 1.0 — 30 de dezembro de 2026
+
+Leia este documento até o final. Ao instalar, marcar a caixa de aceite ou usar o PontoLAN, você declara que leu, entendeu e concorda com estes Termos de Uso e com esta Política de Privacidade. Se não concordar, não instale nem use o aplicativo.
+
+1. O QUE É O PONTOLAN
+O PontoLAN é um aplicativo de mensagens ponto a ponto para redes locais (LAN). Ele permite trocar mensagens de texto, áudios, arquivos e pastas, fazer chamadas de voz e vídeo e usar recursos de acesso remoto entre computadores da mesma rede, sem conta, sem servidor central e sem nuvem. A comunicação ocorre diretamente entre os computadores, usando a porta 47800/TCP e chamadas WebRTC ponto a ponto.
+
+2. LICENÇA DE SOFTWARE — GNU AGPL-3.0-OR-LATER
+2.1. O PontoLAN é software livre e de código aberto, licenciado sob a GNU Affero General Public License, versão 3.0 ou qualquer versão posterior (AGPL-3.0-or-later). O texto integral da licença acompanha o aplicativo no arquivo LICENSE e está disponível em https://www.gnu.org/licenses/agpl-3.0.html.
+2.2. Nos termos da AGPL-3.0-or-later, você tem o direito de usar o PontoLAN para qualquer finalidade, inclusive para uso comercial; estudar e modificar o código-fonte; e redistribuir cópias e versões modificadas, observadas as obrigações da licença, como manter o aviso de licença, disponibilizar o código-fonte correspondente e licenciar obras derivadas sob a mesma licença.
+2.3. Estes Termos não restringem, removem nem condicionam os direitos garantidos pela AGPL-3.0-or-later. Em caso de conflito entre estes Termos e a AGPL-3.0-or-later, prevalece a licença.
+2.4. O código-fonte correspondente desta versão é oferecido publicamente em https://github.com/alefdias/pontolan. Quem modificar o PontoLAN e o disponibilizar para uso pela rede deve assegurar a oferta do código-fonte correspondente, conforme o artigo 13 da AGPL.
+2.5. O PontoLAN é fornecido "NO ESTADO EM QUE SE ENCONTRA" (AS IS), SEM GARANTIAS DE QUALQUER NATUREZA, expressas ou implícitas, conforme a AGPL. Os direitos garantidos ao consumidor pela legislação aplicável, incluindo o Código de Defesa do Consumidor, não são afastados por estes Termos.
+
+3. COMPONENTES DE TERCEIROS
+O PontoLAN inclui efeitos pixel adaptados do projeto pixelfx e de seus autores, distribuídos sob licença MIT. Os avisos e textos de licença originais são preservados em src/lib/pixelfx/LICENSE e src/lib/pixelfx/NOTICE.md e não são alterados por estes Termos. Demais bibliotecas mantêm suas próprias licenças, disponíveis no repositório e nos pacotes distribuídos.
+
+4. PRIVACIDADE E DADOS
+4.1. Sem conta e sem coleta. O PontoLAN não exige cadastro, conta, e-mail ou telefone. O aplicativo não possui telemetria, análise de uso, rastreamento, publicidade, servidor central ou nuvem própria. O desenvolvedor não recebe nem armazena suas mensagens, arquivos, contatos ou dados de uso.
+4.2. Dados armazenados localmente. Para funcionar, o aplicativo guarda no seu computador: identidade criptográfica (par de chaves e fingerprint), agenda de contatos (nome, IP, porta e, opcionalmente, endereço MAC), histórico de conversas e chamadas em banco de dados SQLite local, mensagens de voz, arquivos recebidos e preferências (como idioma, tema e avatar). No Windows, esses dados ficam em %APPDATA%\pontolan\; no Linux, em ~/.config/pontolan/. Arquivos recebidos ficam na pasta de Downloads em "PontoLAN\<contato>".
+4.3. Comunicação direta na rede. Mensagens, arquivos, áudios, chamadas e sinalização são enviados diretamente entre os computadores da rede local, com cifra de sessão (X25519, HKDF-SHA256 e ChaCha20-Poly1305) e identidade Ed25519 com confiança na primeira utilização (TOFU). Os computadores da rede podem ver seu nome de máquina, endereço IP, porta 47800 e fingerprint. O PontoLAN não funciona pela internet, não tem relay e não envia conteúdo para servidores nossos ou de terceiros.
+4.4. Firewall. O instalador cria regras no Firewall do Windows liberando a porta 47800/TCP e o executável apenas para redes privadas e de domínio. No Linux, o script scripts/firewall.sh libera a mesma porta. Você pode remover essas regras manualmente a qualquer momento; isso pode impedir o funcionamento do aplicativo.
+4.5. Atualizações. Quando você abre o aplicativo (e periodicamente enquanto ele está aberto), o PontoLAN consulta https://github.com/alefdias/pontolan/releases/latest/download/latest.json para verificar se existe versão nova. Essa requisição é feita aos servidores do GitHub e está sujeita à Política de Privacidade do GitHub; ela transmite dados técnicos usuais de conexão, como endereço IP e versão do aplicativo, mas não envia suas mensagens, contatos ou arquivos. A atualização só é baixada e instalada com sua confirmação.
+4.6. Seus direitos. Você pode acessar, corrigir, exportar ou apagar os dados locais diretamente no aplicativo ou removendo a pasta de dados do PontoLAN. A remoção da pasta de dados destrói a identidade e o histórico daquele computador. Backup exportado contém a agenda de contatos e é de sua responsabilidade. Para exercer direitos previstos na LGPD ou em outra lei aplicável, use o canal indicado na seção 8.
+
+5. SEGURANÇA E RESPONSABILIDADES
+5.1. O PontoLAN é destinado a redes locais confiáveis. Não use em redes públicas, abertas ou compartilhadas com pessoas desconhecidas.
+5.2. O histórico é armazenado sem criptografia em repouso no banco local, protegido apenas pelas permissões do sistema operacional. Proteja sua conta de usuário, mantenha o computador atualizado e faça backups se precisar preservar o histórico.
+5.3. Arquivos, áudios, links e mensagens recebidos são de responsabilidade de quem os envia. O aplicativo possui recursos de proteção, como varredura pelo Windows Defender e bloqueio de extensões duplas suspeitas, mas nenhum sistema é infalível: abra arquivos apenas de pessoas e computadores confiáveis.
+5.4. Recursos de acesso remoto e chamadas só devem ser usados com autorização do dono de cada computador. Você é responsável pelo uso que faz do aplicativo e pelo cumprimento das leis aplicáveis.
+
+6. ATUALIZAÇÕES DESTES TERMOS
+Podemos publicar novas versões destes Termos para refletir mudanças no aplicativo ou na legislação. Quando houver alteração relevante, o aplicativo solicitará novo aceite e a versão aceita será registrada localmente. A versão e a data vigentes aparecem no início deste documento. A licença AGPL-3.0-or-later do código-fonte não é alterada por estes Termos.
+
+7. ISENÇÃO DE GARANTIAS E LIMITAÇÃO DE RESPONSABILIDADE
+Na máxima extensão permitida pela lei, o PontoLAN é fornecido sem garantias de funcionamento ininterrupto, adequação a um propósito específico ou ausência de erros. O desenvolvedor não responde por perda de dados, lucros cessantes, danos indiretos ou consequentes decorrentes do uso ou da impossibilidade de uso do aplicativo, exceto nos casos em que a lei proíba a limitação. Nada nestes Termos limita direitos irrenunciáveis do consumidor nem responsabilidades que não possam ser limitadas por lei.
+
+8. CONTATO E DÚVIDAS
+Dúvidas sobre estes Termos, sobre a licença AGPL-3.0-or-later ou sobre privacidade podem ser enviadas pelo repositório oficial: https://github.com/alefdias/pontolan (issues) ou pelo e-mail do autor indicado nos metadados do aplicativo.
+
+9. DISPOSIÇÕES GERAIS
+Se alguma cláusula destes Termos for considerada inválida, as demais continuam em vigor. A tolerância em relação a qualquer descumprimento não renuncia ao direito de exigir o cumprimento. Em caso de divergência entre traduções, prevalece a versão em português, sem prejuízo dos direitos da AGPL-3.0-or-later e da legislação aplicável.
+
+Ao clicar em "Li e aceito" ou ao continuar a instalação ou o uso, você confirma que leu e aceita estes Termos de Uso e Política de Privacidade na íntegra.
+
+
+==============================================================================
+
+PONTOLAN TERMS OF USE AND PRIVACY POLICY
+Version 1.0 — December 30, 2026
+
+Please read this document to the end. By installing, ticking the acceptance box or using PontoLAN, you acknowledge that you have read, understood and agree to these Terms of Use and this Privacy Policy. If you do not agree, do not install or use the application.
+
+1. WHAT PONTOLAN IS
+PontoLAN is a peer-to-peer messaging application for local area networks (LAN). It lets computers on the same network exchange text messages, voice notes, files and folders, make voice and video calls and use remote access features, with no account, central server or cloud. Communication happens directly between computers over port 47800/TCP and peer-to-peer WebRTC calls.
+
+2. SOFTWARE LICENSE — GNU AGPL-3.0-OR-LATER
+2.1. PontoLAN is free and open-source software licensed under the GNU Affero General Public License, version 3.0 or any later version (AGPL-3.0-or-later). The full license text ships with the application in the LICENSE file and is available at https://www.gnu.org/licenses/agpl-3.0.html.
+2.2. Under AGPL-3.0-or-later you may use PontoLAN for any purpose, including commercial use; study and modify its source code; and redistribute copies and modified versions, subject to the license obligations, such as keeping license notices, making the corresponding source code available and licensing derivative works under the same license.
+2.3. No provision of these Terms restricts, removes or conditions the rights granted by AGPL-3.0-or-later. If these Terms conflict with AGPL-3.0-or-later, the license prevails.
+2.4. The corresponding source code for this version is offered publicly at https://github.com/alefdias/pontolan. Anyone who modifies PontoLAN and makes it available for network use must ensure the offer of the corresponding source code, as required by AGPL section 13.
+2.5. PontoLAN is provided "AS IS", WITHOUT WARRANTY OF ANY KIND, express or implied, as stated in the AGPL. Statutory consumer rights under applicable law are not excluded by these Terms.
+
+3. THIRD-PARTY COMPONENTS
+PontoLAN includes pixel effects adapted from the pixelfx project and its authors, distributed under the MIT license. Original notices and license texts are preserved in src/lib/pixelfx/LICENSE and src/lib/pixelfx/NOTICE.md and are not modified by these Terms. Other libraries keep their own licenses, available in the repository and distributed packages.
+
+4. PRIVACY AND DATA
+4.1. No account, no collection. PontoLAN requires no sign-up, account, email or phone number. The application has no telemetry, usage analytics, tracking, advertising, central server or proprietary cloud. The developer does not receive or store your messages, files, contacts or usage data.
+4.2. Locally stored data. To work, the application stores on your computer: cryptographic identity (key pair and fingerprint), contact list (name, IP, port and optionally MAC address), conversation and call history in a local SQLite database, voice messages, received files and preferences (such as language, theme and avatar). On Windows this data is stored in %APPDATA%\pontolan\; on Linux in ~/.config/pontolan/. Received files go to the Downloads folder under "PontoLAN\<contact>".
+4.3. Direct network communication. Messages, files, voice notes, calls and signaling are sent directly between computers on the local network, using session encryption (X25519, HKDF-SHA256 and ChaCha20-Poly1305) and Ed25519 identity with trust on first use (TOFU). Computers on the network may see your machine name, IP address, port 47800 and fingerprint. PontoLAN does not work over the internet, has no relay and sends no content to our servers or third-party servers.
+4.4. Firewall. The installer creates Windows Firewall rules allowing port 47800/TCP and the executable only for private and domain networks. On Linux, scripts/firewall.sh opens the same port. You may remove these rules manually at any time; doing so may prevent the application from working.
+4.5. Updates. When you open the application (and periodically while it is open), PontoLAN requests https://github.com/alefdias/pontolan/releases/latest/download/latest.json to check for a new version. This request is made to GitHub servers and is subject to GitHub's Privacy Policy; it transmits usual technical connection data such as IP address and application version, but does not send your messages, contacts or files. Updates are downloaded and installed only with your confirmation.
+4.6. Your rights. You can access, correct, export or delete local data directly in the application or by removing the PontoLAN data folder. Removing the data folder destroys that computer's identity and history. Exported backups contain your contact list and are your responsibility. To exercise rights under GDPR or other applicable law, use the channel in section 8.
+
+5. SECURITY AND RESPONSIBILITIES
+5.1. PontoLAN is intended for trusted local networks. Do not use it on public or open networks shared with strangers.
+5.2. History is stored unencrypted at rest in the local database, protected only by operating system permissions. Protect your user account, keep your computer updated and make backups if you need to preserve history.
+5.3. Files, voice notes, links and messages received are the responsibility of their sender. The application includes protections such as Windows Defender scanning and blocking of suspicious double extensions, but no system is infallible: open files only from trusted people and computers.
+5.4. Remote access and call features must only be used with authorization from the owner of each computer. You are responsible for your use of the application and for complying with applicable law.
+
+6. CHANGES TO THESE TERMS
+We may publish new versions of these Terms to reflect changes to the application or the law. When there is a relevant change, the application will ask for a new acceptance and the accepted version will be recorded locally. The current version and date appear at the top of this document. The AGPL-3.0-or-later license of the source code is not changed by these Terms.
+
+7. WARRANTY DISCLAIMER AND LIMITATION OF LIABILITY
+To the maximum extent permitted by law, PontoLAN is provided without warranties of uninterrupted operation, fitness for a particular purpose or freedom from errors. The developer is not liable for data loss, lost profits, indirect or consequential damages arising from the use of or inability to use the application, except where the law prohibits such limitation. Nothing in these Terms limits mandatory consumer rights or liabilities that cannot be limited by law.
+
+8. CONTACT AND QUESTIONS
+Questions about these Terms, the AGPL-3.0-or-later license or privacy may be sent through the official repository: https://github.com/alefdias/pontolan (issues) or to the author's email listed in the application metadata.
+
+9. GENERAL PROVISIONS
+If any provision of these Terms is held invalid, the remaining provisions remain in effect. Failure to enforce any provision is not a waiver of the right to enforce it. In case of discrepancy between translations, the Portuguese version prevails, without prejudice to the rights under AGPL-3.0-or-later and applicable law.
+
+By clicking "I have read and accept" or by continuing the installation or use, you confirm that you have read and accept these Terms of Use and Privacy Policy in full.
+
+
+==============================================================================
+
+TÉRMINOS DE USO Y POLÍTICA DE PRIVACIDAD DE PONTOLAN
+Versión 1.0 — 30 de diciembre de 2026
+
+Lea este documento hasta el final. Al instalar, marcar la casilla de aceptación o usar PontoLAN, usted declara que ha leído, entendido y acepta estos Términos de Uso y esta Política de Privacidad. Si no está de acuerdo, no instale ni use la aplicación.
+
+1. QUÉ ES PONTOLAN
+PontoLAN es una aplicación de mensajería punto a punto para redes locales (LAN). Permite intercambiar mensajes de texto, audios, archivos y carpetas, realizar llamadas de voz y vídeo y usar funciones de acceso remoto entre computadoras de la misma red, sin cuenta, sin servidor central y sin nube. La comunicación ocurre directamente entre computadoras mediante el puerto 47800/TCP y llamadas WebRTC punto a punto.
+
+2. LICENCIA DE SOFTWARE — GNU AGPL-3.0-OR-LATER
+2.1. PontoLAN es software libre y de código abierto, licenciado bajo la GNU Affero General Public License, versión 3.0 o cualquier versión posterior (AGPL-3.0-or-later). El texto completo de la licencia acompaña la aplicación en el archivo LICENSE y está disponible en https://www.gnu.org/licenses/agpl-3.0.html.
+2.2. Conforme a la AGPL-3.0-or-later, usted tiene derecho a usar PontoLAN para cualquier propósito, incluso comercial; estudiar y modificar el código fuente; y redistribuir copias y versiones modificadas, respetando las obligaciones de la licencia, como conservar los avisos de licencia, poner a disposición el código fuente correspondiente y licenciar las obras derivadas bajo la misma licencia.
+2.3. Ninguna cláusula de estos Términos restringe, elimina ni condiciona los derechos garantizados por la AGPL-3.0-or-later. En caso de conflicto entre estos Términos y la AGPL-3.0-or-later, prevalece la licencia.
+2.4. El código fuente correspondiente de esta versión se ofrece públicamente en https://github.com/alefdias/pontolan. Quien modifique PontoLAN y lo ponga a disposición para uso en red debe garantizar la oferta del código fuente correspondiente, conforme al artículo 13 de la AGPL.
+2.5. PontoLAN se proporciona "TAL CUAL" (AS IS), SIN GARANTÍAS DE NINGÚN TIPO, expresas o implícitas, según la AGPL. Los derechos que la legislación aplicable reconoce al consumidor no quedan excluidos por estos Términos.
+
+3. COMPONENTES DE TERCEROS
+PontoLAN incluye efectos de píxeles adaptados del proyecto pixelfx y de sus autores, distribuidos bajo licencia MIT. Los avisos y textos de licencia originales se conservan en src/lib/pixelfx/LICENSE y src/lib/pixelfx/NOTICE.md y no son modificados por estos Términos. Las demás bibliotecas mantienen sus propias licencias, disponibles en el repositorio y en los paquetes distribuidos.
+
+4. PRIVACIDAD Y DATOS
+4.1. Sin cuenta y sin recolección. PontoLAN no exige registro, cuenta, correo electrónico ni teléfono. La aplicación no tiene telemetría, análisis de uso, rastreo, publicidad, servidor central ni nube propia. El desarrollador no recibe ni almacena sus mensajes, archivos, contactos ni datos de uso.
+4.2. Datos almacenados localmente. Para funcionar, la aplicación guarda en su computadora: identidad criptográfica (par de claves y huella), agenda de contactos (nombre, IP, puerto y, opcionalmente, dirección MAC), historial de conversaciones y llamadas en una base de datos SQLite local, mensajes de voz, archivos recibidos y preferencias (como idioma, tema y avatar). En Windows estos datos se guardan en %APPDATA%\pontolan\; en Linux, en ~/.config/pontolan/. Los archivos recibidos se guardan en la carpeta Descargas dentro de "PontoLAN\<contacto>".
+4.3. Comunicación directa en la red. Mensajes, archivos, audios, llamadas y señalización se envían directamente entre las computadoras de la red local, con cifrado de sesión (X25519, HKDF-SHA256 y ChaCha20-Poly1305) e identidad Ed25519 con confianza en el primer uso (TOFU). Las computadoras de la red pueden ver su nombre de máquina, dirección IP, puerto 47800 y huella. PontoLAN no funciona por internet, no tiene retransmisor y no envía contenido a servidores nuestros ni de terceros.
+4.4. Cortafuegos. El instalador crea reglas en el Firewall de Windows que permiten el puerto 47800/TCP y el ejecutable solo para redes privadas y de dominio. En Linux, el script scripts/firewall.sh abre el mismo puerto. Puede eliminar estas reglas manualmente en cualquier momento; hacerlo puede impedir el funcionamiento de la aplicación.
+4.5. Actualizaciones. Al abrir la aplicación (y periódicamente mientras está abierta), PontoLAN consulta https://github.com/alefdias/pontolan/releases/latest/download/latest.json para comprobar si hay una versión nueva. Esta solicitud se realiza a los servidores de GitHub y está sujeta a la Política de Privacidad de GitHub; transmite datos técnicos habituales de conexión, como dirección IP y versión de la aplicación, pero no envía sus mensajes, contactos o archivos. La actualización solo se descarga e instala con su confirmación.
+4.6. Sus derechos. Puede acceder, corregir, exportar o eliminar los datos locales directamente en la aplicación o eliminando la carpeta de datos de PontoLAN. Eliminar la carpeta de datos destruye la identidad y el historial de esa computadora. Las copias de seguridad exportadas contienen la agenda de contactos y son responsabilidad suya. Para ejercer derechos previstos en el RGPD u otra ley aplicable, utilice el canal indicado en la sección 8.
+
+5. SEGURIDAD Y RESPONSABILIDADES
+5.1. PontoLAN está destinado a redes locales confiables. No lo use en redes públicas, abiertas o compartidas con desconocidos.
+5.2. El historial se almacena sin cifrado en reposo en la base de datos local, protegido solo por los permisos del sistema operativo. Proteja su cuenta de usuario, mantenga la computadora actualizada y haga copias de seguridad si necesita conservar el historial.
+5.3. Los archivos, audios, enlaces y mensajes recibidos son responsabilidad de quien los envía. La aplicación incluye protecciones como el análisis con Windows Defender y el bloqueo de extensiones dobles sospechosas, pero ningún sistema es infalible: abra archivos solo de personas y computadoras confiables.
+5.4. Las funciones de acceso remoto y llamadas solo deben usarse con autorización del propietario de cada computadora. Usted es responsable del uso que haga de la aplicación y del cumplimiento de las leyes aplicables.
+
+6. CAMBIOS EN ESTOS TÉRMINOS
+Podemos publicar nuevas versiones de estos Términos para reflejar cambios en la aplicación o en la legislación. Cuando haya un cambio relevante, la aplicación solicitará una nueva aceptación y la versión aceptada se registrará localmente. La versión y la fecha vigentes aparecen al inicio de este documento. La licencia AGPL-3.0-or-later del código fuente no se modifica por estos Términos.
+
+7. EXENCIÓN DE GARANTÍAS Y LIMITACIÓN DE RESPONSABILIDAD
+En la máxima medida permitida por la ley, PontoLAN se proporciona sin garantías de funcionamiento ininterrumpido, idoneidad para un fin determinado o ausencia de errores. El desarrollador no responde por pérdida de datos, lucro cesante, daños indirectos o consecuentes derivados del uso o de la imposibilidad de uso de la aplicación, salvo en los casos en que la ley prohíba la limitación. Nada en estos Términos limita los derechos irrenunciables del consumidor ni las responsabilidades que no puedan limitarse por ley.
+
+8. CONTACTO Y DUDAS
+Las dudas sobre estos Términos, la licencia AGPL-3.0-or-later o la privacidad pueden enviarse a través del repositorio oficial: https://github.com/alefdias/pontolan (issues) o al correo del autor indicado en los metadatos de la aplicación.
+
+9. DISPOSICIONES GENERALES
+Si alguna cláusula de estos Términos se considerara inválida, las demás seguirán vigentes. La tolerancia ante cualquier incumplimiento no renuncia al derecho a exigirlo. En caso de discrepancia entre traducciones, prevalece la versión en portugués, sin perjuicio de los derechos de la AGPL-3.0-or-later y de la legislación aplicable.
+
+Al hacer clic en "He leído y acepto" o al continuar la instalación o el uso, usted confirma que ha leído y acepta estos Términos de Uso y Política de Privacidad en su totalidad.

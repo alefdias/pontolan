@@ -1,4 +1,4 @@
-//! Núcleo do Cais Messenger: junta banco, identidade, rede e comandos.
+//! Núcleo do PontoLAN: junta banco, identidade, rede e comandos.
 
 mod commands;
 pub mod crypto;
@@ -21,12 +21,12 @@ use crate::{
     store::Store,
 };
 
-/// Pasta onde ficam identidade e banco: `~/.config/cais-messenger` (ou
-/// `%APPDATA%\cais-messenger` no Windows).
+/// Pasta onde ficam identidade e banco: `~/.config/pontolan` (ou
+/// `%APPDATA%\pontolan` no Windows).
 fn pasta_dados() -> Result<PathBuf> {
     let dir = dirs::config_dir()
         .ok_or_else(|| anyhow!("não encontrei a pasta de configuração do sistema"))?
-        .join("cais-messenger");
+        .join("pontolan");
 
     std::fs::create_dir_all(&dir)
         .with_context(|| format!("criando {}", dir.display()))?;
@@ -61,7 +61,7 @@ pub fn run() {
         .setup(|app| {
             let dados = pasta_dados()?;
             let identidade = Identidade::carregar_ou_criar(&dados)?;
-            let db = Store::abrir(&dados.join("cais.db"))?;
+            let db = Store::abrir(&dados.join("pontolan.db"))?;
 
             let nome = db
                 .obter_config("nome")?
@@ -175,7 +175,7 @@ pub fn run() {
             commands::open_from_popup,
         ])
         .run(tauri::generate_context!())
-        .expect("erro fatal ao iniciar o Cais Messenger");
+        .expect("erro fatal ao iniciar o PontoLAN");
 }
 
 /// No Windows, fechar a janela esconde para a bandeja em vez de encerrar.
@@ -289,8 +289,8 @@ mod testes {
             .expect("assetProtocol.scope precisa ser uma lista");
         let escopo: Vec<&str> = escopo.iter().filter_map(|v| v.as_str()).collect();
         assert!(
-            escopo.iter().any(|p| p.contains("$CONFIG/cais-messenger")),
-            "faltou liberar $CONFIG/cais-messenger/**: {escopo:?}"
+            escopo.iter().any(|p| p.contains("$CONFIG/pontolan")),
+            "faltou liberar $CONFIG/pontolan/**: {escopo:?}"
         );
         assert!(
             escopo.iter().any(|p| p.starts_with("$DOWNLOAD")),

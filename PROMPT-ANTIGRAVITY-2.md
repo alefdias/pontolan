@@ -1,6 +1,6 @@
 # Prompt para o Antigravity — rodada 2
 
-Copie o bloco abaixo e cole no Antigravity, com a pasta `/home/alef/Cais menssenger`
+Copie o bloco abaixo e cole no Antigravity, com a pasta `/home/alef/PontoLAN`
 aberta como workspace (atenção ao espaço no caminho).
 
 A rodada 1 (ícone, paleta, manual, QA, instalador, CI) foi entregue. Esta rodada
@@ -11,7 +11,7 @@ documentação de apoio.
 
 ## Contexto
 
-**Cais Messenger**: chat P2P de rede local, sem conta e sem servidor.
+**PontoLAN**: chat P2P de rede local, sem conta e sem servidor.
 Stack: **Rust + Tauri 2 + Svelte 5**. Alvo: **Windows `.exe`**, rede cabeada,
 IPs fixos, porta **47800/TCP**. Interface em português, tema escuro, acento verde.
 
@@ -28,13 +28,13 @@ O outro agente está escrevendo agora `src/` e `src-tauri/`. **Não toque neles.
   Há compilação em andamento (`node_modules` e `target` travariam).
 - **NÃO** crie `package.json`, `Cargo.toml`, `tauri.conf.json` nem lockfiles.
 - Textos em **PT-BR**, tom direto, sem jargão.
-- Produto: **Cais Messenger**; binário: `cais-messenger.exe`.
+- Produto: **PontoLAN**; binário: `pontolan.exe`.
 
 ---
 
 ## Tarefa 1 — Corrigir o instalador (bug real)
 
-Em `installer/cais.iss` o caminho do executável está errado. No Tauri 2 o binário
+Em `installer/pontolan.iss` o caminho do executável está errado. No Tauri 2 o binário
 sai de `src-tauri/target/release/`, não de `target/release/`.
 
 Ajuste em `[Files]`:
@@ -94,7 +94,7 @@ Editar `.github/workflows/build-windows.yml`:
         run: |
           $pfx = Join-Path $env:RUNNER_TEMP 'cert.pfx'
           [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WIN_CERT_BASE64))
-          ./installer/assinar.ps1 -Pfx $pfx -Senha $env:WIN_CERT_PASSWORD -Arquivo src-tauri/target/release/cais-messenger.exe
+          ./installer/assinar.ps1 -Pfx $pfx -Senha $env:WIN_CERT_PASSWORD -Arquivo src-tauri/target/release/pontolan.exe
 ```
 
 2. Gerar `dist-installer/SHA256SUMS.txt` com `Get-FileHash` dos `.exe` gerados.

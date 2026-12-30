@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../i18n.svelte.js'
   import { open } from '@tauri-apps/plugin-dialog'
   import { api } from '../api.js'
 
@@ -31,15 +32,15 @@
     try {
       const caminho = await open({
         multiple: false,
-        title: 'Selecionar backup do PontoLAN',
-        filters: [{ name: 'Backup JSON', extensions: ['json'] }]
+        title: t('Selecionar backup do PontoLAN'),
+        filters: [{ name: t('Backup JSON'), extensions: ['json'] }]
       })
       if (!caminho || typeof caminho !== 'string') return
       await api.importarContatos(caminho)
-      toast('Backup importado com sucesso!', 'ok')
+      toast(t('Backup importado com sucesso!'), 'ok')
       etapa = 'criar'
     } catch (e) {
-      toast(`Falha ao importar backup: ${e}`, 'erro')
+      toast(t('Falha ao importar backup: {erro}', { erro: e }), 'erro')
     } finally {
       ocupando = false
     }
@@ -54,10 +55,10 @@
       await api.configurar(n)
       await api.definirPrivacidade(invisivel)
       if (senhaRemota.trim()) {
-        localStorage.setItem('cais_remote_pass', senhaRemota.trim())
+        localStorage.setItem('pontolan_remote_pass', senhaRemota.trim())
       }
-      localStorage.setItem('cais_nome_definido', '1')
-      toast(`Perfil "${n}" configurado!`, 'ok')
+      localStorage.setItem('pontolan_nome_definido', '1')
+      toast(t('Perfil "{nome}" configurado!', { nome: n }), 'ok')
       await onConcluir()
     } catch (err) {
       toast(err, 'erro')
@@ -79,56 +80,56 @@
             <circle cx="41" cy="30" r="4.8" fill="#ffffff"/>
           </svg>
         </div>
-        <h2>Bem-vindo ao PontoLAN</h2>
-        <p class="onb-sub">Configure este computador para conversar e compartilhar arquivos na rede local.</p>
+        <h2>{t('Bem-vindo ao PontoLAN')}</h2>
+        <p class="onb-sub">{t('Configure este computador para conversar e compartilhar arquivos na rede local.')}</p>
       </div>
 
       {#if etapa === 'inicio'}
         <div class="onb-choices">
           <button class="onb-choice primary" onclick={() => (etapa = 'criar')}>
-            <strong>Criar perfil neste computador</strong>
-            <span>Primeira vez aqui — definir o nome desta máquina</span>
+            <strong>{t('Criar perfil neste computador')}</strong>
+            <span>{t('Primeira vez aqui — definir o nome desta máquina')}</span>
           </button>
           <button class="onb-choice" onclick={importarBackup} disabled={ocupando}>
-            <strong>Já tenho backup / conta</strong>
-            <span>Importar arquivo de backup (.json) da agenda e contatos</span>
+            <strong>{t('Já tenho backup / conta')}</strong>
+            <span>{t('Importar arquivo de backup (.json) da agenda e contatos')}</span>
           </button>
         </div>
       {:else}
         <form class="onb-form" onsubmit={finalizar}>
           <label>
-            <span>Nome deste computador</span>
+            <span>{t('Nome deste computador')}</span>
             <input
               bind:value={nome}
-              placeholder="ex.: farmacia, cozinha, manutencao"
+              placeholder="{t('ex.: farmacia, cozinha, manutencao')}"
               required
               autocomplete="off"
             />
           </label>
 
           <label>
-            <span>Senha de acesso remoto (opcional)</span>
+            <span>{t('Senha de acesso remoto (opcional)')}</span>
             <input
               type="password"
               bind:value={senhaRemota}
-              placeholder="Deixe vazio para sempre pedir permissão"
+              placeholder="{t('Deixe vazio para sempre pedir permissão')}"
             />
           </label>
 
           <label style="flex-direction:row;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0;cursor:pointer;font-weight:500">
             <input type="checkbox" bind:checked={invisivel} style="margin-top:2px" />
             <span style="display:flex;flex-direction:column;gap:2px;font-size:12.5px">
-              <strong>🕵️ Ficar fora da rede (Modo Invisível)</strong>
+              <strong>{t('🕵️ Ficar fora da rede (Modo Invisível)')}</strong>
               <span style="color:#64748b;font-weight:400;font-size:11.5px">
-                Não aparece automaticamente para os outros PCs. Só conversa por IP se você aceitar.
+                {t('Não aparece automaticamente para os outros PCs. Só conversa por IP se você aceitar.')}
               </span>
             </span>
           </label>
 
           <div class="onb-actions">
-            <button type="button" class="btn-ghost" onclick={() => (etapa = 'inicio')}>Voltar</button>
+            <button type="button" class="btn-ghost" onclick={() => (etapa = 'inicio')}>{t('Voltar')}</button>
             <button type="submit" class="btn-ok" disabled={ocupando || !nome.trim()}>
-              {ocupando ? 'Salvando...' : 'Começar a usar'}
+              {ocupando ? t('Salvando...') : t('Começar a usar')}
             </button>
           </div>
         </form>

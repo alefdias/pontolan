@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../i18n.svelte.js'
   import Modal from './Modal.svelte'
   import { dia, hora } from '../format.js'
 
@@ -21,19 +22,19 @@
   }
 
   function direcao(c) {
-    return c.direcao === 'enviada' ? 'saída' : 'entrada'
+    return c.direcao === 'enviada' ? t('saída') : t('entrada')
   }
 
   function rotulo(c) {
     switch (c.status) {
       case 'atendida':
-        return c.duracao > 0 ? duracao(c.duracao) : 'atendida'
+        return c.duracao > 0 ? duracao(c.duracao) : t('atendida')
       case 'perdida':
-        return 'não atendida'
+        return t('não atendida')
       case 'recusada':
-        return 'recusada'
+        return t('recusada')
       default:
-        return 'não completou'
+        return t('não completou')
     }
   }
 
@@ -49,9 +50,9 @@
   <div class="filtro">
     <label>
       <input type="checkbox" bind:checked={somentePerdidas} />
-      só as não atendidas
+      {t('só as não atendidas')}
     </label>
-    <span class="total">{visiveis.length} chamada(s)</span>
+    <span class="total">{visiveis.length} {t('chamada(s)')}</span>
   </div>
 
   <ul class="lista">
@@ -64,16 +65,16 @@
             {direcao(c)} · {rotulo(c)} · {dia(c.inicio)} {hora(c.inicio)}
           </span>
         </div>
-        <button class="btn" onclick={() => onligar(c.contato, false)} title="Ligar de volta">
-          Ligar
+        <button class="btn" onclick={() => onligar(c.contato, false)} title="{t('Ligar de volta')}">
+          {t('Ligar')}
         </button>
-        <button class="btn" onclick={() => onabrir(c.contato)}>Abrir</button>
+        <button class="btn" onclick={() => onabrir(c.contato)}>{t('Abrir')}</button>
       </li>
     {:else}
       <li class="vazio">
         {somentePerdidas
-          ? 'nenhuma chamada não atendida'
-          : 'nenhuma chamada registrada ainda'}
+          ? t('nenhuma chamada não atendida')
+          : t('nenhuma chamada registrada ainda')}
       </li>
     {/each}
   </ul>

@@ -1,4 +1,4 @@
-# Checklist de Testes (QA) — Cais Messenger
+# Checklist de Testes (QA) — PontoLAN
 
 Roteiro manual para validação em **3 máquinas** na mesma rede local cabeada (porta `47800/TCP`):
 
@@ -11,7 +11,7 @@ Roteiro manual para validação em **3 máquinas** na mesma rede local cabeada (
 ---
 
 ## Pré-requisitos
-- [ ] Cais Messenger instalado e aberto nas 3 máquinas.
+- [ ] PontoLAN instalado e aberto nas 3 máquinas.
 - [ ] Regra de firewall liberando `47800/TCP` ativa nas 3 máquinas.
 - [ ] Agenda de IPs preenchida em cada máquina com os outros dois pares.
 
@@ -38,14 +38,14 @@ Roteiro manual para validação em **3 máquinas** na mesma rede local cabeada (
 - [ ] **Esperado:** Progresso exibido corretamente, arquivos recebidos íntegros (mesmo tamanho/conteúdo).
 
 ### 5. Máquina offline → fila → entrega ao religar
-- [ ] Fechar o Cais Messenger (ou desconectar a rede) em `cozinha`.
+- [ ] Fechar o PontoLAN (ou desconectar a rede) em `cozinha`.
 - [ ] Em `farmacia`, enviar 3 mensagens de texto para `cozinha`.
 - [ ] **Esperado (offline):** As 3 mensagens ficam marcadas na fila de saída.
-- [ ] Reabrir o Cais Messenger (ou reconectar a rede) em `cozinha`.
+- [ ] Reabrir o PontoLAN (ou reconectar a rede) em `cozinha`.
 - [ ] **Esperado (online):** As 3 mensagens são entregues automaticamente em ordem e o status atualiza para enviado/entregue.
 
 ### 6. Reinício do app com histórico preservado
-- [ ] Fechar completamente o Cais Messenger em `farmacia` e `manutenção`.
+- [ ] Fechar completamente o PontoLAN em `farmacia` e `manutenção`.
 - [ ] Reabrir o aplicativo nas duas máquinas.
 - [ ] **Esperado:** Todo o histórico de mensagens anteriores e a Agenda de IPs continuam salvos.
 
@@ -62,5 +62,5 @@ Roteiro manual para validação em **3 máquinas** na mesma rede local cabeada (
 ### 9. Fingerprint alterado (alerta de segurança TOFU)
 - [ ] Limpar/resetar a identidade criptográfica em `cozinha` (ou simular outro host no mesmo IP `192.168.1.70`).
 - [ ] Em `farmacia`, tentar se comunicar com `cozinha`.
-- [ ] **Esperado:** O Cais Messenger exibe um **alerta de segurança** informando que a fingerprint da máquina mudou, bloqueando o envio automático até confirmação explícita do usuário.
+- [ ] **Esperado:** O PontoLAN exibe um **alerta de segurança** informando que a fingerprint da máquina mudou, bloqueando o envio automático até confirmação explícita do usuário.
 

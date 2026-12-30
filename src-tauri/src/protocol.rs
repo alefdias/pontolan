@@ -35,7 +35,7 @@ pub fn canonico(
     nonce: &str,
 ) -> String {
     format!(
-        "cais-hello-v{versao}\n{peer_id}\n{nome}\n{ed_publica}\n{eph_publica}\n{ts}\n{nonce}"
+        "pontolan-hello-v{versao}\n{peer_id}\n{nome}\n{ed_publica}\n{eph_publica}\n{ts}\n{nonce}"
     )
 }
 

@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../i18n.svelte.js'
   import Modal from './Modal.svelte'
   import { api } from '../api.js'
 
@@ -25,16 +26,16 @@
     try {
       const r = await api.solicitarPorIp(ip)
       if (r?.status === 'pendente') {
-        statusPedido = `⏳ Solicitação enviada para ${ip}. Aguardando o outro computador aceitar para aparecer nas conversas...`
-        toast(`Pedido enviado para ${ip}`, 'ok')
+        statusPedido = t('⏳ Solicitação enviada para {ip}. Aguardando o outro computador aceitar para aparecer nas conversas...', { ip: ip })
+        toast(t('Pedido enviado para {ip}', { ip: ip }), 'ok')
         alvoIp = ''
       } else if (r?.status === 'aceito') {
-        statusPedido = `✅ Conectado a ${r.nome || ip}!`
+        statusPedido = t('✅ Conectado a {nome}!', { nome: r.nome || ip })
         alvoIp = ''
         await onatualizar()
       }
     } catch (err) {
-      const msg = String(err || 'não foi possível conectar')
+      const msg = String(err || t('não foi possível conectar'))
       statusPedido = `⚠️ ${msg}`
       toast(msg, 'erro')
     } finally {
@@ -47,20 +48,20 @@
   <div class="desc-wrap">
     <form class="desc-ip-box" onsubmit={solicitarPorIp}>
       <strong style="font-size:13.5px;display:block;margin-bottom:4px">
-        🔎 Procurar computador escondido ou fora da rede (por IP)
+        {t('🔎 Procurar computador escondido ou fora da rede (por IP)')}
       </strong>
       <span class="muted" style="font-size:12px;display:block;margin-bottom:8px">
-        Digite o IP da máquina destino. O outro computador receberá seu pedido na tela e só aparecerá nas conversas se aceitar.
+        {t('Digite o IP da máquina destino. O outro computador receberá seu pedido na tela e só aparecerá nas conversas se aceitar.')}
       </span>
       <div style="display:flex;gap:8px">
         <input
           bind:value={alvoIp}
-          placeholder="ex.: 192.168.1.70 ou 192.168.1.70:47800"
+          placeholder="{t('ex.: 192.168.1.70 ou 192.168.1.70:47800')}"
           autocomplete="off"
           spellcheck="false"
         />
         <button type="submit" class="btn primario" disabled={solicitando || !alvoIp.trim()}>
-          {solicitando ? 'Enviando...' : 'Solicitar por IP'}
+          {solicitando ? 'Enviando...' : t('Solicitar por IP')}
         </button>
       </div>
       {#if statusPedido}
@@ -71,7 +72,7 @@
     <hr style="border:none;border-top:1px solid var(--border);margin:4px 0" />
 
     <div class="desc-head">
-      <span class="muted">Computadores visíveis automaticamente na rede local:</span>
+      <span class="muted">{t('Computadores visíveis automaticamente na rede local:')}</span>
       <button
         type="button"
         class="btn-ghost"
@@ -80,7 +81,7 @@
           setTimeout(onatualizar, 500)
         }}
       >
-        🔄 Atualizar
+        {t('🔄 Atualizar')}
       </button>
     </div>
 
@@ -100,14 +101,14 @@
                 onfechar()
               }}
             >
-              Abrir conversa
+              {t('Abrir conversa')}
             </button>
           </div>
         {/each}
       </div>
     {:else}
       <div class="desc-empty">
-        Nenhum outro computador visível detectado agora. PCs em Modo Invisível só aparecem ao solicitar pelo IP acima.
+        {t('Nenhum outro computador visível detectado agora. PCs em Modo Invisível só aparecem ao solicitar pelo IP acima.')}
       </div>
     {/if}
   </div>

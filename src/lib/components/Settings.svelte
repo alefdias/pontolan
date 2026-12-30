@@ -1,29 +1,39 @@
 <script>
+  import { t, obterIdioma, definirIdioma } from '../i18n.svelte.js'
+  import { IDIOMAS } from '../i18n.js'
   import Modal from './Modal.svelte'
   import { open } from '@tauri-apps/plugin-dialog'
   import { check } from '@tauri-apps/plugin-updater'
   import { relaunch } from '@tauri-apps/plugin-process'
   import { api } from '../api.js'
+  import { VERSAO_TERMOS } from '../termos.js'
+
+  const FONTE_URL = 'https://github.com/alefdias/pontolan'
 
   let {
     aberto = false,
     status = null,
     temaEscuro = false,
     onTema = () => {},
+    ontermos = () => {},
     onfechar = () => {},
     onatualizar = async () => {},
     toast = () => {}
   } = $props()
 
   let secao = $state('conta') // 'conta' | 'privacidade' | 'sistema'
+  const idiomaAtual = $derived(obterIdioma())
   let nome = $state('')
   let invisivel = $state(false)
   let salvandoPrivacidade = $state(false)
-  let senhaRemota = $state(localStorage.getItem('cais_remote_pass') || '')
-  let respostaAuto = $state(
-    localStorage.getItem('pontolan_auto_reply') ??
-      'No momento estou ausente/ocupado, respondo em breve!'
-  )
+  let senhaRemota = $state(localStorage.getItem('pontolan_remote_pass') || '')
+  let respostaAuto = $state('')
+  // Sem resposta personalizada salva, o texto padrão acompanha o idioma atual.
+  $effect(() => {
+    idiomaAtual
+    respostaAuto = localStorage.getItem('pontolan_auto_reply') ??
+      t('No momento estou ausente/ocupado, respondo em breve!')
+  })
   let corTema = $state(localStorage.getItem('pontolan_accent') || '#2563eb')
   let avatarAtual = $state(localStorage.getItem('pontolan_avatar') || '')
   let cameraAberta = $state(false)
@@ -41,7 +51,7 @@
         }
       }, 50)
     } catch {
-      toast('Câmera não encontrada ou permissão negada', 'erro')
+      toast(t('Câmera não encontrada ou permissão negada'), 'erro')
     }
   }
 
@@ -67,7 +77,7 @@
     localStorage.setItem('pontolan_avatar', dataUrl)
     window.dispatchEvent(new Event('pontolan-avatar'))
     fecharCamera()
-    toast('Foto tirada e salva com sucesso!', 'ok')
+    toast(t('Foto tirada e salva com sucesso!'), 'ok')
   }
 
   function escolherAvatar(e) {
@@ -90,7 +100,7 @@
         avatarAtual = dataUrl
         localStorage.setItem('pontolan_avatar', dataUrl)
         window.dispatchEvent(new Event('pontolan-avatar'))
-        toast('Foto de perfil atualizada!', 'ok')
+        toast(t('Foto de perfil atualizada!'), 'ok')
       }
       img.src = reader.result
     }
@@ -101,14 +111,14 @@
     avatarAtual = ''
     localStorage.removeItem('pontolan_avatar')
     window.dispatchEvent(new Event('pontolan-avatar'))
-    toast('Foto de perfil removida', 'ok')
+    toast(t('Foto de perfil removida'), 'ok')
   }
 
   const coresTema = [
-    { nome: 'Azul (Padrão)', hex: '#2563eb', strong: '#4f46e5', soft: 'rgba(37, 99, 235, 0.12)' },
-    { nome: 'Roxo', hex: '#7c3aed', strong: '#6d28d9', soft: 'rgba(124, 58, 237, 0.12)' },
-    { nome: 'Verde', hex: '#0dbd8b', strong: '#059669', soft: 'rgba(13, 189, 139, 0.12)' },
-    { nome: 'Laranja', hex: '#ea580c', strong: '#c2410c', soft: 'rgba(234, 88, 12, 0.12)' }
+    { nome: t('Azul (Padrão)'), hex: '#2563eb', strong: '#4f46e5', soft: 'rgba(37, 99, 235, 0.12)' },
+    { nome: t('Roxo'), hex: '#7c3aed', strong: '#6d28d9', soft: 'rgba(124, 58, 237, 0.12)' },
+    { nome: t('Verde'), hex: '#0dbd8b', strong: '#059669', soft: 'rgba(13, 189, 139, 0.12)' },
+    { nome: t('Laranja'), hex: '#ea580c', strong: '#c2410c', soft: 'rgba(234, 88, 12, 0.12)' }
   ]
 
   function escolherCor(c) {
@@ -120,12 +130,12 @@
     document.documentElement.style.setProperty('--accent', c.hex)
     document.documentElement.style.setProperty('--accent-strong', c.strong)
     document.documentElement.style.setProperty('--accent-soft', c.soft)
-    toast(`Cor alterada para ${c.nome}`, 'ok')
+    toast(t('Cor alterada para {nome}', { nome: c.nome }), 'ok')
   }
 
   function salvarRespostaAuto() {
     localStorage.setItem('pontolan_auto_reply', respostaAuto.trim())
-    toast('Resposta automática salva', 'ok')
+    toast(t('Resposta automática salva'), 'ok')
   }
   let salvando = $state(false)
   let checandoUpdate = $state(false)
@@ -150,8 +160,8 @@
       invisivel = novo
       toast(
         novo
-          ? 'Modo Invisível ativado — você não aparece mais na busca automática da rede'
-          : 'Modo Visível ativado — computadores da rede podem descobrir este PC',
+          ? t('Modo Invisível ativado — você não aparece mais na busca automática da rede')
+          : t('Modo Visível ativado — computadores da rede podem descobrir este PC'),
         'ok'
       )
       await onatualizar()
@@ -177,7 +187,7 @@
     salvando = true
     try {
       await api.configurar(n)
-      toast('nome atualizado', 'ok')
+      toast(t('nome atualizado'), 'ok')
       await onatualizar()
     } catch (err) {
       toast(err, 'erro')
@@ -189,20 +199,20 @@
   function salvarSenhaRemota() {
     const s = senhaRemota.trim()
     if (s) {
-      localStorage.setItem('cais_remote_pass', s)
-      toast('senha de acesso remoto salva', 'ok')
+      localStorage.setItem('pontolan_remote_pass', s)
+      toast(t('senha de acesso remoto salva'), 'ok')
     } else {
-      localStorage.removeItem('cais_remote_pass')
-      toast('senha de acesso remoto removida (sempre pedir permissão)', 'ok')
+      localStorage.removeItem('pontolan_remote_pass')
+      toast(t('senha de acesso remoto removida (sempre pedir permissão)'), 'ok')
     }
   }
 
   async function exportarBackup() {
     try {
       const caminho = await api.exportarContatos()
-      toast(`Backup salvo em: ${caminho}`, 'ok')
+      toast(t('Backup salvo em: {caminho}', { caminho: caminho }), 'ok')
     } catch (e) {
-      toast(`Erro ao exportar backup: ${e}`, 'erro')
+      toast(t('Erro ao exportar backup: {erro}', { erro: e }), 'erro')
     }
   }
 
@@ -210,15 +220,15 @@
     try {
       const caminho = await open({
         multiple: false,
-        title: 'Importar backup do PontoLAN',
-        filters: [{ name: 'Backup JSON', extensions: ['json'] }]
+        title: t('Importar backup do PontoLAN'),
+        filters: [{ name: t('Backup JSON'), extensions: ['json'] }]
       })
       if (!caminho || typeof caminho !== 'string') return
       await api.importarContatos(caminho)
-      toast('Backup importado com sucesso!', 'ok')
+      toast(t('Backup importado com sucesso!'), 'ok')
       await onatualizar()
     } catch (e) {
-      toast(`Erro ao importar backup: ${e}`, 'erro')
+      toast(t('Erro ao importar backup: {erro}', { erro: e }), 'erro')
     }
   }
 
@@ -228,16 +238,16 @@
     try {
       const update = await check()
       if (!update) {
-        toast('Você já está na versão mais recente do PontoLAN!', 'ok')
+        toast(t('Você já está na versão mais recente do PontoLAN!'), 'ok')
         return
       }
-      toast(`Atualização ${update.version} encontrada! Baixando e instalando...`, 'ok')
+      toast(t('Atualização {versao} encontrada! Baixando e instalando...', { versao: update.version }), 'ok')
       await update.downloadAndInstall()
       if (!navigator.userAgent.includes('Windows')) {
         await relaunch()
       }
     } catch (e) {
-      toast(`Não foi possível verificar atualizações: ${e}`, 'erro')
+      toast(t('Não foi possível verificar atualizações: {erro}', { erro: e }), 'erro')
     } finally {
       checandoUpdate = false
     }
@@ -246,23 +256,23 @@
   async function copiar(valor, rotulo) {
     try {
       await navigator.clipboard.writeText(valor)
-      toast(`${rotulo} copiado`, 'ok')
+      toast(t('{rotulo} copiado', { rotulo: rotulo }), 'ok')
     } catch {
-      toast('não consegui copiar', 'erro')
+      toast(t('não consegui copiar'), 'erro')
     }
   }
 </script>
 
 <Modal titulo="Configurações do PontoLAN" {aberto} {onfechar} largura="680px">
-  <div class="set-tabs" role="tablist" aria-label="Categorias de configurações">
+  <div class="set-tabs" role="tablist" aria-label="{t('Categorias de configurações')}">
     <button type="button" class="set-tab" class:ativo={secao === 'conta'} onclick={() => (secao = 'conta')}>
-      👤 Conta
+      {t('👤 Conta')}
     </button>
     <button type="button" class="set-tab" class:ativo={secao === 'privacidade'} onclick={() => (secao = 'privacidade')}>
-      🛡️ Privacidade e Rede
+      {t('🛡️ Privacidade e Rede')}
     </button>
     <button type="button" class="set-tab" class:ativo={secao === 'sistema'} onclick={() => (secao = 'sistema')}>
-      ⚙️ Sistema
+      {t('⚙️ Sistema')}
     </button>
   </div>
 
@@ -275,7 +285,7 @@
         {#if avatarAtual}
           <img
             src={avatarAtual}
-            alt="Foto de perfil"
+            alt="{t('Foto de perfil')}"
             style="width:100%;height:100%;object-fit:cover;display:block"
           />
         {:else}
@@ -283,18 +293,18 @@
         {/if}
       </div>
       <div class="info">
-        <strong>Foto de perfil</strong>
+        <strong>{t('Foto de perfil')}</strong>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px">
           <label class="btn primario" style="cursor:pointer;display:inline-flex;align-items:center;padding:6px 12px;font-size:12px">
-            📁 Escolher foto
+            {t('📁 Escolher foto')}
             <input type="file" accept="image/*" onchange={escolherAvatar} style="display:none" />
           </label>
           <button type="button" class="btn-ghost" onclick={abrirCamera} style="padding:6px 10px;font-size:12px">
-            📷 Tirar foto
+            {t('📷 Tirar foto')}
           </button>
           {#if avatarAtual}
             <button type="button" class="btn-ghost" onclick={removerAvatar} style="padding:6px 10px;font-size:12px">
-              Remover
+              {t('Remover')}
             </button>
           {/if}
         </div>
@@ -308,8 +318,8 @@
               style="width:180px;height:180px;border-radius:12px;object-fit:cover;background:#0f172a;border:2px solid var(--accent)"
             ></video>
             <div style="display:flex;gap:6px">
-              <button type="button" class="btn primario" onclick={capturarFoto}>📸 Capturar</button>
-              <button type="button" class="btn-ghost" onclick={fecharCamera}>Cancelar</button>
+              <button type="button" class="btn primario" onclick={capturarFoto}>{t('📸 Capturar')}</button>
+              <button type="button" class="btn-ghost" onclick={fecharCamera}>{t('Cancelar')}</button>
             </div>
           </div>
         {/if}
@@ -318,48 +328,48 @@
 
     <form onsubmit={salvar}>
       <div class="campo">
-        <label for="aj-nome">Nome desta máquina</label>
+        <label for="aj-nome">{t('Nome desta máquina')}</label>
         <input
           id="aj-nome"
           bind:value={nome}
-          placeholder="farmacia"
+          placeholder="{t('farmacia')}"
           autocomplete="off"
           spellcheck="false"
         />
       </div>
       <button class="btn primario" type="submit" disabled={!nome.trim() || salvando}>
-        Salvar nome
+        {t('Salvar nome')}
       </button>
     </form>
 
     <p class="muted" style="margin:10px 0 16px">
-      Nome exibido aos outros computadores da rede (alterações sincronizam automaticamente com seus contatos).
+      {t('Nome exibido aos outros computadores da rede (alterações sincronizam automaticamente com seus contatos).')}
     </p>
 
     <div class="agenda-lista">
       <div class="agenda-item">
         <div class="info">
-          <strong>Fingerprint da identidade</strong>
+          <strong>{t('Fingerprint da identidade')}</strong>
           <span style="overflow-wrap:anywhere">{fingerprint}</span>
         </div>
         <button class="btn-ghost" onclick={() => copiar(fingerprint, 'fingerprint')}>
-          Copiar
+          {t('Copiar')}
         </button>
       </div>
 
       <div class="agenda-item">
         <div class="info">
-          <strong>Modo de cores</strong>
-          <span>{temaEscuro ? 'Modo Escuro (Carbono Neutro) ativo' : 'Modo Claro padrão ativo'}</span>
+          <strong>{t('Modo de cores')}</strong>
+          <span>{temaEscuro ? t('Modo Escuro (Carbono Neutro) ativo') : t('Modo Claro padrão ativo')}</span>
         </div>
         <button type="button" class="btn-ghost" onclick={onTema}>
-          {temaEscuro ? '☀️ Mudar para Claro' : '🌙 Mudar para Escuro'}
+          {temaEscuro ? t('☀️ Mudar para Claro') : t('🌙 Mudar para Escuro')}
         </button>
       </div>
 
       <div class="agenda-item">
         <div class="info">
-          <strong>Cor de destaque</strong>
+          <strong>{t('Cor de destaque')}</strong>
           <div style="display:flex;gap:8px;margin-top:8px">
             {#each coresTema as c (c.hex)}
               <button
@@ -378,12 +388,12 @@
     <div class="agenda-lista">
       <div class="agenda-item set-priv-card">
         <div class="info">
-          <strong>🕵️ Modo Invisível (Ficar fora da rede)</strong>
+          <strong>{t('🕵️ Modo Invisível (Ficar fora da rede)')}</strong>
           <span>
             {#if invisivel}
-              Ativado — este computador está oculto na busca automática da LAN. Outros PCs só conseguem conversar se souberem seu IP e você aceitar o pedido.
+              {t('Ativado — este computador está oculto na busca automática da LAN. Outros PCs só conseguem conversar se souberem seu IP e você aceitar o pedido.')}
             {:else}
-              Desativado — este computador aparece normalmente na descoberta automática da rede local.
+              {t('Desativado — este computador aparece normalmente na descoberta automática da rede local.')}
             {/if}
           </span>
         </div>
@@ -394,129 +404,165 @@
           disabled={salvandoPrivacidade}
           style="flex-shrink:0"
         >
-          {invisivel ? '✓ Invisível (Ativo)' : 'Ativar invisível'}
+          {invisivel ? t('✓ Invisível (Ativo)') : t('Ativar invisível')}
         </button>
       </div>
 
       <div class="agenda-item">
         <div class="info">
-          <strong>Resposta automática (Ausente / Ocupado)</strong>
+          <strong>{t('Resposta automática (Ausente / Ocupado)')}</strong>
           <input
             bind:value={respostaAuto}
-            placeholder="Deixe vazio para desativar"
+            placeholder="{t('Deixe vazio para desativar')}"
             style="margin-top:6px;width:100%"
           />
         </div>
-        <button class="btn-ghost" onclick={salvarRespostaAuto}>Salvar</button>
+        <button class="btn-ghost" onclick={salvarRespostaAuto}>{t('Salvar')}</button>
       </div>
 
       <div class="agenda-item">
         <div class="info">
-          <strong>🔐 Senha de acesso remoto (opcional)</strong>
+          <strong>{t('🔐 Senha de acesso remoto (opcional)')}</strong>
           <span style="display:block;margin-top:2px">
-            Se configurada, quem souber a senha conecta direto sem pedir confirmação na tela.
+            {t('Se configurada, quem souber a senha conecta direto sem pedir confirmação na tela.')}
           </span>
           <input
             type="password"
             bind:value={senhaRemota}
-            placeholder="Deixe vazio para sempre pedir permissão"
+            placeholder="{t('Deixe vazio para sempre pedir permissão')}"
             style="margin-top:8px;width:100%"
           />
         </div>
-        <button class="btn-ghost" onclick={salvarSenhaRemota}>Salvar senha</button>
+        <button class="btn-ghost" onclick={salvarSenhaRemota}>{t('Salvar senha')}</button>
       </div>
 
       <div class="agenda-item">
         <div class="info">
-          <strong>🛡️ Proteção contra vírus nas transferências</strong>
+          <strong>{t('🛡️ Proteção contra vírus nas transferências')}</strong>
           <span>
-            Ativa em 3 camadas: varredura automática pelo Windows Defender, bloqueio de extensão dupla falsa (ex.: .pdf.exe) e Modo Protegido (Zone.Identifier) em documentos.
+            {t('Ativa em 3 camadas: varredura automática pelo Windows Defender, bloqueio de extensão dupla falsa (ex.: .pdf.exe) e Modo Protegido (Zone.Identifier) em documentos.')}
           </span>
         </div>
-        <span class="tag ok">3 camadas</span>
+        <span class="tag ok">{t('3 camadas')}</span>
       </div>
 
       <div class="agenda-item">
         <div class="info">
-          <strong>Porta de escuta</strong>
-          <span>{porta}/TCP</span>
+          <strong>{t('Porta de escuta')}</strong>
+          <span>{porta}{t('/TCP')}</span>
         </div>
-        <span class="tag ok">ativa</span>
+        <span class="tag ok">{t('ativa')}</span>
       </div>
 
       <div class="agenda-item">
         <div class="info">
-          <strong>Endereços IP desta máquina</strong>
-          <span>{ips.length ? ips.join(' · ') : 'sem rede detectada'}</span>
+          <strong>{t('Endereços IP desta máquina')}</strong>
+          <span>{ips.length ? ips.join(' · ') : t('sem rede detectada')}</span>
         </div>
         {#if ips[0]}
-          <button class="btn-ghost" onclick={() => copiar(ips[0], 'IP')}>Copiar IP</button>
+          <button class="btn-ghost" onclick={() => copiar(ips[0], 'IP')}>{t('Copiar IP')}</button>
         {/if}
       </div>
 
       <div class="agenda-item">
         <div class="info">
-          <strong>Conexões ativas</strong>
-          <span>{online} computador(es) online</span>
+          <strong>{t('Conexões ativas')}</strong>
+          <span>{online} {t('computador(es) online')}</span>
         </div>
       </div>
 
       <div class="agenda-item">
         <div class="info">
-          <strong>Pasta das conversas e banco de dados</strong>
+          <strong>{t('Pasta das conversas e banco de dados')}</strong>
           <span style="overflow-wrap:anywhere">{dados}</span>
         </div>
-        <button class="btn-ghost" onclick={() => copiar(dados, 'caminho')}>Copiar</button>
+        <button class="btn-ghost" onclick={() => copiar(dados, 'caminho')}>{t('Copiar')}</button>
       </div>
 
       <div class="agenda-item">
         <div class="info">
-          <strong>Backup de contatos e agenda</strong>
-          <span>Exporte ou importe sua agenda ao formatar ou trocar de computador</span>
+          <strong>{t('Backup de contatos e agenda')}</strong>
+          <span>{t('Exporte ou importe sua agenda ao formatar ou trocar de computador')}</span>
         </div>
         <div style="display:flex;gap:6px">
-          <button class="btn-ghost" onclick={exportarBackup}>Exportar</button>
-          <button class="btn-ghost" onclick={importarBackup}>Importar</button>
+          <button class="btn-ghost" onclick={exportarBackup}>{t('Exportar')}</button>
+          <button class="btn-ghost" onclick={importarBackup}>{t('Importar')}</button>
         </div>
       </div>
     </div>
 
     <p class="muted">
-      Se outra máquina não conectar por IP, confirme se a porta {porta}/TCP está liberada na rede privada do Windows.
+      {t('Se outra máquina não conectar por IP, confirme se a porta')} {porta}{t('/TCP está liberada na rede privada do Windows.')}
     </p>
 
   {:else if secao === 'sistema'}
     <div class="agenda-lista">
       <div class="agenda-item">
         <div class="info">
-          <strong>Versão e atualizações</strong>
-          <span>PontoLAN {versao}</span>
+          <strong>{t('Idioma do aplicativo')}</strong>
+          <span>{t('Escolha o idioma da interface, dos efeitos pixel e das buscas.')}</span>
+          <div class="set-idiomas" role="group" aria-label="{t('Idioma')}">
+            {#each IDIOMAS as op (op.id)}
+              <button
+                type="button"
+                class="set-idioma"
+                class:ativo={idiomaAtual === op.id}
+                aria-pressed={idiomaAtual === op.id}
+                onclick={() => definirIdioma(op.id)}
+              >
+                {op.bandeira} {op.nome}
+              </button>
+            {/each}
+          </div>
+        </div>
+      </div>
+
+      <div class="agenda-item">
+        <div class="info">
+          <strong>{t('Versão e atualizações')}</strong>
+          <span>{t('PontoLAN')} {versao}</span>
         </div>
         <button class="btn primario" onclick={verificarAtualizacao} disabled={checandoUpdate}>
-          {checandoUpdate ? 'Verificando...' : 'Verificar atualização'}
+          {checandoUpdate ? t('Verificando...') : t('Verificar atualização')}
         </button>
       </div>
 
       <div class="agenda-item">
         <div class="info">
-          <strong>Inicialização com o Windows</strong>
-          <span>O PontoLAN inicia automaticamente ao ligar o computador em modo de instância única.</span>
+          <strong>{t('Inicialização com o Windows')}</strong>
+          <span>{t('O PontoLAN inicia automaticamente ao ligar o computador em modo de instância única.')}</span>
         </div>
-        <span class="tag ok">ativo</span>
+        <span class="tag ok">{t('ativo')}</span>
       </div>
 
       <div class="agenda-item">
         <div class="info">
-          <strong>Sobre o PontoLAN</strong>
-          <span>Chat P2P para rede local, sem conta e sem servidor central.</span>
+          <strong>{t('Sobre o PontoLAN')}</strong>
+          <span>{t('Chat P2P para rede local, sem conta e sem servidor central.')}</span>
         </div>
-        <span class="tag">v{versao}</span>
+        <span class="tag">{t('v')}{versao}</span>
+      </div>
+
+      <div class="agenda-item">
+        <div class="info">
+          <strong>{t('Termos de Uso e Política de Privacidade')}</strong>
+          <span>{t('Versão {versao} — leia os termos e a política de privacidade do PontoLAN.', { versao: VERSAO_TERMOS })}</span>
+        </div>
+        <button type="button" class="btn-ghost" onclick={ontermos}>{t('Ler termos')}</button>
+      </div>
+
+      <div class="agenda-item">
+        <div class="info">
+          <strong>{t('Licença do software')}</strong>
+          <span>{t('Software livre sob AGPL-3.0-or-later. O código-fonte está disponível em {url}.', { url: FONTE_URL })}</span>
+        </div>
+        <button type="button" class="btn-ghost" onclick={() => copiar(FONTE_URL, 'link')}>{t('Copiar link')}</button>
       </div>
     </div>
   {/if}
 
   {#snippet rodape()}
-    <button class="btn primario" onclick={onfechar}>Fechar</button>
+    <button class="btn primario" onclick={onfechar}>{t('Fechar')}</button>
   {/snippet}
 </Modal>
 
@@ -552,5 +598,31 @@
   .set-priv-card {
     border-color: var(--accent);
     background: var(--accent-soft);
+  }
+  .set-idiomas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .set-idioma {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .set-idioma:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+  .set-idioma.ativo {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
   }
 </style>

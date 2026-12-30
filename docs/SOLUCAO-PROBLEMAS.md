@@ -1,4 +1,4 @@
-# Solução de Problemas — Cais Messenger
+# Solução de Problemas — PontoLAN
 
 | Sintoma | Causa provável | O que fazer |
 | --- | --- | --- |
@@ -16,7 +16,7 @@
 ## Como pedir ajuda
 
 Se precisar de suporte técnico, anote e informe:
-- **Versão do Cais Messenger** (ex.: `0.2.0`)
+- **Versão do PontoLAN** (ex.: `0.2.0`)
 - **IP** das duas máquinas envolvidas
 - **Porta** configurada (padrão `47800/TCP`)
 - **Fingerprint** exibida nos Ajustes

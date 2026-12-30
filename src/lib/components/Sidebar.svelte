@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../i18n.svelte.js'
   import { hora, iniciais } from "../format.js";
 
   let {
@@ -92,10 +93,10 @@
     }),
   );
 
-  const nomeSelf = $derived(status?.nome || "esta máquina");
+  const nomeSelf = $derived(status?.nome || t('esta máquina'));
   const fingerprint = $derived(status?.fingerprint || "");
   const fpCurto = $derived(
-    fingerprint ? fingerprint.slice(0, 12) : "sem identidade",
+    fingerprint ? fingerprint.slice(0, 12) : t('sem identidade'),
   );
 
   async function abrirNova(e) {
@@ -113,21 +114,21 @@
 
   function previa(c) {
     if (c.previa) return c.previa;
-    return c.online ? "online — pronto para conversar" : "offline";
+    return c.online ? t('online — pronto para conversar') : t('offline');
   }
 </script>
 
 <aside class="sidebar">
   <div class="brand" style="padding:18px 16px 10px;position:relative;justify-content:space-between">
     <div class="brand-text">
-      <h1 style="font-size:20px;font-weight:700;color:var(--text);letter-spacing:-0.01em">Conversas</h1>
+      <h1 style="font-size:20px;font-weight:700;color:var(--text);letter-spacing:-0.01em">{t('Conversas')}</h1>
     </div>
     <button
       type="button"
       class="btn-mais"
       onclick={() => (menuMaisAberto = !menuMaisAberto)}
-      title="Mais ações"
-      aria-label="Mais ações"
+      title="{t('Mais ações')}"
+      aria-label="{t('Mais ações')}"
       aria-haspopup="menu"
       aria-expanded={menuMaisAberto}
     >
@@ -135,7 +136,7 @@
     </button>
     {#if menuMaisAberto}
       <div class="menu-backdrop" onclick={() => (menuMaisAberto = false)}></div>
-      <div class="menu-mais" role="menu" aria-label="Mais ações">
+      <div class="menu-mais" role="menu" aria-label="{t('Mais ações')}">
         <button
           type="button"
           class="menu-mais-item"
@@ -145,7 +146,7 @@
             ondescobrir();
           }}
         >
-          <span aria-hidden="true">🔍</span> Descobrir na rede
+          <span aria-hidden="true">🔍</span> {t('Descobrir na rede')}
         </button>
         <button
           type="button"
@@ -156,7 +157,7 @@
             onsalas();
           }}
         >
-          <span aria-hidden="true">👥</span> Novo grupo (Salas)
+          <span aria-hidden="true">👥</span> {t('Novo grupo (Salas)')}
         </button>
         <button
           type="button"
@@ -167,7 +168,7 @@
             onbroadcast();
           }}
         >
-          <span aria-hidden="true">📢</span> Enviar aviso para todos
+          <span aria-hidden="true">📢</span> {t('Enviar aviso para todos')}
         </button>
         <button
           type="button"
@@ -178,7 +179,7 @@
             onnotas();
           }}
         >
-          <span aria-hidden="true">📝</span> Notas e lembretes
+          <span aria-hidden="true">📝</span> {t('Notas e lembretes')}
         </button>
         <button
           type="button"
@@ -189,7 +190,7 @@
             ongrupo();
           }}
         >
-          <span aria-hidden="true">📹</span> Chamada em grupo
+          <span aria-hidden="true">📹</span> {t('Chamada em grupo')}
         </button>
         <button
           type="button"
@@ -200,7 +201,7 @@
             onbusca();
           }}
         >
-          <span aria-hidden="true">🔎</span> Buscar no histórico (Ctrl+K)
+          <span aria-hidden="true">🔎</span> {t('Buscar no histórico (Ctrl+K)')}
         </button>
       </div>
     {/if}
@@ -224,22 +225,22 @@
     </svg>
     <input
       bind:value={filtro}
-      placeholder="Buscar contatos..."
-      aria-label="Buscar contatos"
+      placeholder="{t('Buscar contatos...')}"
+      aria-label="{t('Buscar contatos')}"
       autocomplete="off"
       spellcheck="false"
       style="border-radius:10px;padding:9px 12px 9px 36px;background:var(--panel);border:1px solid var(--border)"
     />
   </div>
 
-  <div class="filtros-rapidos" role="tablist" aria-label="Filtrar conversas">
+  <div class="filtros-rapidos" role="tablist" aria-label="{t('Filtrar conversas')}">
     <button
       type="button"
       class="filtro-pill"
       class:ativo={abaFiltro === "todos"}
       onclick={() => (abaFiltro = "todos")}
     >
-      Todos
+      {t('Todos')}
     </button>
     <button
       type="button"
@@ -247,7 +248,7 @@
       class:ativo={abaFiltro === "online"}
       onclick={() => (abaFiltro = "online")}
     >
-      Online
+      {t('Online')}
     </button>
     <button
       type="button"
@@ -255,14 +256,14 @@
       class:ativo={abaFiltro === "nao_lidas"}
       onclick={() => (abaFiltro = "nao_lidas")}
     >
-      Não lidas
+      {t('Não lidas')}
     </button>
     <button
       type="button"
       class="filtro-pill"
       class:ativo={abaFiltro === "favoritos"}
       onclick={() => (abaFiltro = "favoritos")}
-      title="Favoritos"
+      title="{t('Favoritos')}"
     >
       ⭐
     </button>
@@ -312,7 +313,7 @@
           <button
             type="button"
             onclick={(e) => alternarFavorito(e, c.nome)}
-            title={favoritos.includes(c.nome) ? 'Remover dos favoritos' : 'Favoritar no topo'}
+            title={favoritos.includes(c.nome) ? t('Remover dos favoritos') : t('Favoritar no topo')}
             style="border:none;background:transparent;cursor:pointer;font-size:13px;padding:2px 4px;opacity:{favoritos.includes(c.nome) ? 1 : 0.35}"
           >
             {favoritos.includes(c.nome) ? '⭐' : '☆'}
@@ -320,8 +321,8 @@
           <button
             type="button"
             onclick={(e) => abrirMenuConv(e, c.nome)}
-            title="Opções da conversa"
-            aria-label="Opções da conversa"
+            title="{t('Opções da conversa')}"
+            aria-label="{t('Opções da conversa')}"
             class="btn-conv-more"
           >
             ⋮
@@ -332,15 +333,15 @@
       <li class="desc-item" style="padding:12px 16px">
         <div class="info">
           <strong>
-            {filtro.trim() || abaFiltro !== "todos" ? "nada encontrado" : "nenhuma conversa"}
+            {filtro.trim() || abaFiltro !== "todos" ? t('nada encontrado') : t('nenhuma conversa')}
           </strong>
           <span>
             {#if filtro.trim()}
-              nenhum nome com “{filtro.trim()}”
+              {t('nenhum nome com “')}{filtro.trim()}”
             {:else if abaFiltro !== "todos"}
-              nenhuma conversa com esse filtro
+              {t('nenhuma conversa com esse filtro')}
             {:else}
-              clique no botão + acima para descobrir PCs na rede
+              {t('clique no botão + acima para descobrir PCs na rede')}
             {/if}
           </span>
         </div>
@@ -353,8 +354,8 @@
       type="button"
       class="avatar"
       onclick={onconfig}
-      title="Clique para escolher ou tirar foto de perfil"
-      aria-label="Alterar foto de perfil"
+      title="{t('Clique para escolher ou tirar foto de perfil')}"
+      aria-label="{t('Alterar foto de perfil')}"
       style="overflow:hidden;padding:0;border:none;cursor:pointer;position:relative;width:34px;height:34px;flex:0 0 34px;font-size:12px"
     >
       {#if meuAvatar}
@@ -372,18 +373,18 @@
       <select
         value={meuStatus}
         onchange={mudarStatus}
-        aria-label="Status do setor"
+        aria-label="{t('Status do setor')}"
         style="margin-top:2px;font-size:11px;padding:1px 4px;border-radius:5px;border:1px solid var(--border);background:var(--panel);color:var(--muted);width:fit-content"
       >
-        <option value="disponivel">Disponível</option>
-        <option value="ocupado">Ocupado</option>
-        <option value="ausente">Ausente</option>
+        <option value="disponivel">{t('Disponível')}</option>
+        <option value="ocupado">{t('Ocupado')}</option>
+        <option value="ausente">{t('Ausente')}</option>
       </select>
     </div>
     <span
       class="dot"
       style={`background:${coresStatus[meuStatus] || "#0dbd8b"}`}
-      title={`Status: ${meuStatus}`}
+      title={t('Status: {status}', { status: t(meuStatus) })}
     ></span>
   </div>
 </aside>
@@ -405,7 +406,7 @@
           alternarFavorito(e, n);
         }}
       >
-        {favoritos.includes(menuConv.nome) ? '☆ Remover favorito' : '⭐ Favoritar no topo'}
+        {favoritos.includes(menuConv.nome) ? t('☆ Remover favorito') : t('⭐ Favoritar no topo')}
       </button>
       <button
         type="button"
@@ -416,7 +417,7 @@
           onlimpar(n);
         }}
       >
-        🧹 Limpar mensagens
+        {t('🧹 Limpar mensagens')}
       </button>
       <button
         type="button"
@@ -426,7 +427,7 @@
           menuConv = null;
         }}
       >
-        🗑️ Apagar conversa
+        {t('🗑️ Apagar conversa')}
       </button>
     </div>
   </div>
@@ -436,13 +437,13 @@
   <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
   <div class="ctx-confirm-overlay" onclick={() => (confirmarApagar = null)}>
     <div class="ctx-confirm-box" onclick={(e) => e.stopPropagation()}>
-      <h4 style="margin:0 0 8px;font-size:15px">🗑️ Apagar conversa?</h4>
+      <h4 style="margin:0 0 8px;font-size:15px">{t('🗑️ Apagar conversa?')}</h4>
       <p style="margin:0 0 14px;font-size:13px;color:var(--muted)">
-        A conversa com <strong>{confirmarApagar}</strong> será apagada e removida da lista. Se quiser conversar de novo depois, basta adicionar novamente em <strong>+ → Descobrir na rede</strong> ou na <strong>Agenda</strong>.
+        {t('A conversa com')} <strong>{confirmarApagar}</strong> {t('será apagada e removida da lista. Se quiser conversar de novo depois, basta adicionar novamente em')} <strong>{t('+ → Descobrir na rede')}</strong> {t('ou na')} <strong>{t('Agenda')}</strong>.
       </p>
       <div style="display:flex;justify-content:flex-end;gap:8px">
         <button type="button" class="btn-ghost" onclick={() => (confirmarApagar = null)}>
-          Cancelar
+          {t('Cancelar')}
         </button>
         <button
           type="button"
@@ -453,7 +454,7 @@
             onapagar(n);
           }}
         >
-          Apagar conversa
+          {t('Apagar conversa')}
         </button>
       </div>
     </div>
@@ -461,6 +462,66 @@
 {/if}
 
 <style>
+  .btn-mais {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    font-size: 19px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .btn-mais:hover,
+  .btn-mais[aria-expanded='true'] {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--bg-soft);
+  }
+  .menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1290;
+  }
+  .menu-mais {
+    position: absolute;
+    top: calc(100% - 2px);
+    right: 12px;
+    z-index: 1300;
+    min-width: 232px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22);
+  }
+  .menu-mais-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .menu-mais-item:hover {
+    background: var(--bg-soft);
+  }
   .filtros-rapidos {
     display: flex;
     align-items: center;

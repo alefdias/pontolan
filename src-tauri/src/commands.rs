@@ -531,7 +531,7 @@ pub fn export_contacts(state: Estado<'_>) -> Res<Exportado> {
     }
 
     let dir = pasta_exportacao().map_err(erro)?;
-    let caminho = dir.join("agenda-cais.json");
+    let caminho = dir.join("agenda-pontolan.json");
     let json = serde_json::to_vec_pretty(&lista).map_err(erro)?;
     std::fs::write(&caminho, json)
         .with_context(|| format!("gravando {}", caminho.display()))

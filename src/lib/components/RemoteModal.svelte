@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../i18n.svelte.js'
   import { onDestroy } from 'svelte'
   import { open } from '@tauri-apps/plugin-dialog'
   import { desktopDir } from '@tauri-apps/api/path'
@@ -46,16 +47,16 @@
       const defaultPath = await desktopDir().catch(() => undefined)
       const escolha = await open({
         multiple: true,
-        title: `Enviar arquivo para ${par}`,
+        title: t('Enviar arquivo para {nome}', { nome: par }),
         defaultPath,
-        filters: [{ name: 'Todos os arquivos (*.*)', extensions: ['*'] }]
+        filters: [{ name: t('Todos os arquivos (*.*)'), extensions: ['*'] }]
       })
       if (!escolha) return
       const caminhos = Array.isArray(escolha) ? escolha : [escolha]
       for (const c of caminhos) {
         await api.enviarCaminho(par, c)
       }
-      onAviso(`Arquivo(s) enviado(s) para ${par}`)
+      onAviso(t('Arquivo(s) enviado(s) para {nome}', { nome: par }))
     } catch (e) {
       if (e) onErro(String(e))
     }
@@ -68,13 +69,13 @@
       const escolha = await open({
         directory: true,
         multiple: false,
-        title: `Enviar pasta para ${par}`,
+        title: t('Enviar pasta para {nome}', { nome: par }),
         defaultPath
       })
       if (!escolha) return
       const caminho = Array.isArray(escolha) ? escolha[0] : escolha
       await api.enviarCaminho(par, caminho)
-      onAviso(`Pasta enviada para ${par}`)
+      onAviso(t('Pasta enviada para {nome}', { nome: par }))
     } catch (e) {
       if (e) onErro(String(e))
     }
@@ -99,14 +100,14 @@
       tipo: 'request',
       senha: senhaInput.trim()
     })
-    onAviso(`Pedido de acesso remoto enviado para ${par}`)
+    onAviso(t('Pedido de acesso remoto enviado para {nome}', { nome: par }))
   }
 
   export async function processarSinal(nome, sinal) {
     if (!sinal?.tipo) return
 
     if (sinal.tipo === 'request') {
-      const senhaLocal = localStorage.getItem('cais_remote_pass') || ''
+      const senhaLocal = localStorage.getItem('pontolan_remote_pass') || ''
       if (senhaLocal && sinal.senha === senhaLocal) {
         await aceitar(nome)
         return
@@ -118,13 +119,13 @@
     }
 
     if (sinal.tipo === 'reject') {
-      onAviso(`${nome} recusou o acesso remoto`)
+      onAviso(t('{nome} recusou o acesso remoto', { nome: nome }))
       limpar()
       return
     }
 
     if (sinal.tipo === 'stop') {
-      onAviso('Sessão de acesso remoto encerrada')
+      onAviso(t('Sessão de acesso remoto encerrada'))
       limpar()
       return
     }
@@ -232,7 +233,7 @@
       await pc.setLocalDescription(offer)
       await api.enviarSinalRemoto(alvo, { tipo: 'offer', sdp: offer.sdp })
     } catch (e) {
-      onErro(`Não foi possível compartilhar a tela: ${e?.message || e}`)
+      onErro(t('Não foi possível compartilhar a tela: {erro}', { erro: e?.message || e }))
       recusar()
     }
   }
@@ -308,54 +309,54 @@
 {#if modo === 'pedindo'}
   <div class="rem-overlay">
     <div class="rem-card">
-      <h3>Acesso remoto — {par}</h3>
-      <p>Informe a senha do computador remoto (se configurada) ou deixe em branco para pedir permissão na tela.</p>
-      <input type="password" bind:value={senhaInput} placeholder="Senha de acesso (opcional)" />
+      <h3>{t('Acesso remoto —')} {par}</h3>
+      <p>{t('Informe a senha do computador remoto (se configurada) ou deixe em branco para pedir permissão na tela.')}</p>
+      <input type="password" bind:value={senhaInput} placeholder="{t('Senha de acesso (opcional)')}" />
       <div class="rem-actions">
-        <button class="btn-ok" onclick={enviarPedido}>Solicitar acesso</button>
-        <button class="btn-cancel" onclick={limpar}>Cancelar</button>
+        <button class="btn-ok" onclick={enviarPedido}>{t('Solicitar acesso')}</button>
+        <button class="btn-cancel" onclick={limpar}>{t('Cancelar')}</button>
       </div>
     </div>
   </div>
 {:else if modo === 'recebido' && pedido}
   <div class="rem-overlay">
     <div class="rem-card">
-      <h3>Pedido de acesso remoto</h3>
-      <p><strong>{pedido.nome}</strong> pediu para ver e controlar este computador.</p>
+      <h3>{t('Pedido de acesso remoto')}</h3>
+      <p><strong>{pedido.nome}</strong> {t('pediu para ver e controlar este computador.')}</p>
       <div class="rem-actions">
-        <button class="btn-ok" onclick={() => aceitar(pedido.nome)}>Permitir</button>
-        <button class="btn-danger" onclick={recusar}>Recusar</button>
+        <button class="btn-ok" onclick={() => aceitar(pedido.nome)}>{t('Permitir')}</button>
+        <button class="btn-danger" onclick={recusar}>{t('Recusar')}</button>
       </div>
     </div>
   </div>
 {:else if modo === 'compartilhando'}
   <div class="rem-banner-wrap">
     <div class="rem-banner">
-      <span>Compartilhando tela com <strong>{par}</strong> (controle remoto ativo)</span>
-      <button type="button" class="btn-file" onclick={enviarArquivoSessao} title="Enviar arquivo para quem está acessando">
-        📄 Enviar arquivo
+      <span>{t('Compartilhando tela com')} <strong>{par}</strong> {t('(controle remoto ativo)')}</span>
+      <button type="button" class="btn-file" onclick={enviarArquivoSessao} title="{t('Enviar arquivo para quem está acessando')}">
+        {t('📄 Enviar arquivo')}
       </button>
-      <button type="button" class="btn-file" onclick={enviarPastaSessao} title="Enviar pasta (.zip)">
-        📁 Pasta
+      <button type="button" class="btn-file" onclick={enviarPastaSessao} title="{t('Enviar pasta (.zip)')}">
+        {t('📁 Pasta')}
       </button>
-      <button class="btn-danger" onclick={encerrar}>Encerrar acesso</button>
+      <button class="btn-danger" onclick={encerrar}>{t('Encerrar acesso')}</button>
     </div>
     {#each ofertasSessao as o (o.id)}
       <div class="rem-file-toast">
-        <span>📥 <strong>{o.nome}</strong> ({tamanho(o.tamanho)}) de {par}</span>
+        <span>📥 <strong>{o.nome}</strong> ({tamanho(o.tamanho)}{t(') de')} {par}</span>
         <div style="display:flex;gap:6px">
           <button type="button" class="btn-ok" style="padding:5px 10px;font-size:12px" onclick={() => onAceitarArquivo(o)}>
-            ✅ Aceitar
+            {t('✅ Aceitar')}
           </button>
           <button type="button" class="btn-cancel" style="padding:5px 10px;font-size:12px" onclick={() => onRecusarArquivo(o)}>
-            Recusar
+            {t('Recusar')}
           </button>
         </div>
       </div>
     {/each}
     {#each progressosSessao as p (p.id)}
       <div class="rem-file-toast">
-        <span>⏳ Transferindo... {Math.round((p.enviado / p.total) * 100)}%</span>
+        <span>{t('⏳ Transferindo...')} {Math.round((p.enviado / p.total) * 100)}%</span>
       </div>
     {/each}
   </div>
@@ -363,15 +364,15 @@
   <div class="rem-overlay">
     <div class="rem-stage">
       <div class="rem-header">
-        <span>Controlando: <strong>{par}</strong></span>
+        <span>{t('Controlando:')} <strong>{par}</strong></span>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <button type="button" class="btn-file" onclick={enviarArquivoSessao} title="Enviar arquivo desta máquina para {par}">
-            📤 Enviar arquivo
+            {t('📤 Enviar arquivo')}
           </button>
           <button type="button" class="btn-file" onclick={enviarPastaSessao} title="Enviar pasta (.zip) para {par}">
-            📁 Enviar pasta
+            {t('📁 Enviar pasta')}
           </button>
-          <button class="btn-danger" onclick={encerrar}>Encerrar</button>
+          <button class="btn-danger" onclick={encerrar}>{t('Encerrar')}</button>
         </div>
       </div>
       {#if ofertasSessao.length > 0 || progressosSessao.length > 0}
@@ -380,10 +381,10 @@
             <div class="rem-file-chip">
               <span>📥 <strong>{o.nome}</strong> ({tamanho(o.tamanho)})</span>
               <button type="button" class="btn-ok" style="padding:4px 10px;font-size:12px" onclick={() => onAceitarArquivo(o)}>
-                ✅ Aceitar em Downloads
+                {t('✅ Aceitar em Downloads')}
               </button>
               <button type="button" class="btn-cancel" style="padding:4px 10px;font-size:12px" onclick={() => onRecusarArquivo(o)}>
-                Recusar
+                {t('Recusar')}
               </button>
             </div>
           {/each}
@@ -399,7 +400,7 @@
         <img
           bind:this={imgEl}
           src={frameRemoto}
-          alt={`Tela remota de ${par}`}
+          alt={t('Tela remota de {nome}', { nome: par })}
           tabindex="0"
           draggable="false"
           class="rem-video"

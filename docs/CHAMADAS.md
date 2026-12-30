@@ -1,6 +1,6 @@
-# Chamadas de Voz e Vídeo — Cais Messenger
+# Chamadas de Voz e Vídeo — PontoLAN
 
-O **Cais Messenger** permite fazer chamadas de **voz e vídeo** diretamente entre dois computadores da mesma rede local (LAN).
+O **PontoLAN** permite fazer chamadas de **voz e vídeo** diretamente entre dois computadores da mesma rede local (LAN).
 
 ---
 
@@ -10,7 +10,7 @@ O **Cais Messenger** permite fazer chamadas de **voz e vídeo** diretamente entr
 
 ## O que é preciso
 - As duas máquinas devem estar na **mesma rede local** (mesmo roteador ou switch).
-- O **Cais Messenger** precisa estar aberto dos dois lados.
+- O **PontoLAN** precisa estar aberto dos dois lados.
 - O contato precisa estar **online**.
 
 ---
@@ -35,6 +35,6 @@ O **Cais Messenger** permite fazer chamadas de **voz e vídeo** diretamente entr
 - [ ] **Permissão do Windows:** o microfone está liberado para aplicativos no Windows?
 - [ ] **Mudo:** o botão **Silenciar** está ativado na janela da chamada?
 - [ ] **Dispositivo padrão:** o microfone e o alto-falante corretos estão selecionados como padrão no Windows?
-- [ ] **Firewall:** a regra do **Cais Messenger** está ativa para rede privada/domínio?
+- [ ] **Firewall:** a regra do **PontoLAN** está ativa para rede privada/domínio?
 - [ ] **Mesma sub-rede:** as duas máquinas estão realmente na mesma rede local (sem VPN)?
 

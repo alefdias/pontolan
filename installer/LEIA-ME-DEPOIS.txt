@@ -3,7 +3,7 @@
 A instalação do PontoLAN foi concluída com sucesso!
 
 Primeira execução:
-1. Ao abrir o aplicativo pela primeira vez, defina o nome desta máquina (exemplo: farmacia, manutenção ou cozinha).
+1. Ao abrir o aplicativo pela primeira vez, leia os Termos de Uso e a Política de Privacidade até o fim, aceite e defina o nome desta máquina (exemplo: farmacia, manutenção ou cozinha).
 2. Abra a Agenda de IPs no painel lateral e cadastre os outros computadores da rede local.
 3. A porta 47800/TCP e o aplicativo já foram liberados no Firewall do Windows automaticamente.
 

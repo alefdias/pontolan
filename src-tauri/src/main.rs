@@ -6,5 +6,5 @@ fn main() {
     if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
         std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
     }
-    cais_messenger_lib::run()
+    pontolan_lib::run()
 }

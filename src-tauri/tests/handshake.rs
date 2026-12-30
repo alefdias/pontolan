@@ -1,11 +1,11 @@
 //! Handshake real por socket: prova que dois clientes que seguem o protocolo
-//! do Cais negociam chaves distintas, trocam `ready` cifrado e conversam
+//! do PontoLAN negociam chaves distintas, trocam `ready` cifrado e conversam
 //! sem servidor intermediário.
 
 use std::net::SocketAddr;
 
 use anyhow::{anyhow, Result};
-use cais_messenger_lib::{
+use pontolan_lib::{
     crypto::{self, Handshake, Identidade},
     protocol,
 };
@@ -19,7 +19,7 @@ type Chaves = ([u8; 32], [u8; 32], String);
 
 fn dir_temporario(rotulo: &str) -> std::path::PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "cais-handshake-{rotulo}-{}",
+        "pontolan-handshake-{rotulo}-{}",
         uuid::Uuid::new_v4()
     ));
     std::fs::create_dir_all(&dir).expect("criar dir temporário");

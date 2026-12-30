@@ -1,4 +1,10 @@
 <script>
+  import { t, obterIdioma } from '../i18n.svelte.js'
+  import {
+    categoriasEfeitoLocal,
+    nomeEfeitoLocal,
+    filtrarEfeitos
+  } from '../i18n.js'
   import { EFEITOS, EFEITOS_POR_ID, CATEGORIAS_EFEITO } from '../pixelfx/catalogo.js'
   import EfeitoPixel from './EfeitoPixel.svelte'
 
@@ -8,28 +14,11 @@
   let categoria = $state('todos')
   let selecionado = $state(EFEITOS_POR_ID['ui/confetti'] ? 'ui/confetti' : EFEITOS[0]?.id || '')
 
+  const idioma = $derived(obterIdioma())
   const icones = Object.fromEntries(CATEGORIAS_EFEITO.map((c) => [c.id, c.icone]))
-  const nomesCategorias = Object.fromEntries(CATEGORIAS_EFEITO.map((c) => [c.id, c.nome]))
-
-  function normalizar(texto) {
-    return String(texto || '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .trim()
-  }
-
-  const filtrados = $derived.by(() => {
-    const q = normalizar(termo)
-    return EFEITOS.filter((e) => {
-      if (categoria !== 'todos' && e.categoria !== categoria) return false
-      if (!q) return true
-      const alvo = normalizar(
-        `${e.nome} ${e.id} ${e.categoria} ${nomesCategorias[e.categoria] || ''} ${e.desc} ${(e.tags || []).join(' ')}`,
-      )
-      return alvo.includes(q)
-    })
-  })
+  const categorias = $derived(categoriasEfeitoLocal(idioma))
+  const nomesCategorias = $derived(Object.fromEntries(categorias.map((c) => [c.id, c.nome])))
+  const filtrados = $derived(filtrarEfeitos(termo, categoria, idioma))
 
   const efeitoSel = $derived(EFEITOS_POR_ID[selecionado] || EFEITOS[0])
 
@@ -53,32 +42,32 @@
   }
 </script>
 
-<div class="fx-picker" role="dialog" aria-label="Efeitos pixel" onkeydown={aoTecla}>
+<div class="fx-picker" role="dialog" aria-label="{t('Efeitos pixel')}" onkeydown={aoTecla}>
   <div class="fx-cabecalho">
     <div class="fx-titulo">
-      <strong>✨ Efeitos pixel</strong>
-      <span class="fx-sub">{EFEITOS.length} efeitos · pixelfx (MIT) · funciona offline</span>
+      <strong>{t('✨ Efeitos pixel')}</strong>
+      <span class="fx-sub">{EFEITOS.length} {t('efeitos · pixelfx (MIT) · funciona offline')}</span>
     </div>
-    <button type="button" class="fx-fechar" onclick={onfechar} aria-label="Fechar efeitos pixel" title="Fechar">✕</button>
+    <button type="button" class="fx-fechar" onclick={onfechar} aria-label="{t('Fechar efeitos pixel')}" title="{t('Fechar')}">✕</button>
   </div>
 
   <div class="fx-corpo">
     <div class="fx-preview">
       <div class="fx-preview-info">
-        <strong>{efeitoSel?.nome || 'Efeito'}</strong>
+        <strong>{efeitoSel ? nomeEfeitoLocal(efeitoSel.id, idioma) : t('Efeito')}</strong>
         <span>
           {icones[efeitoSel?.categoria] || '✨'} {nomesCategorias[efeitoSel?.categoria] || ''}
-          · {efeitoSel?.loop ? 'em loop' : `${Number(efeitoSel?.duracao || 1).toFixed(1)}s`}
+          · {efeitoSel?.loop ? t('em loop') : `${Number(efeitoSel?.duracao || 1).toFixed(1)}s`}
         </span>
       </div>
       {#key selecionado}
         <EfeitoPixel id={selecionado} alturaMax={170} />
       {/key}
       {#if efeitoSel?.desc}
-        <p class="fx-desc" title={efeitoSel.desc}>{efeitoSel.desc}</p>
+        <p class="fx-desc" title={`${nomeEfeitoLocal(efeitoSel.id, idioma)} — ${efeitoSel.desc}`}>{efeitoSel.desc}</p>
       {/if}
-      <button type="button" class="fx-enviar" onclick={enviarAtual} title="Enviar efeito (Ctrl+Enter)">
-        Enviar para conversa
+      <button type="button" class="fx-enviar" onclick={enviarAtual} title="{t('Enviar efeito (Ctrl+Enter)')}">
+        {t('Enviar para conversa')}
       </button>
     </div>
 
@@ -87,13 +76,13 @@
         <input
           bind:value={termo}
           class="fx-busca"
-          placeholder="Buscar efeito (ex.: fogo, confete, portal, chuva)…"
-          aria-label="Buscar efeito pixel"
+          placeholder="{t('Buscar efeito (ex.: fogo, confete, portal, chuva)…')}"
+          aria-label="{t('Buscar efeito pixel')}"
           autocomplete="off"
           spellcheck="false"
         />
       </div>
-      <div class="fx-cats" role="tablist" aria-label="Categorias de efeitos">
+      <div class="fx-cats" role="tablist" aria-label="{t('Categorias de efeitos')}">
         <button
           type="button"
           class="fx-cat"
@@ -102,9 +91,9 @@
           aria-selected={categoria === 'todos'}
           onclick={() => escolherCategoria('todos')}
         >
-          ✨ Todos
+          {t('✨ Todos')}
         </button>
-        {#each CATEGORIAS_EFEITO as cat (cat.id)}
+        {#each categorias as cat (cat.id)}
           <button
             type="button"
             class="fx-cat"
@@ -119,7 +108,7 @@
         {/each}
       </div>
 
-      <div class="fx-lista" role="listbox" aria-label="Efeitos disponíveis">
+      <div class="fx-lista" role="listbox" aria-label="{t('Efeitos disponíveis')}">
         {#each filtrados as e (e.id)}
           <button
             type="button"
@@ -129,14 +118,14 @@
             aria-selected={e.id === selecionado}
             onclick={() => (selecionado = e.id)}
             ondblclick={() => onenviar(e.id)}
-            title={`${e.nome} — ${e.desc}`}
+            title={`${nomeEfeitoLocal(e.id, idioma)} — ${e.desc}`}
           >
             <span class="fx-item-icone" aria-hidden="true">{icones[e.categoria] || '✨'}</span>
-            <span class="fx-item-nome">{e.nome}</span>
-            <span class="fx-item-meta">{e.loop ? 'loop' : `${Number(e.duracao || 1).toFixed(1)}s`}</span>
+            <span class="fx-item-nome">{nomeEfeitoLocal(e.id, idioma)}</span>
+            <span class="fx-item-meta">{e.loop ? t('loop') : `${Number(e.duracao || 1).toFixed(1)}s`}</span>
           </button>
         {:else}
-          <p class="fx-vazio">Nenhum efeito encontrado para “{termo.trim()}”.</p>
+          <p class="fx-vazio">{t('Nenhum efeito encontrado para “')}{termo.trim()}”.</p>
         {/each}
       </div>
     </div>

@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../i18n.svelte.js'
   import { EMOJIS_RAPIDOS, CATEGORIAS_EMOJI, buscarEmojis, emojisDaCategoria } from '../emojis.js'
 
   let { onselecionar = () => {}, onfechar = () => {} } = $props()
@@ -26,22 +27,22 @@
   }
 </script>
 
-<div class="emoji-painel" role="dialog" aria-label="Seletor de emojis">
+<div class="emoji-painel" role="dialog" aria-label="{t('Seletor de emojis')}">
   <div class="emoji-topo">
     <input
       bind:this={campo}
       bind:value={termo}
       onkeydown={teclaBusca}
       class="emoji-busca"
-      placeholder="Buscar emoji (ex.: feliz, coração, comida)…"
-      aria-label="Buscar emoji"
+      placeholder="{t('Buscar emoji (ex.: feliz, coração, comida)…')}"
+      aria-label="{t('Buscar emoji')}"
       autocomplete="off"
       spellcheck="false"
     />
-    <button type="button" class="emoji-fechar" onclick={onfechar} aria-label="Fechar seletor de emojis" title="Fechar">✕</button>
+    <button type="button" class="emoji-fechar" onclick={onfechar} aria-label="{t('Fechar seletor de emojis')}" title="{t('Fechar')}">✕</button>
   </div>
 
-  <div class="emoji-cats" role="tablist" aria-label="Categorias de emojis">
+  <div class="emoji-cats" role="tablist" aria-label="{t('Categorias de emojis')}">
     {#each CATEGORIAS_EMOJI as cat (cat.id)}
       <button
         type="button"
@@ -63,7 +64,7 @@
 
   {#if !termo.trim() && categoria === 'todos'}
     <div class="emoji-rapidos">
-      <span class="emoji-rotulo">Usados com frequência</span>
+      <span class="emoji-rotulo">{t('Usados com frequência')}</span>
       <div class="emoji-fileira">
         {#each totalRapidos as em (em)}
           <button type="button" class="emoji-btn" onclick={() => escolher(em)} title={em}>{em}</button>
@@ -72,7 +73,7 @@
     </div>
   {/if}
 
-  <div class="emoji-grid" role="listbox" aria-label="Emojis disponíveis">
+  <div class="emoji-grid" role="listbox" aria-label="{t('Emojis disponíveis')}">
     {#each resultados as item (item.categoria + item.e)}
       <button
         type="button"
@@ -85,12 +86,12 @@
         {item.e}
       </button>
     {:else}
-      <p class="emoji-vazio">Nenhum emoji encontrado para “{termo.trim()}”.</p>
+      <p class="emoji-vazio">{t('Nenhum emoji encontrado para “')}{termo.trim()}”.</p>
     {/each}
   </div>
 
   <div class="emoji-rodape">
-    <span>{resultados.length} de {buscarEmojis('', 'todos').length} emojis · catálogo local (funciona offline)</span>
+    <span>{resultados.length} {t('de')} {buscarEmojis('', 'todos').length} {t('emojis · catálogo local (funciona offline)')}</span>
   </div>
 </div>
 

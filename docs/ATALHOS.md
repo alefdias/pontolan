@@ -1,4 +1,4 @@
-# Atalhos de Teclado e Acessibilidade — Cais Messenger
+# Atalhos de Teclado e Acessibilidade — PontoLAN
 
 > **Especificação — a implementação é do outro agente.**
 

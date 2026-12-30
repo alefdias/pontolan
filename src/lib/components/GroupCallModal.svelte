@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../i18n.svelte.js'
   import { onDestroy } from 'svelte'
   import { api } from '../api.js'
 
@@ -76,10 +77,10 @@
       })
     } catch {
       try {
-        onAviso('Sem câmera — entrando no grupo apenas com áudio')
+        onAviso(t('Sem câmera — entrando no grupo apenas com áudio'))
         return await navigator.mediaDevices.getUserMedia({ audio: true, video: false })
       } catch {
-        onAviso('Sem microfone/câmera — entrando apenas para ver e ouvir o grupo')
+        onAviso(t('Sem microfone/câmera — entrando apenas para ver e ouvir o grupo'))
         return null
       }
     }
@@ -87,7 +88,7 @@
 
   async function iniciarGrupo() {
     if (selecionados.length === 0) {
-      onErro('Selecione pelo menos um computador online')
+      onErro(t('Selecione pelo menos um computador online'))
       return
     }
     streamLocal = await abrirMidiaLocal()
@@ -106,7 +107,7 @@
         })
         .catch(() => {})
     }
-    onAviso(`Convite de chamada em grupo enviado para ${selecionados.length} máquina(s)`)
+    onAviso(t('Convite de chamada em grupo enviado para {n} máquina(s)', { n: selecionados.length }))
   }
 
   async function criarPeer(alvo) {
@@ -258,7 +259,7 @@
 
     if (sinal.tipo === 'group-leave') {
       removerPeer(quem)
-      onAviso(`${quem} saiu da chamada em grupo`)
+      onAviso(t('{nome} saiu da chamada em grupo', { nome: quem }))
     }
   }
 
@@ -316,11 +317,11 @@
 {#if modo === 'selecionar'}
   <div class="grp-overlay">
     <div class="grp-card">
-      <h3>Nova chamada de vídeo em grupo</h3>
+      <h3>{t('Nova chamada de vídeo em grupo')}</h3>
       {#if onlineContatos.length === 0}
-        <p class="grp-muted">Nenhum computador online no momento.</p>
+        <p class="grp-muted">{t('Nenhum computador online no momento.')}</p>
       {:else}
-        <p class="grp-muted">Escolha os computadores da rede local para convidar:</p>
+        <p class="grp-muted">{t('Escolha os computadores da rede local para convidar:')}</p>
         <div class="grp-list">
           {#each onlineContatos as c (c.nome)}
             <label class="grp-item">
@@ -337,29 +338,29 @@
       {/if}
       <div class="grp-actions">
         <button class="btn-ok" onclick={iniciarGrupo} disabled={selecionados.length === 0}>
-          Iniciar chamada ({selecionados.length})
+          {t('Iniciar chamada (')}{selecionados.length})
         </button>
-        <button class="btn-cancel" onclick={() => (modo = null)}>Cancelar</button>
+        <button class="btn-cancel" onclick={() => (modo = null)}>{t('Cancelar')}</button>
       </div>
     </div>
   </div>
 {:else if modo === 'convite' && convite}
   <div class="grp-overlay">
     <div class="grp-card">
-      <h3>Chamada de vídeo em grupo</h3>
-      <p><strong>{convite.de}</strong> convidou você para uma chamada em grupo na LAN.</p>
-      <p class="grp-muted">Participantes: {(convite.participantes || []).join(', ')}</p>
+      <h3>{t('Chamada de vídeo em grupo')}</h3>
+      <p><strong>{convite.de}</strong> {t('convidou você para uma chamada em grupo na LAN.')}</p>
+      <p class="grp-muted">{t('Participantes:')} {(convite.participantes || []).join(', ')}</p>
       <div class="grp-actions">
-        <button class="btn-ok" onclick={aceitarConvite}>Entrar</button>
-        <button class="btn-danger" onclick={recusarConvite}>Recusar</button>
+        <button class="btn-ok" onclick={aceitarConvite}>{t('Entrar')}</button>
+        <button class="btn-danger" onclick={recusarConvite}>{t('Recusar')}</button>
       </div>
     </div>
   </div>
 {:else if modo === 'ativa'}
   <div class="grp-stage-inline">
     <div class="grp-header">
-      <span>🎥 Chamada em grupo (LAN) — {Object.keys(remotos).length + 1} na sala</span>
-      <button class="btn-danger" onclick={sair}>Sair da chamada</button>
+      <span>{t('🎥 Chamada em grupo (LAN) —')} {Object.keys(remotos).length + 1} {t('na sala')}</span>
+      <button class="btn-danger" onclick={sair}>{t('Sair da chamada')}</button>
     </div>
 
     <div class="grp-grid">
@@ -367,9 +368,9 @@
         {#if streamLocal}
           <video bind:this={videoLocalEl} autoplay playsinline muted></video>
         {:else}
-          <div class="grp-placeholder">Sem câmera</div>
+          <div class="grp-placeholder">{t('Sem câmera')}</div>
         {/if}
-        <span class="grp-label">{meuNome || 'Você'} (você)</span>
+        <span class="grp-label">{meuNome || t('Você')} {t('(você)')}</span>
       </div>
 
       {#each Object.entries(remotos) as [nomePeer, stream] (nomePeer)}
@@ -382,20 +383,20 @@
 
     <div class="grp-actions center">
       <button class="btn-ctrl" onclick={alternarMudo} disabled={!streamLocal}>
-        {mudo ? '🔇 Ativar mic' : '🎙️ Silenciar'}
+        {mudo ? t('🔇 Ativar mic') : t('🎙️ Silenciar')}
       </button>
       <button class="btn-ctrl" onclick={alternarCamera} disabled={!streamLocal}>
-        {cameraOff ? '📷 Ligar câmera' : '🚫 Desligar câmera'}
+        {cameraOff ? t('📷 Ligar câmera') : t('🚫 Desligar câmera')}
       </button>
       <button
         class="btn-ctrl"
         class:ativo={chatAberto}
         onclick={onAlternarChat}
-        title="Abrir/fechar chat lateral"
+        title="{t('Abrir/fechar chat lateral')}"
       >
-        💬 Chat
+        {t('💬 Chat')}
       </button>
-      <button class="btn-danger" onclick={sair}>📞 Encerrar</button>
+      <button class="btn-danger" onclick={sair}>{t('📞 Encerrar')}</button>
     </div>
   </div>
 {/if}

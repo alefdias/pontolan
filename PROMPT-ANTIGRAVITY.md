@@ -1,13 +1,13 @@
 # Prompt para o Antigravity — tarefas paralelas
 
-Copie o bloco abaixo e cole no Antigravity, com a pasta `/home/alef/Cais menssenger`
+Copie o bloco abaixo e cole no Antigravity, com a pasta `/home/alef/PontoLAN`
 aberta como workspace (atenção ao espaço no caminho).
 
 ---
 
 ## Contexto
 
-Projeto **Cais Messenger**: chat P2P de rede local, **sem contas e sem servidor**,
+Projeto **PontoLAN**: chat P2P de rede local, **sem contas e sem servidor**,
 feito em **Rust + Tauri 2 + Svelte 5**. Alvo final: **Windows .exe** (rede cabeada,
 IPs fixos, porta **47800/TCP**). Interface em **português**, tema escuro, acento verde,
 inspirada no visual do Element — mas com código próprio (não é fork do Element).
@@ -22,18 +22,18 @@ inspirada no visual do Element — mas com código próprio (não é fork do Ele
   andamento; isso causaria conflito de lock em `node_modules` e `target/`).
 - **NÃO** crie `package.json`, `Cargo.toml`, `tauri.conf.json` nem lockfiles.
 - Se encontrar arquivos do app em construção, **ignore** — eles mudam a cada minuto.
-- Nome do produto: **Cais Messenger**. Binário Windows: `cais-messenger.exe`.
+- Nome do produto: **PontoLAN**. Binário Windows: `pontolan.exe`.
 
 ## Tarefas
 
 ### 1) Ícone e marca — `design/`
 
 - `design/icon.svg`: 1024×1024, quadrado arredondado, fundo escuro
-  (#0b0f14 → #11161d), motivo simples que remeta a **"cais" (píer/âncora) + balão de
+  (#0b0f14 → #11161d), motivo simples que remeta a **"pontolan" (píer/âncora) + balão de
   chat**, em verde (#0dbd8b), flat, **sem texto**, legível em 16px.
 - Exporte `design/icon-1024.png` e `design/icon.ico` com tamanhos
   16, 24, 32, 48, 64, 128 e 256.
-- `design/logo.svg`: wordmark horizontal **"Cais"** (peso forte) + **"messenger"**
+- `design/logo.svg`: wordmark horizontal **"PontoLAN"** (peso forte) + **"messenger"**
   (leve), versão clara para fundo escuro.
 - `design/paleta.md`: lista das cores usadas com hex e função.
 
@@ -54,14 +54,14 @@ Em PT-BR, didático, cobrindo:
 - perguntas frequentes;
 - limitações do v1: só rede local, sem internet, sem grupos, sem chamadas de vídeo.
 
-### 3) Instalador Windows — `installer/cais.iss`
+### 3) Instalador Windows — `installer/pontolan.iss`
 
 Script **Inno Setup 6** com:
 
-- instalação de `target\release\cais-messenger.exe` em `Program Files\Cais Messenger`;
+- instalação de `target\release\pontolan.exe` em `Program Files\PontoLAN`;
 - atalhos no Menu Iniciar e na Área de Trabalho;
 - **regra de firewall de entrada TCP 47800** criada na instalação
-  (`netsh advfirewall firewall add rule name="Cais Messenger" dir=in action=allow protocol=TCP localport=47800`)
+  (`netsh advfirewall firewall add rule name="PontoLAN" dir=in action=allow protocol=TCP localport=47800`)
   e removida na desinstalação;
 - desinstalador, `AppId` estável, ícone `design/icon.ico`;
 - todos os textos em PT-BR.

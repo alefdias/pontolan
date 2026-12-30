@@ -50,6 +50,9 @@ jobs:
             npm install
           fi
 
+      - name: Run JS tests
+        run: npm test
+
       - name: Build frontend
         run: npm run build
 
@@ -84,7 +87,7 @@ jobs:
           }
           $pfx = Join-Path $env:RUNNER_TEMP 'cert.pfx'
           [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WIN_CERT_BASE64))
-          ./installer/assinar.ps1 -Pfx $pfx -Senha $env:WIN_CERT_PASSWORD -Arquivo src-tauri/target/release/cais-messenger.exe
+          ./installer/assinar.ps1 -Pfx $pfx -Senha $env:WIN_CERT_PASSWORD -Arquivo src-tauri/target/release/pontolan.exe
 
       - name: Build Inno Setup 6 installer
         shell: pwsh
@@ -171,7 +174,7 @@ jobs:
           path: |
             dist-installer/PontoLAN-Setup-*.exe
             dist-installer/SHA256SUMS.txt
-            src-tauri/target/release/cais-messenger.exe
+            src-tauri/target/release/pontolan.exe
             src-tauri/target/release/bundle/nsis/*-setup.exe
             src-tauri/target/release/bundle/msi/*.msi
             dist-installer/latest.json
@@ -196,7 +199,7 @@ jobs:
             dist-installer/SHA256SUMS.txt
             src-tauri/target/release/bundle/msi/*.msi
           )
-          NOTAS="### Qual arquivo baixar?\n- **Windows (Recomendado):** baixe **\`PontoLAN-Setup-${TAG#v}.exe\`** (instalador passo-a-passo completo em PT-BR).\n- **Empresas (GPO / MSI):** baixe o arquivo **\`.msi\`**.\n- *(O arquivo \`pontolan-autoupdate-*.exe\` e o \`latest.json\` são usados apenas internamente pela atualização automática do app.)*"
+          NOTAS="### Qual arquivo baixar?\n- **Windows (Recomendado):** baixe **\`PontoLAN-Setup-${TAG#v}.exe\`** — instalador com **Termos de Uso e Política de Privacidade** (o aceite só é liberado após rolar o texto até o fim) e três idiomas: **pt-BR, English e Español**.\n- **Empresas (GPO / MSI):** baixe o arquivo **\`.msi\`**, também com os três idiomas e o texto dos termos.\n- *(O arquivo \`pontolan-autoupdate-*.exe\` e o \`latest.json\` são usados apenas internamente pela atualização automática do app.)*\n\n### Licença\n- Software livre sob **AGPL-3.0-or-later**; código-fonte em https://github.com/alefdias/pontolan"
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG já existe — atualizando anexos."
             gh release upload "$TAG" "${ASSETS[@]}" --clobber

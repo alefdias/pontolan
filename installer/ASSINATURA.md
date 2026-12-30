@@ -1,6 +1,6 @@
-# Assinatura de Código — Cais Messenger
+# Assinatura de Código — PontoLAN
 
-Este guia explica como funciona a assinatura digital de executáveis no Windows e quais opções existem para o **Cais Messenger**.
+Este guia explica como funciona a assinatura digital de executáveis no Windows e quais opções existem para o **PontoLAN**.
 
 ---
 

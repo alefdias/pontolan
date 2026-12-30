@@ -1,15 +1,15 @@
-# Manual do Usuário — Cais Messenger
+# Manual do Usuário — PontoLAN
 
-O **Cais Messenger** é um aplicativo de mensagens e envio de arquivos para rede local (LAN), **sem contas, sem senhas e sem servidor central**. As máquinas conversam diretamente entre si pela porta **47800/TCP**.
+O **PontoLAN** é um aplicativo de mensagens e envio de arquivos para rede local (LAN), **sem contas, sem senhas e sem servidor central**. As máquinas conversam diretamente entre si pela porta **47800/TCP**.
 
 ---
 
 ## 1. Instalação
 
 ### Windows (principal)
-1. Execute o instalador do **Cais Messenger** (`.exe`).
-2. Siga as etapas na tela. O instalador copia o aplicativo para `Arquivos de Programas\Cais Messenger`, cria atalhos no Menu Iniciar e na Área de Trabalho e libera automaticamente a porta **47800/TCP** no Firewall do Windows.
-3. Ao final, marque a opção para iniciar o **Cais Messenger**.
+1. Execute o instalador do **PontoLAN** (`.exe`).
+2. Siga as etapas na tela. O instalador copia o aplicativo para `Arquivos de Programas\PontoLAN`, cria atalhos no Menu Iniciar e na Área de Trabalho e libera automaticamente a porta **47800/TCP** no Firewall do Windows.
+3. Ao final, marque a opção para iniciar o **PontoLAN**.
 
 ### Linux (observação)
 No Linux (como Fedora, Ubuntu ou Debian), o aplicativo pode ser executado a partir do binário compilado para Linux ou pacote local, mas **você precisa liberar manualmente a porta 47800/TCP** no firewall (veja a seção 6).
@@ -18,7 +18,7 @@ No Linux (como Fedora, Ubuntu ou Debian), o aplicativo pode ser executado a part
 
 ## 2. Primeira execução: definir o nome da máquina
 
-Na primeira vez que abrir o Cais Messenger:
+Na primeira vez que abrir o PontoLAN:
 1. Será solicitado um **nome para esta máquina** (por exemplo: `farmacia`, `manutenção` ou `cozinha`).
 2. Esse nome identifica o computador na rede local e aparece para os colegas.
 3. Escolha um nome curto, fácil de digitar e sem ambiguidade.
@@ -41,7 +41,7 @@ Exemplo real de configuração:
 1. Abra a **Agenda de IPs** no painel lateral.
 2. Clique em **Adicionar contato / máquina**.
 3. Informe o **nome** (ex.: `farmacia`) e o **IP** (ex.: `192.168.1.66`).
-4. Salve. A partir daí, o Cais Messenger passa a exibir o status da máquina na lista.
+4. Salve. A partir daí, o PontoLAN passa a exibir o status da máquina na lista.
 
 ---
 
@@ -75,7 +75,7 @@ Você pode fazer chamadas de voz ou vídeo diretamente pela rede local (1-para-1
 3. O outro lado recebe o aviso e clica em **Atender** ou **Recusar**.
 4. Durante a chamada, use os controles **Silenciar**, **Desligar câmera** e **Encerrar**.
 
-> **Observação:** Na primeira chamada, permita o acesso ao microfone e à câmera quando o Windows solicitar. Veja mais detalhes em [CHAMADAS.md](file:///home/alef/Cais%20menssenger/docs/CHAMADAS.md).
+> **Observação:** Na primeira chamada, permita o acesso ao microfone e à câmera quando o Windows solicitar. Veja mais detalhes em [CHAMADAS.md](file:///home/alef/PontoLAN/docs/CHAMADAS.md).
 
 ---
 
@@ -87,7 +87,7 @@ Para que outras máquinas consigam enviar mensagens e arquivos para você, a por
 O instalador já cria essa regra automaticamente. Caso precise criar manualmente (no **Prompt de Comando** ou **PowerShell** como Administrador):
 
 ```bat
-netsh advfirewall firewall add rule name="Cais Messenger" dir=in action=allow protocol=TCP localport=47800
+netsh advfirewall firewall add rule name="PontoLAN" dir=in action=allow protocol=TCP localport=47800
 ```
 
 ### Fedora (Linux)
@@ -104,7 +104,7 @@ sudo firewall-cmd --reload
 
 Se você enviar uma mensagem quando o computador de destino estiver desligado ou fora da rede:
 - A mensagem não é perdida: ela entra na **fila de saída** local (marcada como pendente/na fila).
-- Assim que a outra máquina voltar a ficar online na rede, o Cais Messenger entrega as mensagens pendentes automaticamente na ordem em que foram enviadas.
+- Assim que a outra máquina voltar a ficar online na rede, o PontoLAN entrega as mensagens pendentes automaticamente na ordem em que foram enviadas.
 
 ---
 
@@ -119,16 +119,16 @@ Se um computador trocar de endereço IP (por exemplo, de `192.168.1.70` para `19
 
 ## 9. Fingerprint e segurança (TOFU)
 
-O Cais Messenger usa o modelo **TOFU (Trust On First Use — Confiar no Primeiro Uso)**:
+O PontoLAN usa o modelo **TOFU (Trust On First Use — Confiar no Primeiro Uso)**:
 - Na primeira conexão com uma máquina, o aplicativo registra a **fingerprint** (impressão digital criptográfica) daquele computador.
-- Se em uma conexão futura a fingerprint mudar inesperadamente, o Cais Messenger exibe um **alerta de segurança**.
+- Se em uma conexão futura a fingerprint mudar inesperadamente, o PontoLAN exibe um **alerta de segurança**.
 - **Quando isso acontece?** Pode ser porque o sistema foi reinstalado, os dados do app foram apagados ou outro equipamento assumiu o mesmo IP. Confirme com o colega antes de aceitar a nova fingerprint.
 
 ---
 
 ## 10. Perguntas frequentes (FAQ)
 
-**Preciso de internet para usar o Cais Messenger?**
+**Preciso de internet para usar o PontoLAN?**
 Não. Ele funciona 100% na rede local (cabo ou Wi-Fi interno).
 
 **Preciso criar conta ou senha?**
@@ -138,7 +138,7 @@ Não. Basta definir o nome da máquina na primeira execução.
 Sim. O histórico local é preservado no computador ao reiniciar o aplicativo.
 
 **Por que uma máquina aparece como offline mesmo ligada?**
-Verifique se o Cais Messenger está aberto nela, se o IP na Agenda está correto e se a porta `47800/TCP` está liberada no firewall.
+Verifique se o PontoLAN está aberto nela, se o IP na Agenda está correto e se a porta `47800/TCP` está liberada no firewall.
 
 ---
 

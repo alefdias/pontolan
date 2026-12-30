@@ -1,10 +1,10 @@
-# Política de Segurança — Cais Messenger
+# Política de Segurança — PontoLAN
 
 ## Como relatar uma vulnerabilidade
 Se você encontrar uma falha de segurança, **não abra uma issue pública**.
 Entre em contato diretamente com o mantenedor por canal privado, descrevendo:
 - Passos para reproduzir o problema;
-- Versão do Cais Messenger afetada;
+- Versão do PontoLAN afetada;
 - Impacto observado.
 
 ## Escopo
@@ -20,6 +20,6 @@ Estão no escopo de análise:
 - Sistema operacional Windows desatualizado ou sem proteção básica.
 
 ## Compromissos
-- O Cais Messenger **não coleta telemetria** nem envia dados para fora da rede local.
+- O PontoLAN **não coleta telemetria** nem envia dados para fora da rede local.
 - Chaves privadas, certificados `.pfx` e senhas **nunca** são versionados neste repositório.
 

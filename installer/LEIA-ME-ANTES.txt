@@ -11,4 +11,4 @@ Requisitos e alterações no sistema:
 - Durante a instalação, o instalador libera o aplicativo no Firewall do Windows apenas para redes privadas e de domínio (nunca para rede pública).
 - É necessário confirmar a elevação de privilégios (UAC) para instalar em Arquivos de Programas e configurar o firewall.
 
-Clique em "Avançar" para continuar.
+Clique em "Avançar" para continuar. Na etapa de Termos de Uso e Política de Privacidade, role o texto até o fim e marque a caixa de aceite. O PontoLAN é software livre sob AGPL-3.0-or-later; o código-fonte está em https://github.com/alefdias/pontolan.

@@ -1,6 +1,6 @@
 # Prompt para o Antigravity — rodada 3
 
-Copie o bloco abaixo e cole no Antigravity, com a pasta `/home/alef/Cais menssenger`
+Copie o bloco abaixo e cole no Antigravity, com a pasta `/home/alef/PontoLAN`
 aberta como workspace (atenção ao espaço no caminho).
 
 A rodada 2 entregou só parte do que foi pedido (`docs/CHANGELOG.md`,
@@ -13,7 +13,7 @@ Depois vêm as tarefas desta rodada, que cobrem o recurso novo do app:
 
 ## Contexto atual do app
 
-**Cais Messenger**: chat P2P de rede local, sem conta e sem servidor.
+**PontoLAN**: chat P2P de rede local, sem conta e sem servidor.
 Stack: **Rust + Tauri 2 + Svelte 5**. Alvo: **Windows `.exe`**, rede cabeada,
 IPs fixos, porta **47800/TCP**. Interface em português, tema escuro, verde `#0dbd8b`.
 
@@ -36,7 +36,7 @@ O outro agente cuida agora de `src/` e `src-tauri/`. **Não toque neles.**
 - **NÃO** invente recurso que o app não tem. Se não tem certeza, escreva
   "não implementado nesta versão".
 - Textos em **PT-BR** correto, tom direto, sem jargão.
-- Produto: **Cais Messenger**; binário: `cais-messenger.exe`.
+- Produto: **PontoLAN**; binário: `pontolan.exe`.
 
 ---
 
@@ -106,12 +106,12 @@ fingerprint, horário).
 
 ## Tarefa 4 — Instalador: firewall também para a chamada
 
-Em `installer/cais.iss`, além da regra de porta **47800/TCP** que já existe,
+Em `installer/pontolan.iss`, além da regra de porta **47800/TCP** que já existe,
 adicionar uma regra **por programa** (vale para TCP e UDP, que é o que o áudio
 e o vídeo usam), restrita a redes locais:
 
 ```
-netsh advfirewall firewall add rule name="Cais Messenger (app)" dir=in action=allow
+netsh advfirewall firewall add rule name="PontoLAN (app)" dir=in action=allow
   program="{app}\{#MyAppExeName}" enable=yes profile=domain,private
 ```
 
@@ -154,7 +154,7 @@ Página de apresentação que abre **sem internet** (zero CDN, zero fonte extern
 nome, frase curta ("conversa direta entre os computadores da sua rede — sem
 conta, sem servidor"), três blocos (mensagens, arquivos, chamadas), uma seção
 "o que ele não faz" (não passa pela internet, não tem nuvem, não tem conta) e um
-bloco de download apontando para `Cais-Messenger-Setup-0.2.0.exe` com aviso do
+bloco de download apontando para `PontoLAN-Setup-0.2.0.exe` com aviso do
 SmartScreen. Usar a paleta do app. Nada de JavaScript obrigatório.
 
 ## Tarefa 8 — `SECURITY.md` na raiz

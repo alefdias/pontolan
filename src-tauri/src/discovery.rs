@@ -13,7 +13,7 @@ use crate::net::{self, ips_locais, AppState, Descoberto};
 use serde_json::json;
 
 /// Tipo de serviço anunciado. Precisa terminar em `._tcp.local.`.
-pub const SERVICO: &str = "_cais._tcp.local.";
+pub const SERVICO: &str = "_pontolan._tcp.local.";
 
 /// Porta UDP usada para descoberta direta por broadcast na LAN (fallback confiável ao mDNS).
 const PORTA_BEACON_UDP: u16 = 47801;
@@ -25,7 +25,7 @@ const INTERVALO_LIMPEZA: Duration = Duration::from_secs(15);
 fn host_local() -> String {
     let bruto = hostname::get()
         .map(|h| h.to_string_lossy().to_string())
-        .unwrap_or_else(|_| "cais".to_string());
+        .unwrap_or_else(|_| "pontolan".to_string());
 
     let limpo: String = bruto
         .chars()
@@ -40,7 +40,7 @@ fn host_local() -> String {
 
     let limpo = limpo.trim_matches('-');
     if limpo.is_empty() {
-        "cais".to_string()
+        "pontolan".to_string()
     } else {
         limpo.chars().take(40).collect()
     }

@@ -480,8 +480,8 @@ pub fn pasta_downloads() -> Result<PathBuf> {
     Ok(base)
 }
 
-/// Pasta interna do app para áudios: `%APPDATA%\cais-messenger\sistema`
-/// (Windows) ou `~/.config/cais-messenger/sistema` (Linux).
+/// Pasta interna do app para áudios: `%APPDATA%\pontolan\sistema`
+/// (Windows) ou `~/.config/pontolan/sistema` (Linux).
 pub fn pasta_audios(dados: &Path) -> PathBuf {
     dados.join("sistema")
 }
@@ -1958,7 +1958,7 @@ pub fn flush_fila(state: Arc<AppState>, contato: String) {
 }
 
 /// Move áudios antigos (salvos em Downloads ou na pasta temporária) para
-/// `.../cais-messenger/sistema` e atualiza os caminhos gravados no banco.
+/// `.../pontolan/sistema` e atualiza os caminhos gravados no banco.
 pub fn migrar_audios_para_sistema(state: &Arc<AppState>) {
     let dir = pasta_audios(&state.dados);
     if std::fs::create_dir_all(&dir).is_err() {
@@ -2069,7 +2069,7 @@ mod testes {
 
     #[test]
     fn caminho_unico_nao_sobrescreve() {
-        let dir = std::env::temp_dir().join(format!("cais-arquivo-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("pontolan-arquivo-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("a.txt"), b"x").unwrap();
 
@@ -2082,7 +2082,7 @@ mod testes {
     #[test]
     fn hash_hex_tem_64_caracteres() {
         let mut h = Sha256::new();
-        h.update(b"cais");
+        h.update(b"pontolan");
         assert_eq!(hash_hex(&h.finalize()).len(), 64);
     }
 

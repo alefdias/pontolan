@@ -1,4 +1,4 @@
-# Roadmap — Cais Messenger
+# Roadmap — PontoLAN
 
 Planejamento realista de evolução do projeto:
 

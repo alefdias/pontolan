@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../i18n.svelte.js'
   import { tick } from 'svelte'
   import { open } from '@tauri-apps/plugin-dialog'
   import { convertFileSrc } from '@tauri-apps/api/core'
@@ -124,8 +125,8 @@
     if (!tit) return
     const eid = `e${Date.now()}`
     const partes = [`📅 [EVENTO:${eid}] ${tit}`]
-    if (eventoDataHora.trim()) partes.push(`🕒 Quando: ${eventoDataHora.trim()}`)
-    if (eventoLocal.trim()) partes.push(`📍 Local: ${eventoLocal.trim()}`)
+    if (eventoDataHora.trim()) partes.push(t('🕒 Quando: {texto}', { texto: eventoDataHora.trim() }))
+    if (eventoLocal.trim()) partes.push(t('📍 Local: {texto}', { texto: eventoLocal.trim() }))
     eventoAberto = false
     eventoTitulo = ''
     eventoDataHora = ''
@@ -233,10 +234,10 @@
         if (Array.isArray(salvo) && salvo.length) return salvo
       } catch {}
       return [
-        'Recebido, já estou verificando 👍',
-        'Pode enviar!',
-        'Pedido pronto ✅',
-        'Já estou indo'
+        t('Recebido, já estou verificando 👍'),
+        t('Pode enviar!'),
+        t('Pedido pronto ✅'),
+        t('Já estou indo')
       ]
     })()
   )
@@ -365,7 +366,7 @@
         segundosAudio += 1
       }, 1000)
     } catch {
-      alert('Não foi possível acessar o microfone neste computador.')
+      alert(t('Não foi possível acessar o microfone neste computador.'))
     }
   }
 
@@ -565,16 +566,16 @@
 
   const online = $derived(!!contato?.online)
   const rotulosPresenca = {
-    ocupado: 'ocupado',
-    ausente: 'ausente',
-    nao_perturbe: 'não perturbe'
+    ocupado: t('ocupado'),
+    ausente: t('ausente'),
+    nao_perturbe: t('não perturbe')
   }
   const statusTexto = $derived(
     digitando
-      ? 'digitando…'
+      ? t('digitando…')
       : !online
-        ? 'offline'
-        : rotulosPresenca[contato?.presenca] || 'online'
+        ? t('offline')
+        : rotulosPresenca[contato?.presenca] || t('online')
   )
   const fingerprint = $derived(contato?.fingerprint || '')
 
@@ -686,9 +687,9 @@
       const defaultPath = await desktopDir().catch(() => undefined)
       const escolha = await open({
         multiple: true,
-        title: 'Escolher qualquer arquivo',
+        title: t('Escolher qualquer arquivo'),
         defaultPath,
-        filters: [{ name: 'Todos os arquivos (*.*)', extensions: ['*'] }]
+        filters: [{ name: t('Todos os arquivos (*.*)'), extensions: ['*'] }]
       })
       if (!escolha) return
       const caminhos = Array.isArray(escolha) ? escolha : [escolha]
@@ -705,7 +706,7 @@
       const escolha = await open({
         directory: true,
         multiple: false,
-        title: 'Escolher pasta',
+        title: t('Escolher pasta'),
         defaultPath
       })
       if (!escolha) return
@@ -735,13 +736,12 @@
           <circle cx="41" cy="30" r="4.8" fill="#ffffff"/>
         </svg>
       </div>
-      <h2 style="color:var(--accent)">PontoLAN</h2>
+      <h2 style="color:var(--accent)">{t('PontoLAN')}</h2>
       <p>
-        Conversa direta entre computadores da mesma rede. Sem conta, sem servidor, sem
-        internet.
+        {t('Conversa direta entre computadores da mesma rede. Sem conta, sem servidor, sem internet.')}
       </p>
       <p class="dica">
-        Digite o nome de uma máquina na barra da esquerda para abrir uma conversa.
+        {t('Digite o nome de uma máquina na barra da esquerda para abrir uma conversa.')}
       </p>
     </div>
   {:else}
@@ -763,7 +763,7 @@
           <span class="dot" class:online></span>
           <span>{statusTexto}</span>
           {#if fingerprint}
-            <span class="fp" title="fingerprint da identidade do contato"
+            <span class="fp" title="{t('fingerprint da identidade do contato')}"
               >{fingerprint.slice(0, 12)}</span
             >
           {/if}
@@ -774,8 +774,8 @@
           class="btn-icone"
           onclick={() => onvoz()}
           disabled={!online}
-          title="Chamada de voz"
-          aria-label="Chamada de voz"
+          title="{t('Chamada de voz')}"
+          aria-label="{t('Chamada de voz')}"
         >
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
         </button>
@@ -783,8 +783,8 @@
           class="btn-icone"
           onclick={() => onvideo()}
           disabled={!online}
-          title="Chamada de vídeo"
-          aria-label="Chamada de vídeo"
+          title="{t('Chamada de vídeo')}"
+          aria-label="{t('Chamada de vídeo')}"
         >
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
         </button>
@@ -792,24 +792,24 @@
           class="btn-icone"
           onclick={() => onremoto()}
           disabled={!online}
-          title="Acesso remoto"
-          aria-label="Acesso remoto"
+          title="{t('Acesso remoto')}"
+          aria-label="{t('Acesso remoto')}"
         >
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
         </button>
         <button
           class="btn-icone"
           onclick={() => onnotas()}
-          title="Notas e lembretes"
-          aria-label="Notas e lembretes"
+          title="{t('Notas e lembretes')}"
+          aria-label="{t('Notas e lembretes')}"
         >
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
         </button>
         <button
           class="btn-icone"
           onclick={() => (galeriaAberta = !galeriaAberta)}
-          title="Galeria de arquivos e fotos"
-          aria-label="Galeria de arquivos"
+          title="{t('Galeria de arquivos e fotos')}"
+          aria-label="{t('Galeria de arquivos')}"
         >
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
         </button>
@@ -820,44 +820,44 @@
             if (!buscaAberta) termoBusca = ''
             else setTimeout(() => buscaEl?.focus(), 0)
           }}
-          title="Buscar na conversa (Ctrl+F)"
-          aria-label="Buscar na conversa"
+          title="{t('Buscar na conversa (Ctrl+F)')}"
+          aria-label="{t('Buscar na conversa')}"
         >
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </button>
         <button
           class="btn-icone"
           onclick={() => {
-            if (confirm(`Limpar todo o histórico local da conversa com ${nome}?`)) {
+            if (confirm(t('Limpar todo o histórico local da conversa com {nome}?', { nome: nome }))) {
               onlimpar(nome)
             }
           }}
-          title="Limpar histórico da conversa"
-          aria-label="Limpar conversa"
+          title="{t('Limpar histórico da conversa')}"
+          aria-label="{t('Limpar conversa')}"
         >
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
         </button>
         {#if !online}
-          <button class="btn" onclick={() => onconectar(nome)}>Reconectar</button>
+          <button class="btn" onclick={() => onconectar(nome)}>{t('Reconectar')}</button>
         {/if}
       </div>
     </header>
 
     {#if pinAtual}
       <div class="pin-banner">
-        <span>📌 <strong>Fixado:</strong> {pinAtual}</span>
-        <button type="button" class="btn-ghost" onclick={desfixar} title="Desfixar">✕</button>
+        <span>📌 <strong>{t('Fixado:')}</strong> {pinAtual}</span>
+        <button type="button" class="btn-ghost" onclick={desfixar} title="{t('Desfixar')}">✕</button>
       </div>
     {/if}
 
     {#if galeriaAberta}
       <div class="galeria-box">
         <div class="galeria-head">
-          <strong>Arquivos e fotos desta conversa ({arquivosConversa.length})</strong>
-          <button type="button" class="btn-ghost" onclick={() => (galeriaAberta = false)}>Fechar</button>
+          <strong>{t('Arquivos e fotos desta conversa (')}{arquivosConversa.length})</strong>
+          <button type="button" class="btn-ghost" onclick={() => (galeriaAberta = false)}>{t('Fechar')}</button>
         </div>
         {#if arquivosConversa.length === 0}
-          <p class="muted" style="margin:6px 0">Nenhum arquivo trocado ainda.</p>
+          <p class="muted" style="margin:6px 0">{t('Nenhum arquivo trocado ainda.')}</p>
         {:else}
           <div class="galeria-grid">
             {#each arquivosConversa as m (m.id)}
@@ -885,8 +885,8 @@
         <input
           bind:this={buscaEl}
           bind:value={termoBusca}
-          placeholder="Buscar mensagem ou arquivo nesta conversa..."
-          aria-label="Buscar na conversa"
+          placeholder="{t('Buscar mensagem ou arquivo nesta conversa...')}"
+          aria-label="{t('Buscar na conversa')}"
           style="flex:1;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text)"
         />
         <button
@@ -894,7 +894,7 @@
           onclick={() => {
             buscaAberta = false
             termoBusca = ''
-          }}>Fechar</button
+          }}>{t('Fechar')}</button
         >
       </div>
     {/if}
@@ -923,17 +923,17 @@
           <div class="msg-row" class:out={m.direcao === 'enviada'}>
             <div class="bubble" class:out={m.direcao === 'enviada'} class:in={m.direcao === 'recebida'}>
               <div class="msg-hover-bar">
-                <button type="button" onclick={() => reagir(m.id, '👍')} title="Curtir">👍</button>
-                <button type="button" onclick={() => reagir(m.id, '✅')} title="Confirmado">✅</button>
-                <button type="button" onclick={() => reagir(m.id, '👀')} title="Visto">👀</button>
-                <button type="button" onclick={() => { respondendo = m; area?.focus() }} title="Responder">↩</button>
-                <button type="button" onclick={() => onencaminhar(m)} title="Encaminhar">↪</button>
-                <button type="button" onclick={() => fixarMensagem(m)} title="Fixar no topo">📌</button>
+                <button type="button" onclick={() => reagir(m.id, '👍')} title="{t('Curtir')}">👍</button>
+                <button type="button" onclick={() => reagir(m.id, '✅')} title="{t('Confirmado')}">✅</button>
+                <button type="button" onclick={() => reagir(m.id, '👀')} title="{t('Visto')}">👀</button>
+                <button type="button" onclick={() => { respondendo = m; area?.focus() }} title="{t('Responder')}">↩</button>
+                <button type="button" onclick={() => onencaminhar(m)} title="{t('Encaminhar')}">↪</button>
+                <button type="button" onclick={() => fixarMensagem(m)} title="{t('Fixar no topo')}">📌</button>
                 {#if m.direcao === 'enviada' && m.tipo !== 'arquivo' && !apagadasSet.has(m.id)}
-                  <button type="button" onclick={() => iniciarEdicao(m)} title="Editar">✏️</button>
+                  <button type="button" onclick={() => iniciarEdicao(m)} title="{t('Editar')}">✏️</button>
                 {/if}
                 {#if !apagadasSet.has(m.id)}
-                  <button type="button" onclick={() => (apagarAlvo = m)} title="Apagar">🗑️</button>
+                  <button type="button" onclick={() => (apagarAlvo = m)} title="{t('Apagar')}">🗑️</button>
                 {/if}
               </div>
               {#if m.tipo === 'arquivo' && m.arquivo}
@@ -947,7 +947,7 @@
                   />
                 {:else if ehAudio(m.arquivo)}
                   <div class="msg-audio-wrap">
-                    <span style="font-size:12px;font-weight:600">🎙️ Mensagem de voz</span>
+                    <span style="font-size:12px;font-weight:600">{t('🎙️ Mensagem de voz')}</span>
                     <audio controls src={urlImagem(m.arquivo.caminho)} class="msg-audio"></audio>
                     {#if pct(m) !== null && pct(m) < 100}
                       <div class="arquivo-barra" style="margin-top:4px">
@@ -963,7 +963,7 @@
                     <span class="arquivo-nome" title={m.arquivo.nome}>{m.arquivo.nome}</span>
                     <span class="arquivo-tamanho">
                       {tamanho(m.arquivo.tamanho)}
-                      {#if m.arquivo.status === 'recebido'}· recebido{/if}
+                      {#if m.arquivo.status === 'recebido'}{t('· recebido')}{/if}
                       {#if m.arquivo.sha256}· {m.arquivo.sha256.slice(0, 8)}{/if}
                     </span>
                     {#if pct(m) !== null && pct(m) < 100}
@@ -973,7 +973,7 @@
                     {/if}
                     {#if ehExecutavel(m.arquivo)}
                       <div style="font-size:11px;color:#d97706;font-weight:600;margin-top:4px">
-                        ⚠️ Arquivo executável — verifique antes de abrir
+                        {t('⚠️ Arquivo executável — verifique antes de abrir')}
                       </div>
                     {/if}
                     {#if m.arquivo.caminho}
@@ -984,7 +984,7 @@
                           style="font-size:11px;padding:3px 8px"
                           onclick={() => abrirArquivoSeguro(m.arquivo)}
                         >
-                          📂 Abrir
+                          {t('📂 Abrir')}
                         </button>
                         <button
                           type="button"
@@ -992,7 +992,7 @@
                           style="font-size:11px;padding:3px 8px"
                           onclick={() => api.abrirPasta(m.arquivo.caminho)}
                         >
-                          📁 Pasta
+                          {t('📁 Pasta')}
                         </button>
                       </div>
                     {/if}
@@ -1000,7 +1000,7 @@
                 </div>
                 {/if}
               {:else if apagadasSet.has(m.id)}
-                <div class="msg-texto" style="font-style:italic;opacity:0.65">🚫 Mensagem apagada</div>
+                <div class="msg-texto" style="font-style:italic;opacity:0.65">{t('🚫 Mensagem apagada')}</div>
               {:else if !edicoesPorMsg[m.id] && efeitoDaMensagem(m.texto)}
                 {@const fxId = efeitoDaMensagem(m.texto)}
                 {@const fxInfo = EFEITOS_POR_ID[fxId]}
@@ -1008,13 +1008,13 @@
                   <div class="fx-msg-head">
                     <span>✨ {fxInfo ? fxInfo.nome : fxId}</span>
                     {#if fxInfo}
-                      <span class="fx-msg-meta">{fxInfo.loop ? 'em loop' : `${Number(fxInfo.duracao).toFixed(1)}s`}</span>
+                      <span class="fx-msg-meta">{fxInfo.loop ? t('em loop') : `${Number(fxInfo.duracao).toFixed(1)}s`}</span>
                     {/if}
                   </div>
                   {#if fxInfo}
                     <EfeitoPixel id={fxId} alturaMax={170} />
                   {:else}
-                    <div class="msg-texto">Efeito pixel indisponível.</div>
+                    <div class="msg-texto">{t('Efeito pixel indisponível.')}</div>
                   {/if}
                 </div>
               {:else if parseEnquete(m.texto)}
@@ -1039,7 +1039,7 @@
                       <span class="poll-stat">{qtd} ({p}%)</span>
                     </button>
                   {/each}
-                  <div class="poll-foot">{totalVotos} voto(s) · clique para votar</div>
+                  <div class="poll-foot">{totalVotos} {t('voto(s) · clique para votar')}</div>
                 </div>
               {:else if parseEvento(m.texto)}
                 {@const ev = parseEvento(m.texto)}
@@ -1059,7 +1059,7 @@
                       class:escolhida={minhaResp === 'sim'}
                       onclick={() => responderEvento(ev.id, 'sim')}
                     >
-                      ✅ Vou ({sims})
+                      {t('✅ Vou (')}{sims})
                     </button>
                     <button
                       type="button"
@@ -1067,7 +1067,7 @@
                       class:escolhida={minhaResp === 'nao'}
                       onclick={() => responderEvento(ev.id, 'nao')}
                     >
-                      ❌ Não ({naos})
+                      {t('❌ Não (')}{naos})
                     </button>
                   </div>
                 </div>
@@ -1075,12 +1075,12 @@
                 {@const av = parseAviso(m.texto)}
                 {@const confirmado = avisosConfirmados.has(av.id)}
                 <div class="aviso-card">
-                  <div class="aviso-head">📢 Aviso Geral</div>
+                  <div class="aviso-head">{t('📢 Aviso Geral')}</div>
                   <div class="msg-texto">{av.corpo}</div>
                   {#if m.direcao === 'recebida'}
                     <div style="margin-top:8px">
                       {#if confirmado}
-                        <span class="aviso-ok-badge">✓ Leitura confirmada</span>
+                        <span class="aviso-ok-badge">{t('✓ Leitura confirmada')}</span>
                       {:else}
                         <button
                           type="button"
@@ -1088,13 +1088,13 @@
                           style="padding:5px 10px;font-size:12px"
                           onclick={() => confirmarLeituraAviso(av.id)}
                         >
-                          ✅ Confirmar leitura
+                          {t('✅ Confirmar leitura')}
                         </button>
                       {/if}
                     </div>
                   {:else if confirmado}
                     <div style="margin-top:6px">
-                      <span class="aviso-ok-badge">✓ Confirmado por {nome}</span>
+                      <span class="aviso-ok-badge">{t('✓ Confirmado por')} {nome}</span>
                     </div>
                   {/if}
                 </div>
@@ -1103,12 +1103,12 @@
                 <div class="msg-quote">{linhas[0].slice(2)}</div>
                 <div class="msg-texto">
                   {linhas.slice(1).join('\n')}
-                  {#if edicoesPorMsg[m.id]}<small style="opacity:0.65"> (editado)</small>{/if}
+                  {#if edicoesPorMsg[m.id]}<small style="opacity:0.65"> {t('(editado)')}</small>{/if}
                 </div>
               {:else}
                 <div class="msg-texto">
                   {edicoesPorMsg[m.id] ?? m.texto}
-                  {#if edicoesPorMsg[m.id]}<small style="opacity:0.65"> (editado)</small>{/if}
+                  {#if edicoesPorMsg[m.id]}<small style="opacity:0.65"> {t('(editado)')}</small>{/if}
                 </div>
               {/if}
               {#if Object.keys(reacoes).length > 0}
@@ -1130,7 +1130,7 @@
           </div>
         {/if}
       {:else}
-        <div class="dia">sem mensagens ainda</div>
+        <div class="dia">{t('sem mensagens ainda')}</div>
       {/each}
     </div>
 
@@ -1140,22 +1140,22 @@
           <div class="arquivo-icone">📎</div>
           <div class="oferta-info">
             <strong>{o.nome}</strong>
-            <span>{tamanho(o.tamanho)} · aguardando sua decisão</span>
+            <span>{tamanho(o.tamanho)} {t('· aguardando sua decisão')}</span>
           </div>
           <div class="oferta-acoes">
-            <button class="btn primario" onclick={() => onaceitar(o)}>Aceitar</button>
-            <button class="btn perigo" onclick={() => onrecusar(o)}>Recusar</button>
+            <button class="btn primario" onclick={() => onaceitar(o)}>{t('Aceitar')}</button>
+            <button class="btn perigo" onclick={() => onrecusar(o)}>{t('Recusar')}</button>
           </div>
         </div>
       {/each}
     {/if}
 
-    <div class="digitando">{digitando ? `${nome} está digitando…` : ''}</div>
+    <div class="digitando">{digitando ? t('{nome} está digitando…', { nome: nome }) : ''}</div>
 
     {#if editando}
       <div class="reply-banner">
-        <span>✏️ Editando mensagem</span>
-        <button type="button" class="btn-ghost" onclick={() => { editando = null; texto = '' }}>Cancelar</button>
+        <span>{t('✏️ Editando mensagem')}</span>
+        <button type="button" class="btn-ghost" onclick={() => { editando = null; texto = '' }}>{t('Cancelar')}</button>
       </div>
     {/if}
 
@@ -1169,7 +1169,7 @@
 
     {#if respondendo}
       <div class="reply-banner">
-        <span>↩ Respondendo: <strong>{(respondendo.texto || respondendo.arquivo?.nome || '').slice(0, 60)}</strong></span>
+        <span>{t('↩ Respondendo:')} <strong>{(respondendo.texto || respondendo.arquivo?.nome || '').slice(0, 60)}</strong></span>
         <button type="button" class="btn-ghost" onclick={() => (respondendo = null)}>✕</button>
       </div>
     {/if}
@@ -1191,14 +1191,14 @@
                 type="button"
                 class="rapida-del"
                 onclick={() => salvarRapidas(respostasRapidas.filter((_, i) => i !== idx))}
-                title="Remover">✕</button
+                title="{t('Remover')}">✕</button
               >
             </div>
           {/each}
         </div>
         <div class="rapidas-add">
-          <input bind:value={novaRapida} placeholder="Nova frase rápida..." onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), adicionarRapida())} />
-          <button type="button" class="btn" onclick={adicionarRapida}>Adicionar</button>
+          <input bind:value={novaRapida} placeholder="{t('Nova frase rápida...')}" onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), adicionarRapida())} />
+          <button type="button" class="btn" onclick={adicionarRapida}>{t('Adicionar')}</button>
         </div>
       </div>
     {/if}
@@ -1206,26 +1206,26 @@
     {#if menuMaisAberto}
       <div class="mais-menu">
         <button type="button" onclick={() => { menuMaisAberto = false; anexar() }}>
-          📄 Enviar arquivo
+          {t('📄 Enviar arquivo')}
         </button>
         <button type="button" onclick={() => { menuMaisAberto = false; anexarPasta() }}>
-          📁 Enviar pasta (.zip)
+          {t('📁 Enviar pasta (.zip)')}
         </button>
         <button type="button" onclick={() => { menuMaisAberto = false; enqueteAberta = true; eventoAberto = false }}>
-          📊 Criar enquete
+          {t('📊 Criar enquete')}
         </button>
         <button type="button" onclick={() => { menuMaisAberto = false; eventoAberto = true; enqueteAberta = false }}>
-          📅 Criar evento
+          {t('📅 Criar evento')}
         </button>
       </div>
     {/if}
 
     {#if enqueteAberta}
       <form class="rapidas-box" onsubmit={enviarEnquete}>
-        <strong style="font-size:13px">📊 Nova enquete</strong>
-        <input bind:value={enquetePergunta} placeholder="Pergunta da enquete..." required />
+        <strong style="font-size:13px">{t('📊 Nova enquete')}</strong>
+        <input bind:value={enquetePergunta} placeholder="{t('Pergunta da enquete...')}" required />
         {#each enqueteOpcoes as _, idx}
-          <input bind:value={enqueteOpcoes[idx]} placeholder={`Opção ${idx + 1}`} required={idx < 2} />
+          <input bind:value={enqueteOpcoes[idx]} placeholder={t('Opção {n}', { n: idx + 1 })} required={idx < 2} />
         {/each}
         <div style="display:flex;gap:6px;justify-content:space-between">
           <button
@@ -1233,11 +1233,11 @@
             class="btn-ghost"
             onclick={() => (enqueteOpcoes = [...enqueteOpcoes, ''])}
           >
-            + Opção
+            {t('+ Opção')}
           </button>
           <div style="display:flex;gap:6px">
-            <button type="button" class="btn-ghost" onclick={() => (enqueteAberta = false)}>Cancelar</button>
-            <button type="submit" class="btn">Enviar enquete</button>
+            <button type="button" class="btn-ghost" onclick={() => (enqueteAberta = false)}>{t('Cancelar')}</button>
+            <button type="submit" class="btn">{t('Enviar enquete')}</button>
           </div>
         </div>
       </form>
@@ -1245,13 +1245,13 @@
 
     {#if eventoAberto}
       <form class="rapidas-box" onsubmit={enviarEvento}>
-        <strong style="font-size:13px">📅 Novo evento</strong>
-        <input bind:value={eventoTitulo} placeholder="Título (ex.: Reunião da equipe)" required />
-        <input bind:value={eventoDataHora} placeholder="Data e horário (ex.: Hoje às 15:00)" />
-        <input bind:value={eventoLocal} placeholder="Local ou setor (ex.: Sala 2 / Farmácia)" />
+        <strong style="font-size:13px">{t('📅 Novo evento')}</strong>
+        <input bind:value={eventoTitulo} placeholder="{t('Título (ex.: Reunião da equipe)')}" required />
+        <input bind:value={eventoDataHora} placeholder="{t('Data e horário (ex.: Hoje às 15:00)')}" />
+        <input bind:value={eventoLocal} placeholder="{t('Local ou setor (ex.: Sala 2 / Farmácia)')}" />
         <div style="display:flex;gap:6px;justify-content:flex-end">
-          <button type="button" class="btn-ghost" onclick={() => (eventoAberto = false)}>Cancelar</button>
-          <button type="submit" class="btn">Enviar evento</button>
+          <button type="button" class="btn-ghost" onclick={() => (eventoAberto = false)}>{t('Cancelar')}</button>
+          <button type="submit" class="btn">{t('Enviar evento')}</button>
         </div>
       </form>
     {/if}
@@ -1261,8 +1261,8 @@
         type="button"
         class="btn-anexo"
         onclick={() => (menuMaisAberto = !menuMaisAberto)}
-        title="Anexar arquivo, pasta, enquete ou evento"
-        aria-label="Mais opções"
+        title="{t('Anexar arquivo, pasta, enquete ou evento')}"
+        aria-label="{t('Mais opções')}"
       >
         +
       </button>
@@ -1273,8 +1273,8 @@
           emojisAberto = !emojisAberto
           if (emojisAberto) efeitosAberto = false
         }}
-        title="Emojis"
-        aria-label="Inserir emoji"
+        title="{t('Emojis')}"
+        aria-label="{t('Inserir emoji')}"
       >
         😊
       </button>
@@ -1285,8 +1285,8 @@
           efeitosAberto = !efeitosAberto
           if (efeitosAberto) emojisAberto = false
         }}
-        title="Efeitos pixel"
-        aria-label="Efeitos pixel"
+        title="{t('Efeitos pixel')}"
+        aria-label="{t('Efeitos pixel')}"
       >
         ✨
       </button>
@@ -1294,8 +1294,8 @@
         type="button"
         class="btn-anexo"
         onclick={() => (rapidasAberto = !rapidasAberto)}
-        title="Respostas rápidas"
-        aria-label="Respostas rápidas"
+        title="{t('Respostas rápidas')}"
+        aria-label="{t('Respostas rápidas')}"
       >
         ⚡
       </button>
@@ -1305,19 +1305,19 @@
         style={urgente ? 'background:#dc2626;color:#ffffff' : ''}
         onclick={() => (urgente = !urgente)}
         title={urgente ? 'Modo URGENTE ativo (clique para desativar)' : 'Enviar como ALERTA URGENTE'}
-        aria-label="Alerta urgente"
+        aria-label="{t('Alerta urgente')}"
       >
         🚨
       </button>
       {#if gravandoAudio}
         <div class="rec-bar">
           <span class="rec-dot"></span>
-          <span>Gravando áudio · <strong>{fmtTempo(segundosAudio)}</strong></span>
+          <span>{t('Gravando áudio ·')} <strong>{fmtTempo(segundosAudio)}</strong></span>
           <button type="button" class="btn-ghost" onclick={cancelarGravacao} style="padding:4px 10px;font-size:12px">
-            Cancelar
+            {t('Cancelar')}
           </button>
           <button type="button" class="btn primario" onclick={enviarGravacao} style="padding:4px 12px;font-size:12px">
-            Enviar áudio
+            {t('Enviar áudio')}
           </button>
         </div>
       {:else}
@@ -1327,17 +1327,17 @@
           oninput={aoDigitar}
           onkeydown={tecla}
           onpaste={aoColar}
-          placeholder={`Mensagem para ${nome}...`}
+          placeholder={t('Mensagem para {nome}...', { nome: nome })}
           rows="1"
-          aria-label="Mensagem"
+          aria-label="{t('Mensagem')}"
         ></textarea>
         {#if !texto.trim()}
           <button
             type="button"
             class="btn-anexo"
             onclick={iniciarGravacao}
-            title="Gravar mensagem de voz"
-            aria-label="Gravar áudio"
+            title="{t('Gravar mensagem de voz')}"
+            aria-label="{t('Gravar áudio')}"
           >
             🎙️
           </button>
@@ -1346,8 +1346,8 @@
           type="submit"
           class="btn-enviar"
           disabled={!texto.trim() || enviando}
-          title="Enviar"
-          aria-label="Enviar mensagem"
+          title="{t('Enviar')}"
+          aria-label="{t('Enviar mensagem')}"
         >
           ➤
         </button>
@@ -1361,16 +1361,16 @@
     <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
     <div class="modal" style="max-width:360px" onclick={(e) => e.stopPropagation()}>
       <header class="modal-head">
-        <h3>🗑️ Apagar mensagem</h3>
-        <button class="icon" onclick={() => (apagarAlvo = null)} aria-label="Fechar">✕</button>
+        <h3>{t('🗑️ Apagar mensagem')}</h3>
+        <button class="icon" onclick={() => (apagarAlvo = null)} aria-label="{t('Fechar')}">✕</button>
       </header>
       <div class="modal-body" style="display:flex;flex-direction:column;gap:10px">
         <p class="muted" style="margin:0;font-size:13px">
-          Escolha como deseja apagar esta mensagem:
+          {t('Escolha como deseja apagar esta mensagem:')}
         </p>
         {#if apagarAlvo.direcao === 'enviada'}
           <button type="button" class="btn perigo" onclick={() => apagarParaTodos(apagarAlvo.id)}>
-            Apagar para todos
+            {t('Apagar para todos')}
           </button>
         {/if}
         <button
@@ -1378,10 +1378,10 @@
           class={apagarAlvo.direcao === 'enviada' ? 'btn' : 'btn perigo'}
           onclick={() => apagarParaMim(apagarAlvo.id)}
         >
-          Apagar apenas para mim
+          {t('Apagar apenas para mim')}
         </button>
         <button type="button" class="btn-ghost" onclick={() => (apagarAlvo = null)}>
-          Cancelar
+          {t('Cancelar')}
         </button>
       </div>
     </div>
@@ -1391,7 +1391,7 @@
 {#if imagemAmpliada}
   <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
   <div class="img-lightbox" onclick={() => (imagemAmpliada = null)}>
-    <img src={imagemAmpliada} alt="Visualização ampliada" />
+    <img src={imagemAmpliada} alt="{t('Visualização ampliada')}" />
   </div>
 {/if}
 
@@ -1399,12 +1399,12 @@
   <div class="overlay" role="presentation">
     <div class="modal" style="max-width:880px">
       <header class="modal-head">
-        <h3>✏️ Editar print antes de enviar</h3>
-        <button class="icon" onclick={fecharEditorPrint} aria-label="Fechar">✕</button>
+        <h3>{t('✏️ Editar print antes de enviar')}</h3>
+        <button class="icon" onclick={fecharEditorPrint} aria-label="{t('Fechar')}">✕</button>
       </header>
       <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;align-items:center">
         <div style="display:flex;align-items:center;gap:8px;width:100%;flex-wrap:wrap">
-          <span style="font-size:12px;color:var(--muted)">Rabiscar com:</span>
+          <span style="font-size:12px;color:var(--muted)">{t('Rabiscar com:')}</span>
           {#each ['#ef4444', '#facc15', '#3b82f6', '#22c55e'] as cor (cor)}
             <button
               type="button"
@@ -1414,7 +1414,7 @@
             ></button>
           {/each}
           <button type="button" class="btn-ghost" onclick={desenharBasePrint} style="margin-left:auto;padding:5px 10px;font-size:12px">
-            ↺ Limpar rabiscos
+            {t('↺ Limpar rabiscos')}
           </button>
         </div>
         <canvas
@@ -1427,9 +1427,9 @@
         ></canvas>
       </div>
       <footer class="modal-foot">
-        <button type="button" class="btn-ghost" onclick={fecharEditorPrint}>Cancelar</button>
+        <button type="button" class="btn-ghost" onclick={fecharEditorPrint}>{t('Cancelar')}</button>
         <button type="button" class="btn primario" onclick={confirmarEnvioPrint} disabled={enviandoPrint}>
-          {enviandoPrint ? 'Enviando...' : '➤ Enviar print'}
+          {enviandoPrint ? 'Enviando...' : t('➤ Enviar print')}
         </button>
       </footer>
     </div>

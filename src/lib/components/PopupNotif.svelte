@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../i18n.svelte.js'
   import { onMount } from 'svelte'
   import { invoke } from '@tauri-apps/api/core'
   import { listen } from '@tauri-apps/api/event'
@@ -6,7 +7,7 @@
 
   const params = new URLSearchParams(window.location.search)
   let remetente = $state(params.get('de') || 'PontoLAN')
-  let texto = $state(params.get('msg') || 'Nova mensagem recebida')
+  let texto = $state(params.get('msg') || t('Nova mensagem recebida'))
   let timer = null
 
   function agendarFechamento() {
@@ -52,16 +53,16 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-<div class="popup-card" onclick={abrirConversa} title="Clique para abrir a conversa">
+<div class="popup-card" onclick={abrirConversa} title="{t('Clique para abrir a conversa')}">
   <div class="popup-head">
     <div class="popup-brand">
       <span class="popup-dot"></span>
       <span class="popup-title">{remetente}</span>
     </div>
-    <button type="button" class="popup-close" onclick={fechar} aria-label="Fechar">✕</button>
+    <button type="button" class="popup-close" onclick={fechar} aria-label="{t('Fechar')}">✕</button>
   </div>
   <div class="popup-body">{texto}</div>
-  <div class="popup-foot">PontoLAN · clique para responder</div>
+  <div class="popup-foot">{t('PontoLAN · clique para responder')}</div>
 </div>
 
 <style>

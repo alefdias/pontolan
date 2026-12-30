@@ -1,4 +1,4 @@
-# Auditoria de Acessibilidade — Cais Messenger
+# Auditoria de Acessibilidade — PontoLAN
 
 > Auditoria somente leitura em `src/App.svelte`, `src/app.css` e `src/lib/components/`.
 

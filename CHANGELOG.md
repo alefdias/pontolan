@@ -5,6 +5,26 @@ Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.9.20] - 2026-12-30
+
+### Adicionado
+- Licença do projeto alterada para **AGPL-3.0-or-later** em `LICENSE`, metadados (`package.json`, `Cargo.toml`, `tauri.conf.json`) e artefatos de instalador, com oferta do código-fonte em https://github.com/alefdias/pontolan.
+- Termos de Uso e Política de Privacidade em `pt-BR`, `English` e `Español` (`legal/`), exibidos no primeiro uso do app e no instalador; o aceite só é liberado depois de o usuário rolar o texto até o fim e marcar a caixa, e a versão aceita fica registrada localmente.
+- Página obrigatória de Termos de Uso e Política de Privacidade no instalador Inno Setup, com seletor de idioma (`pt-BR`, `English`, `Español`), textos localizados e validação do aceite.
+- Instaladores NSIS e MSI configurados com os três idiomas e `legal/termos-e-privacidade-instalador.txt`.
+- README com prints reais de todas as telas do aplicativo em `docs/screenshots/`.
+
+### Alterado
+- Desinstalador NSIS com mensagem localizada nos três idiomas e aviso sobre o código-fonte livre.
+- Documentação de release, workflow do Windows e changelogs atualizados para o PontoLAN 0.9.20 e a licença AGPL-3.0-or-later.
+
+## [0.9.19] - 2026-12-30
+
+### Adicionado
+- Busca de efeitos pixel em português (`fogo`, `raio`, `coração`, `explosão`, `chuva`) com nomes, categorias e tags localizadas em pt-BR, EN e ES para todos os 244 efeitos.
+- Seletor de idioma em Configurações (`pt-BR`, `en`, `es`) que troca imediatamente interface, menus, botões, toasts, notificações, busca e efeitos pixel, sem reiniciar o aplicativo.
+- Detecção automática do idioma do sistema no primeiro install (pt-BR em português ou fuso do Brasil, es em espanhol, en nos demais), sempre alterável manualmente.
+
 ## [0.9.12] - 2026-12-28
 
 ### Corrigido
@@ -13,8 +33,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [0.9.11] - 2026-12-22
 
 ### Corrigido
-- **Aba Sistema em Configurações:** corrigido erro de digitação (`secao === 'sistema'` → `secao = 'sistema'`) em [Settings.svelte](file:///home/alef/Cais%20menssenger/src/lib/components/Settings.svelte) que impedia abrir a aba Sistema ao clicar.
-- **Campo de texto compacto no chat:** altura inicial fixada em `40px` alinhada aos botões e placeholder encurtado em [Chat.svelte](file:///home/alef/Cais%20menssenger/src/lib/components/Chat.svelte) e [app.css](file:///home/alef/Cais%20menssenger/src/app.css).
+- **Aba Sistema em Configurações:** corrigido erro de digitação (`secao === 'sistema'` → `secao = 'sistema'`) em [Settings.svelte](file:///home/alef/PontoLAN/src/lib/components/Settings.svelte) que impedia abrir a aba Sistema ao clicar.
+- **Campo de texto compacto no chat:** altura inicial fixada em `40px` alinhada aos botões e placeholder encurtado em [Chat.svelte](file:///home/alef/PontoLAN/src/lib/components/Chat.svelte) e [app.css](file:///home/alef/PontoLAN/src/app.css).
 - **Balão único em tema claro:** exibido apenas o balão interno quando o app está aberto/em foco (em outra conversa) e apenas o balão flutuante claro no canto inferior direito quando minimizado/em segundo plano, sem duplicar com a notificação nativa do Windows.
 - **Chat responsivo durante chamada de vídeo:** botões e cabeçalho da gaveta lateral `.call-chat-drawer` adaptados para caber sem cortar e quebrar para baixo em janelas até `1050px`.
 
@@ -37,12 +57,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - **Apagar conversa na lista lateral:** clique com o botão direito ou no ícone `⋮` em qualquer conversa para **Favoritar**, **Limpar mensagens** ou **Apagar conversa**. Conversas apagadas somem da lista e não são re-adicionadas automaticamente pelo radar da rede até você adicioná-las novamente em **Descobrir na Rede** ou na **Agenda**.
 
 ### Corrigido
-- **Arquivo enviado aparece na hora no chat:** corrigido `oferecer_arquivo` em [net.rs](file:///home/alef/Cais%20menssenger/src-tauri/src/net.rs) (agora emite o evento `mensagem`) e `enviarArquivo` em [App.svelte](file:///home/alef/Cais%20menssenger/src/App.svelte) para exibir o card do arquivo imediatamente após enviar, sem precisar fechar e reabrir o aplicativo.
+- **Arquivo enviado aparece na hora no chat:** corrigido `oferecer_arquivo` em [net.rs](file:///home/alef/PontoLAN/src-tauri/src/net.rs) (agora emite o evento `mensagem`) e `enviarArquivo` em [App.svelte](file:///home/alef/PontoLAN/src/App.svelte) para exibir o card do arquivo imediatamente após enviar, sem precisar fechar e reabrir o aplicativo.
 
 ## [0.9.7] - 2026-12-22
 
 ### Melhorado
-- **Volume máximo nos sons de notificação e chamada:** [sound.js](file:///home/alef/Cais%20menssenger/src/lib/sound.js) agora usa compressor de áudio (`DynamicsCompressorNode`), ondas combinadas (`triangle` + `square`) e ganho máximo (`0.95`–`1.0`) para que mensagens, avisos gerais, alertas urgentes e chamadas toquem bem alto e nítido.
+- **Volume máximo nos sons de notificação e chamada:** [sound.js](file:///home/alef/PontoLAN/src/lib/sound.js) agora usa compressor de áudio (`DynamicsCompressorNode`), ondas combinadas (`triangle` + `square`) e ganho máximo (`0.95`–`1.0`) para que mensagens, avisos gerais, alertas urgentes e chamadas toquem bem alto e nítido.
 
 ## [0.9.6] - 2026-12-22
 
@@ -64,7 +84,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ## [0.9.4] - 2026-12-16
 
 ### Corrigido
-- **Travamento ao abrir no Windows e Linux ("não está respondendo"):** eliminado deadlock no mutex do banco de dados (`state.db()`) dentro de `commands::status` (onde `chamadas_perdidas` e `invisivel` disputavam o mesmo lock na thread principal), além de outros dois deadlocks semelhantes em `net.rs` (`negociar_partes` no modo invisível e `preparar_contato` ao renomear por fingerprint). Com isso, todos os contatos e conversas antigas do banco `cais.db` carregam imediatamente ao iniciar.
+- **Travamento ao abrir no Windows e Linux ("não está respondendo"):** eliminado deadlock no mutex do banco de dados (`state.db()`) dentro de `commands::status` (onde `chamadas_perdidas` e `invisivel` disputavam o mesmo lock na thread principal), além de outros dois deadlocks semelhantes em `net.rs` (`negociar_partes` no modo invisível e `preparar_contato` ao renomear por fingerprint). Com isso, todos os contatos e conversas antigas do banco `pontolan.db` carregam imediatamente ao iniciar.
 
 ## [0.9.0] - 2026-12-14
 
@@ -289,4 +309,4 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Bandeja do sistema (system tray) no Windows.
 - Fila de saída local quando a máquina de destino está offline.
 - Verificação de fingerprint (TOFU) com alerta de segurança.
-- Instalador Windows (`Cais-Messenger-Setup-0.1.0.exe`) via Inno Setup 6.
+- Instalador Windows (`PontoLAN-Setup-0.1.0.exe`) via Inno Setup 6.

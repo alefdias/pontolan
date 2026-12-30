@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "PontoLAN",
-  "version": "0.9.18",
-  "identifier": "br.com.cais.messenger",
+  "version": "0.9.20",
+  "identifier": "br.com.pontolan",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -29,7 +29,7 @@
       "assetProtocol": {
         "enable": true,
         "scope": [
-          "$CONFIG/cais-messenger/**",
+          "$CONFIG/pontolan/**",
           "$DOWNLOAD/**",
           "$TEMP/pontolan-audios/**"
         ]
@@ -59,14 +59,23 @@
       "nsis": {
         "installMode": "perMachine",
         "languages": [
-          "PortugueseBR"
+          "PortugueseBR",
+          "English",
+          "Spanish"
         ],
-        "installerHooks": "./windows/installer-hooks.nsh"
+        "installerHooks": "./windows/installer-hooks.nsh",
+        "displayLanguageSelector": true
       },
       "wix": {
-        "language": "pt-BR"
+        "language": [
+          "pt-BR",
+          "en-US",
+          "es-ES"
+        ]
       }
-    }
+    },
+    "license": "AGPL-3.0-or-later",
+    "licenseFile": "../legal/termos-e-privacidade-instalador.txt"
   },
   "plugins": {
     "updater": {

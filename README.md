@@ -6,17 +6,112 @@ os computadores conversam **direto entre si**, pela porta **47800/TCP**.
 Feito para redes cabeadas com IP fixo — farmácia, oficina, cozinha, escritório — onde
 todo mundo só precisa falar com as máquinas do lado.
 
+## Telas do aplicativo
+
+Os prints abaixo são reais, capturados do aplicativo em execução (tema claro, pt-BR) pelo
+script [`scripts/capture_screenshots.py`](scripts/capture_screenshots.py). Para regerar:
+
+```bash
+npm run build
+python3 scripts/capture_screenshots.py
+```
+
+### Termos de Uso e Política de Privacidade
+
+Exibidos no primeiro uso (e no instalador) nos três idiomas. O aceite só é liberado depois
+de rolar o texto até o fim.
+
+![Termos de Uso e Política de Privacidade — início do texto](docs/screenshots/01-termos.png)
+
+*Início do documento: o status de rolagem indica que ainda falta ler e o aceite fica bloqueado.*
+
+![Termos de Uso e Política de Privacidade — fim do texto com aceite liberado](docs/screenshots/02-termos-fim.png)
+
+*Fim do documento: status verde, caixa de aceite marcada e botão de aceite habilitado.*
+
+### Primeiro uso e conversas
+
+![Tela de boas-vindas do PontoLAN](docs/screenshots/03-onboarding.png)
+
+*Onboarding: criar o perfil desta máquina ou importar um backup JSON da agenda e contatos.*
+
+![Conversa com a farmácia aberta](docs/screenshots/04-conversas.png)
+
+*Conversa com histórico, bolhas enviadas/recebidas, arquivo PDF com progresso e status de leitura.*
+
+### Agenda, chamadas e busca
+
+![Agenda de IPs com diagnóstico de latência](docs/screenshots/05-agenda.png)
+
+*Agenda de computadores: nome, IP, MAC, estado online e teste de diagnóstico com latência.*
+
+![Histórico de chamadas com chamadas perdidas](docs/screenshots/06-chamadas.png)
+
+*Histórico de chamadas de voz e vídeo, com filtro de não atendidas e ações para ligar ou abrir a conversa.*
+
+![Busca no histórico de todas as conversas](docs/screenshots/07-busca.png)
+
+*Busca global (`Ctrl+K`): procura em todas as conversas, não só na conversa aberta.*
+
+### Configurações
+
+![Configurações — aba Conta](docs/screenshots/08-ajustes-conta.png)
+
+*Conta: nome desta máquina, foto de perfil, fingerprint da identidade, tema e cor de destaque.*
+
+![Configurações — aba Privacidade e Rede](docs/screenshots/09-ajustes-privacidade.png)
+
+*Privacidade e Rede: modo invisível, resposta automática, senha de acesso remoto, proteção antivírus e porta de escuta.*
+
+![Configurações — aba Sistema](docs/screenshots/10-ajustes-sistema.png)
+
+*Sistema: seletor de idioma (pt-BR, English, Español), versão 0.9.20, Termos de Uso/Política de Privacidade e licença AGPL-3.0-or-later com link do código-fonte.*
+
+### Rede, grupos, avisos e notas
+
+![Descobrir na rede e buscar por IP](docs/screenshots/11-descobrir.png)
+
+*Descoberta na rede local (mDNS) e busca de computador por IP.*
+
+![Grupos de chat (salas) na LAN](docs/screenshots/12-grupos.png)
+
+*Grupos de chat: abas por sala, mensagens de vários participantes e envio para o grupo.*
+
+![Aviso Geral (Broadcast) com confirmação de leitura](docs/screenshots/13-broadcast.png)
+
+*Aviso Geral: seleção de destinatários, envio em massa e confirmação de quem já leu.*
+
+![Notas e lembretes](docs/screenshots/14-notas.png)
+
+*Notas salvas e lembretes locais para não perder o fio da rotina.*
+
+### Chamada e efeitos
+
+![Chamada de vídeo recebida](docs/screenshots/15-chamada.png)
+
+*Chamada de vídeo recebida na LAN, com opções de atender ou recusar.*
+
+![Galeria de efeitos pixel](docs/screenshots/16-efeitos.png)
+
+*Efeitos pixel locais (`pixelfx`, MIT) com busca em português e envio para a conversa.*
+
+## Recursos
+
 - Mensagens de texto com histórico local e **fila para quem está offline**
 - Mensagens de **voz** (áudio) e envio de **arquivos e pastas inteiras** (a pasta vira um `.zip`) com SHA-256 e progresso — áudios e arquivos também ficam pendentes e saem sozinhos quando o destinatário conectar
-- Chamadas de **voz e vídeo** P2P na LAN (WebRTC direto, sem STUN/TURN)
+- Chamadas de **voz e vídeo** P2P na LAN (WebRTC direto, sem STUN/TURN) e **chamada em grupo**
 - **Histórico de chamadas** com contador de chamadas não atendidas
 - **Busca no histórico** de todas as conversas (`Ctrl+K`)
 - **Status de presença** por máquina (disponível, ocupado, ausente, não perturbe)
+- **Grupos (salas)**, **Aviso Geral (Broadcast)** com confirmação de leitura e **Notas & Lembretes**
+- **Acesso remoto** assistido entre máquinas, com aceite do outro lado
+- **Efeitos pixel** locais (`pixelfx`, licença MIT) para enviar animações na conversa
 - **Wake-on-LAN**: liga uma máquina desligada pelo MAC cadastrado na agenda
 - **Atualização automática** pelo GitHub Releases (sem baixar instalador na mão)
 - Agenda local de computadores por nome (`farmacia`, `manutencao`, `cozinha`)
 - Descoberta automática por mDNS (conveniência; a agenda é o caminho principal)
-- Interface em português, tema escuro, acento verde `#0dbd8b`
+- Interface em **português (pt-BR), English e Español** com troca imediata nas Configurações
+- Temas claro e escuro, com acento azul `#2563eb` por padrão
 
 ## Como funciona
 
@@ -24,7 +119,7 @@ todo mundo só precisa falar com as máquinas do lado.
 | --- | --- |
 | Protocolo | WebSocket sobre TCP |
 | Porta | `47800/TCP` (fixa) |
-| Descoberta | agenda de IPs + mDNS `_cais._tcp.local.` |
+| Descoberta | agenda de IPs + mDNS `_pontolan._tcp.local.` |
 | Identidade | Ed25519 (fingerprint por máquina, confiança TOFU) |
 | Sessão | X25519 efêmero + HKDF-SHA256 |
 | Cifra | ChaCha20-Poly1305, nonce novo a cada frame |
@@ -40,13 +135,19 @@ Nada sai da rede local. Não existe relay, servidor de sinalização nem telemet
 - Porta `47800/TCP` liberada em **cada** máquina
 - Relógios das máquinas com diferença menor que **10 minutos**
 
-## Instalação no Windows
+## Instalação no Windows (versão 0.9.20)
 
-1. Rode `PontoLAN-Setup-0.3.0.exe` (ou `PontoLAN_0.3.0_x64-setup.exe`).
-2. O instalador copia o app para `Arquivos de Programas\Cais Messenger`, cria atalhos e
-   libera a porta `47800/TCP` e o executável no firewall — **apenas** para redes
-   privadas e de domínio.
-3. Abra o app em cada máquina, uma vez, para gerar a identidade local.
+1. Baixe um dos instaladores do release:
+   - **`PontoLAN-Setup-0.9.20.exe`** (Inno Setup, recomendado) — escolha o idioma
+     (pt-BR, English ou Español) e leia **Termos de Uso e Política de Privacidade** na
+     própria instalação; o aceite só é liberado depois de rolar o texto até o fim.
+   - **`PontoLAN_0.9.20_x64-setup.exe`** (NSIS, usado também pela atualização automática)
+     ou o **`.msi`** para empresas/GPO — ambos com os três idiomas e o texto dos termos.
+2. O instalador copia o app para `C:\Program Files\PontoLAN`, cria atalhos e libera a
+   porta `47800/TCP` e o executável no firewall — **apenas** para redes privadas e de
+   domínio.
+3. Abra o app em cada máquina, uma vez, para gerar a identidade local e aceitar os
+   **Termos de Uso e Política de Privacidade** (também com rolagem obrigatória até o fim).
 
 Repita em todas as máquinas. Não há servidor para configurar.
 
@@ -56,15 +157,15 @@ Se o instalador não puder mexer no firewall (política de domínio, por exemplo
 um PowerShell **como administrador**:
 
 ```powershell
-netsh advfirewall firewall add rule name="Cais Messenger" dir=in action=allow protocol=TCP localport=47800 profile=domain,private
-netsh advfirewall firewall add rule name="Cais Messenger (app)" dir=in action=allow program="C:\Program Files\Cais Messenger\cais-messenger.exe" enable=yes profile=domain,private
+netsh advfirewall firewall add rule name="PontoLAN" dir=in action=allow protocol=TCP localport=47800 profile=domain,private
+netsh advfirewall firewall add rule name="PontoLAN (app)" dir=in action=allow program="C:\Program Files\PontoLAN\pontolan.exe" enable=yes profile=domain,private
 ```
 
 Para remover:
 
 ```powershell
-netsh advfirewall firewall delete rule name="Cais Messenger"
-netsh advfirewall firewall delete rule name="Cais Messenger (app)"
+netsh advfirewall firewall delete rule name="PontoLAN"
+netsh advfirewall firewall delete rule name="PontoLAN (app)"
 ```
 
 ## Liberar a porta no Linux
@@ -78,15 +179,20 @@ na zona/regra padrão. Veja o conteúdo em [`scripts/firewall.sh`](scripts/firew
 
 ## Uso
 
-1. Abra **Agenda** e cadastre as máquinas: nome + IP.
-   Exemplo: `farmacia` → `192.168.1.66`.
+1. Abra **Agenda** e cadastre as máquinas: nome + IP (o MAC é opcional, usado pelo
+   Wake-on-LAN). Exemplo: `farmacia` → `192.168.1.66`.
 2. Clique no computador na lista lateral para conectar.
 3. Escreva e envie. Se o outro lado estiver offline, a mensagem, o áudio ou o arquivo
    fica **pendente** e é entregue quando ele voltar.
 4. Arraste um arquivo **ou uma pasta** para dentro da conversa para enviar
    (a pasta é compactada em `.zip` antes de sair).
-5. Clique no telefone (voz) ou na câmera (vídeo) no topo da conversa para ligar.
-6. `Ctrl+K` busca em todo o histórico; o ícone 📞 abre o histórico de chamadas.
+5. Use os ícones do topo da conversa para ligar (voz/vídeo), abrir acesso remoto,
+   notas e lembretes, galeria de arquivos, busca na conversa ou **Efeitos pixel**.
+6. `Ctrl+K` busca em todo o histórico; o ícone 📞 abre o histórico de chamadas; o `+`
+   ao lado de "Conversas" abre **Descobrir na rede**, **Grupos**, **Aviso Geral** e
+   **Notas & Lembretes**.
+7. Em **Ajustes → Sistema** troque o idioma (pt-BR, English, Español) e consulte os
+   **Termos de Uso e Política de Privacidade** a qualquer momento.
 
 Detalhes em [`docs/MANUAL.md`](docs/MANUAL.md) e [`docs/GUIA-RAPIDO.md`](docs/GUIA-RAPIDO.md).
 Problemas? [`docs/SOLUCAO-PROBLEMAS.md`](docs/SOLUCAO-PROBLEMAS.md).
@@ -95,10 +201,10 @@ Problemas? [`docs/SOLUCAO-PROBLEMAS.md`](docs/SOLUCAO-PROBLEMAS.md).
 
 | O quê | Onde (Windows) | Onde (Linux) |
 | --- | --- | --- |
-| Identidade e banco | `%APPDATA%\cais-messenger\` | `~/.config/cais-messenger/` |
-| Áudios (mensagens de voz) | `%APPDATA%\cais-messenger\sistema\` | `~/.config/cais-messenger/sistema/` |
-| Arquivos recebidos | `Downloads\Cais Messenger\<contato>\` | `~/Downloads/Cais Messenger/<contato>/` |
-| Exportações | `...\exportacoes\` | `.../exportacoes/` |
+| Identidade e banco | `%APPDATA%\pontolan\` | `~/.config/pontolan/` |
+| Áudios (mensagens de voz) | `%APPDATA%\pontolan\sistema\` | `~/.config/pontolan/sistema/` |
+| Arquivos recebidos | `Downloads\<contato>\` | `~/Downloads/<contato>/` |
+| Exportações | `Downloads\exportacoes\` | `~/Downloads/exportacoes/` |
 
 Áudios antigos que estavam em `Downloads` ou na pasta temporária são movidos
 automaticamente para `sistema` ao abrir o app, e o histórico é atualizado.
@@ -113,7 +219,7 @@ npm install
 npm run dev            # só o frontend (Vite em :1420)
 npm run tauri dev      # app completo (Rust + frontend)
 npm run build          # build do frontend
-npm test               # não há suíte JS; use cargo test
+npm test               # testes JS (node --test): i18n, termos e licença
 cargo test --manifest-path src-tauri/Cargo.toml
 npm run tauri build    # instalador (nsis + msi) no Windows
 ```
@@ -122,6 +228,10 @@ Estrutura:
 
 ```
 src/                     frontend Svelte 5
+  lib/i18n.js            catálogo de idiomas (pt-BR, en, es)
+  lib/termos.js          regras de aceite e rolagem dos termos
+  lib/components/        telas e modais
+  lib/pixelfx/           efeitos pixel (MIT — veja LICENSE e NOTICE.md)
 src-tauri/src/           núcleo Rust
   crypto.rs              identidade, handshake, cifra
   protocol.rs            frames do protocolo
@@ -129,10 +239,12 @@ src-tauri/src/           núcleo Rust
   store.rs               SQLite
   discovery.rs           mDNS
   commands.rs            comandos expostos ao frontend
-installer/               Inno Setup
-scripts/firewall.sh      libera a porta no Linux
-docs/                    manual, guia, chamadas, segurança, QA
+legal/                   Termos de Uso + Política de Privacidade (pt-BR, en, es)
+installer/               Inno Setup (pontolan.iss)
+scripts/                 firewall.sh e capture_screenshots.py
+docs/                    manual, guia, chamadas, segurança, QA e screenshots/
 design/                  paleta, estilo e telas de referência
+tests/                   testes JS (node --test)
 ```
 
 ## Rede grande (50+ máquinas)
@@ -166,13 +278,13 @@ mais recente:
 
 ```json
 {
-  "version": "0.3.0",
-  "notes": "PontoLAN 0.3.0",
-  "pub_date": "2026-12-10T23:00:00Z",
+  "version": "0.9.20",
+  "notes": "PontoLAN 0.9.20",
+  "pub_date": "2026-12-30T12:00:00Z",
   "platforms": {
     "windows-x86_64": {
       "signature": "dW50cnVzdGVkIGNvbW1lbnQ6...",
-      "url": "https://github.com/alefdias/pontolan/releases/download/v0.3.0/PontoLAN_0.3.0_x64-setup.exe"
+      "url": "https://github.com/alefdias/pontolan/releases/download/v0.9.20/PontoLAN_0.9.20_x64-setup.exe"
     }
   }
 }
@@ -202,16 +314,16 @@ artifact. Para publicar um **Release** com download público e auto-update:
 
 ```bash
 # 1. suba a versão em package.json, src-tauri/tauri.conf.json,
-#    src-tauri/Cargo.toml e installer/pontolan.iss
+#    src-tauri/Cargo.toml, src-tauri/Cargo.lock e installer/pontolan.iss
 # 2. atualize CHANGELOG.md
 git add -A && git commit -m "chore: PontoLAN X.Y.Z"
 git push origin main
 ```
 
-Em cada push o workflow compila, roda os testes, assina o executável e o instalador,
-gera o Inno Setup, o instalador NSIS (usado pelo auto-update), o `latest.json` e o
-`SHA256SUMS.txt`, e publica tudo em **Releases**. A tag sai da versão do
-`tauri.conf.json` (`v0.3.0`), então **basta subir a versão** para o auto-update
+Em cada push o workflow compila, roda os testes (`npm test` e `cargo test`), assina o
+executável e o instalador, gera o Inno Setup, o instalador NSIS (usado pelo auto-update),
+o `latest.json` e o `SHA256SUMS.txt`, e publica tudo em **Releases**. A tag sai da versão
+do `tauri.conf.json` (`v0.9.20`), então **basta subir a versão** para o auto-update
 enxergar a nova build. Se o release já existir, os anexos são substituídos.
 
 ## Limites conhecidos
@@ -219,10 +331,20 @@ enxergar a nova build. Se o release já existir, os anexos são substituídos.
 - Não funciona pela internet, entre redes diferentes ou atrás de NAT.
 - Redes com isolamento de cliente (Wi-Fi de visitantes, hotel) bloqueiam a conexão.
 - Uma conexão por máquina: se duas forem abertas ao mesmo tempo, uma vence a disputa.
-- Chamadas não são em grupo.
 - Sem criptografia de histórico em repouso — o banco é local, protegido pelas permissões
   do sistema operacional.
 
-## Licença
+## Licença e termos
 
-Uso interno. Consulte `SECURITY.md` para o canal de relato de falhas de segurança.
+O PontoLAN é software livre sob a licença **AGPL-3.0-or-later** (texto integral em
+[`LICENSE`](LICENSE)). O código-fonte correspondente está disponível em
+**https://github.com/alefdias/pontolan** — inclusive para quem recebeu apenas o instalador,
+conforme a oferta descrita nos **Termos de Uso e Política de Privacidade**.
+
+- **Termos de Uso e Política de Privacidade** (pt-BR, English, Español) em [`legal/`](legal/),
+  exibidos no primeiro uso do app, no instalador e reabríveis em **Ajustes → Sistema**.
+- Os **Termos de Uso** não restringem os direitos garantidos pela AGPL-3.0-or-later:
+  uso comercial, modificação e redistribuição continuam permitidos nos termos da licença.
+- Efeitos pixel de terceiros: [`src/lib/pixelfx/`](src/lib/pixelfx/) mantém os avisos
+  originais da licença **MIT** em `LICENSE` e `NOTICE.md`.
+- Falhas de segurança: consulte [`SECURITY.md`](SECURITY.md) para o canal de relato.

@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../i18n.svelte.js'
   import Modal from './Modal.svelte'
 
   let {
@@ -49,28 +50,28 @@
       disparaEm: Date.now() + mins * 60 * 1000
     })
     textoLembrete = ''
-    toast(`Lembrete agendado para daqui ${mins} min`, 'ok')
+    toast(t('Lembrete agendado para daqui {mins} min', { mins: mins }), 'ok')
   }
 
   function copiar(t) {
-    navigator.clipboard?.writeText(t).then(() => toast('Copiado!', 'ok')).catch(() => {})
+    navigator.clipboard?.writeText(t).then(() => toast(t('Copiado!'), 'ok')).catch(() => {})
   }
 </script>
 
 <Modal {aberto} titulo="Salvos & Lembretes" {onfechar}>
   <div class="tabs">
     <button type="button" class="tab" class:ativo={aba === 'notas'} onclick={() => (aba = 'notas')}>
-      📝 Notas salvas ({notas.length})
+      {t('📝 Notas salvas (')}{notas.length})
     </button>
     <button type="button" class="tab" class:ativo={aba === 'lembretes'} onclick={() => (aba = 'lembretes')}>
-      ⏰ Lembretes ({lembretes.length})
+      {t('⏰ Lembretes (')}{lembretes.length})
     </button>
   </div>
 
   {#if aba === 'notas'}
     <form class="row-form" onsubmit={adicionarNota}>
-      <input bind:value={novaNota} placeholder="Escreva uma anotação rápida..." />
-      <button type="submit" class="btn">Salvar</button>
+      <input bind:value={novaNota} placeholder="{t('Escreva uma anotação rápida...')}" />
+      <button type="submit" class="btn">{t('Salvar')}</button>
     </form>
     <div class="lista-itens">
       {#each notas as n (n.id)}
@@ -80,7 +81,7 @@
             <small>{n.data}</small>
           </div>
           <div style="display:flex;gap:4px">
-            <button type="button" class="btn-ghost" onclick={() => copiar(n.texto)}>Copiar</button>
+            <button type="button" class="btn-ghost" onclick={() => copiar(n.texto)}>{t('Copiar')}</button>
             <button
               type="button"
               class="btn-ghost"
@@ -89,25 +90,25 @@
           </div>
         </div>
       {:else}
-        <p class="muted">Nenhuma anotação salva ainda.</p>
+        <p class="muted">{t('Nenhuma anotação salva ainda.')}</p>
       {/each}
     </div>
   {:else}
     <form class="row-form" onsubmit={criarLembrete}>
-      <input bind:value={textoLembrete} placeholder="Ex.: Conferir entrega da farmácia" />
+      <input bind:value={textoLembrete} placeholder="{t('Ex.: Conferir entrega da farmácia')}" />
       <input
         type="number"
         min="1"
         max="1440"
         bind:value={minutosLembrete}
         style="width:74px"
-        title="Minutos"
+        title="{t('Minutos')}"
       />
-      <button type="submit" class="btn">Agendar</button>
+      <button type="submit" class="btn">{t('Agendar')}</button>
     </form>
     <div class="presets">
       {#each [5, 15, 30, 60] as m}
-        <button type="button" class="preset" onclick={() => (minutosLembrete = m)}>{m} min</button>
+        <button type="button" class="preset" onclick={() => (minutosLembrete = m)}>{m} {t('min')}</button>
       {/each}
     </div>
     <div class="lista-itens">
@@ -115,12 +116,12 @@
         <div class="nota-item">
           <div class="nota-txt">
             <span>⏰ {l.texto}</span>
-            <small>às {new Date(l.disparaEm).toLocaleTimeString().slice(0, 5)}</small>
+            <small>{t('às')} {new Date(l.disparaEm).toLocaleTimeString().slice(0, 5)}</small>
           </div>
           <button type="button" class="btn-ghost" onclick={() => onRemoverLembrete(l.id)}>✕</button>
         </div>
       {:else}
-        <p class="muted">Nenhum lembrete ativo.</p>
+        <p class="muted">{t('Nenhum lembrete ativo.')}</p>
       {/each}
     </div>
   {/if}

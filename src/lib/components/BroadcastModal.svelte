@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../i18n.svelte.js'
   import Modal from './Modal.svelte'
   import { api } from '../api.js'
 
@@ -87,7 +88,7 @@
     }
     enviando = false
     texto = ''
-    toast(`Aviso enviado para ${ok} computador(es)`, 'ok')
+    toast(t('Aviso enviado para {n} computador(es)', { n: ok }), 'ok')
     onenviado()
   }
 </script>
@@ -95,20 +96,20 @@
 <Modal {aberto} titulo="Aviso Geral (Broadcast)" {onfechar}>
   <form class="bc-form" onsubmit={enviar}>
     <p class="muted" style="margin:0">
-      Envie um comunicado para vários computadores da rede local e acompanhe quem já confirmou a leitura.
+      {t('Envie um comunicado para vários computadores da rede local e acompanhe quem já confirmou a leitura.')}
     </p>
 
     <textarea
       bind:value={texto}
       rows="3"
-      placeholder="Digite o aviso para a equipe..."
+      placeholder="{t('Digite o aviso para a equipe...')}"
       required
       style="width:100%;padding:10px;border-radius:8px;border:1px solid var(--border);background:var(--panel-2);color:var(--text);resize:vertical"
     ></textarea>
 
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
       <span style="font-size:12px;color:var(--muted)">
-        Destinatários ({selecionados.length}/{contatos.length})
+        {t('Destinatários (')}{selecionados.length}/{contatos.length})
       </span>
       <div style="display:flex;gap:6px">
         <button
@@ -117,7 +118,7 @@
           style="font-size:11.5px;padding:3px 8px"
           onclick={() => (selecionados = contatos.map((c) => c.nome))}
         >
-          Marcar todos
+          {t('Marcar todos')}
         </button>
         <button
           type="button"
@@ -125,7 +126,7 @@
           style="font-size:11.5px;padding:3px 8px"
           onclick={() => (selecionados = [])}
         >
-          Desmarcar todos
+          {t('Desmarcar todos')}
         </button>
       </div>
     </div>
@@ -140,20 +141,20 @@
           />
           <span>{c.nome}</span>
           <small style="margin-left:auto;color:{c.online ? '#16a34a' : 'var(--muted-2)'}">
-            {c.online ? 'online' : 'offline (fila)'}
+            {c.online ? t('online') : t('offline (fila)')}
           </small>
         </label>
       {/each}
     </div>
 
     <div style="display:flex;justify-content:flex-end;gap:8px">
-      <button type="button" class="btn-ghost" onclick={onfechar}>Fechar</button>
+      <button type="button" class="btn-ghost" onclick={onfechar}>{t('Fechar')}</button>
       <button
         type="submit"
         class="btn primario"
         disabled={enviando || !texto.trim() || selecionados.length === 0}
       >
-        {enviando ? 'Enviando...' : `Enviar para ${selecionados.length}`}
+        {enviando ? 'Enviando...' : t('Enviar para {n}', { n: selecionados.length })}
       </button>
     </div>
   </form>
@@ -161,7 +162,7 @@
   {#if historico.length > 0}
     <div class="bc-hist">
       <h4 style="margin:18px 0 8px;font-size:13px;color:var(--muted)">
-        📊 Avisos enviados e confirmação de leitura
+        {t('📊 Avisos enviados e confirmação de leitura')}
       </h4>
       {#each historico as item (item.id)}
         <div class="bc-hist-card">
@@ -170,7 +171,7 @@
             <span style="font-size:11px;color:var(--muted-2);flex-shrink:0">{item.hora}</span>
           </div>
           <div style="font-size:11.5px;color:var(--muted);margin-bottom:6px">
-            Confirmados: <strong>{item.confirmados.length}/{item.alvos.length}</strong>
+            {t('Confirmados:')} <strong>{item.confirmados.length}/{item.alvos.length}</strong>
           </div>
           <div class="bc-chips">
             {#each item.alvos as alvo (alvo)}

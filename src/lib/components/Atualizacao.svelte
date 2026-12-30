@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../i18n.svelte.js'
   // Atualização automática via GitHub Releases (`latest.json`).
   // Só funciona com o app instalado e com internet; em desenvolvimento o
   // `check()` falha e é ignorado em silêncio.
@@ -55,21 +56,21 @@
 {#if nova && !dispensada}
   <div class="banner" role="status">
     <div class="texto">
-      <strong>Nova versão {nova.version} disponível</strong>
+      <strong>{t('Nova versão')} {nova.version} {t('disponível')}</strong>
       <span>
         {#if baixando}
-          baixando… {progresso}% — o PontoLAN reabre sozinho ao terminar
+          {t('baixando…')} {progresso}{t('% — o PontoLAN reabre sozinho ao terminar')}
         {:else if erro}
           {erro}
         {:else}
-          atualize para receber as correções mais recentes
+          {t('atualize para receber as correções mais recentes')}
         {/if}
       </span>
     </div>
     <button class="btn primario" onclick={instalar} disabled={baixando}>
-      {baixando ? 'Atualizando…' : 'Atualizar agora'}
+      {baixando ? t('Atualizando…') : t('Atualizar agora')}
     </button>
-    <button class="btn" onclick={() => (dispensada = true)} disabled={baixando}>Depois</button>
+    <button class="btn" onclick={() => (dispensada = true)} disabled={baixando}>{t('Depois')}</button>
   </div>
 {/if}
 

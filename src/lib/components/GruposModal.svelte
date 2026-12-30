@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../i18n.svelte.js'
   import Modal from './Modal.svelte'
   import { api } from '../api.js'
 
@@ -47,7 +48,7 @@
     novoNome = ''
     novosMembros = []
     criando = false
-    toast(`Grupo #${n} criado`, 'ok')
+    toast(t('Grupo #{n} criado', { n: n }), 'ok')
   }
 
   function alternarMembro(nome) {
@@ -70,7 +71,7 @@
     onEnviarGrupo({
       id: `${Date.now()}`,
       grupo: salaAtual.nome,
-      de: meuNome || 'Você',
+      de: meuNome || t('Você'),
       texto: msg,
       hora: new Date().toLocaleTimeString().slice(0, 5),
       eu: true
@@ -101,13 +102,13 @@
         onclick={() => {
           criando = !criando
           novosMembros = contatos.map((c) => c.nome)
-        }}>+ Novo</button
+        }}>{t('+ Novo')}</button
       >
     </div>
 
     {#if criando}
       <form class="grp-form" onsubmit={criarGrupo}>
-        <input bind:value={novoNome} placeholder="Nome do grupo (ex.: Plantão, Equipe)" required />
+        <input bind:value={novoNome} placeholder="{t('Nome do grupo (ex.: Plantão, Equipe)')}" required />
         <div class="grp-membros">
           {#each contatos as c (c.nome)}
             <label>
@@ -120,7 +121,7 @@
             </label>
           {/each}
         </div>
-        <button type="submit" class="btn">Criar grupo</button>
+        <button type="submit" class="btn">{t('Criar grupo')}</button>
       </form>
     {:else if salaAtual}
       <div class="grp-feed">
@@ -130,12 +131,12 @@
             <div>{m.texto}</div>
           </div>
         {:else}
-          <p class="muted" style="text-align:center">Nenhuma mensagem em #{salaAtual.nome} ainda.</p>
+          <p class="muted" style="text-align:center">{t('Nenhuma mensagem em #')}{salaAtual.nome} {t('ainda.')}</p>
         {/each}
       </div>
       <form class="grp-send" onsubmit={enviar}>
-        <input bind:value={texto} placeholder={`Mensagem para #${salaAtual.nome}...`} />
-        <button type="submit" class="btn">Enviar</button>
+        <input bind:value={texto} placeholder={t('Mensagem para #{nome}...', { nome: salaAtual.nome })} />
+        <button type="submit" class="btn">{t('Enviar')}</button>
       </form>
     {/if}
   </div>

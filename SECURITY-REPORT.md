@@ -184,7 +184,7 @@ Hoje o frontend escapa o texto das mensagens corretamente (Svelte `{texto}`, sem
 
 **Arquivo:** `src-tauri/src/lib.rs:25-34` + `src-tauri/src/store.rs:76-87`
 
-Banco em `%APPDATA%\cais-messenger\cais.db`, SQLite sem cifra, com todas as mensagens, nomes de contatos, caminhos de arquivos e chamadas. Qualquer processo do mesmo usuário (ou backup/sincronização de perfil) lê tudo.
+Banco em `%APPDATA%\pontolan\pontolan.db`, SQLite sem cifra, com todas as mensagens, nomes de contatos, caminhos de arquivos e chamadas. Qualquer processo do mesmo usuário (ou backup/sincronização de perfil) lê tudo.
 **Correção:** SQLCipher (ou cifrar os campos com chave derivada do DPAPI/Windows Credential Manager); documentar que o histórico é local e não protegido por senha.
 
 ### M4 — Chave privada de identidade em texto claro e sem ACL no Windows

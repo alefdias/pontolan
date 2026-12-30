@@ -9,3 +9,6 @@ src-tauri/target/
 target/
 dist/
 dist-installer/
+
+__pycache__/
+*.pyc

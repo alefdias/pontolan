@@ -1,4 +1,5 @@
 <script>
+  import { t, obterIdioma } from './lib/i18n.svelte.js'
   import { onMount } from 'svelte'
   import { invoke } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
@@ -19,6 +20,7 @@ import { listen } from '@tauri-apps/api/event'
   import CallModal from './lib/components/CallModal.svelte'
   import GroupCallModal from './lib/components/GroupCallModal.svelte'
   import OnboardingModal from './lib/components/OnboardingModal.svelte'
+  import TermosModal from './lib/components/TermosModal.svelte'
   import BroadcastModal from './lib/components/BroadcastModal.svelte'
   import NotasModal from './lib/components/NotasModal.svelte'
   import GruposModal from './lib/components/GruposModal.svelte'
@@ -28,8 +30,9 @@ import { listen } from '@tauri-apps/api/event'
   import Chamadas from './lib/components/Chamadas.svelte'
   import Busca from './lib/components/Busca.svelte'
   import { iniciarToqueChamada, pararToqueChamada, tocarSom } from './lib/sound.js'
-  import { rotuloEfeito } from './lib/pixelfx/catalogo.js'
+  import { rotuloEfeitoLocal } from './lib/locales/efeitos.js'
   import { api } from './lib/api.js'
+  import { VERSAO_TERMOS, registrarAceite, termosAceitos } from './lib/termos.js'
 
   let status = $state(null)
   let contatos = $state([])
@@ -44,7 +47,16 @@ import { listen } from '@tauri-apps/api/event'
   let agendaAberta = $state(false)
   let configAberta = $state(false)
   let onboardingAberto = $state(false)
+  let termosAceitosOk = $state(termosAceitos())
+  let termosLeituraAberto = $state(false)
   let chatNaChamada = $state(false)
+
+  function aceitarTermos() {
+    registrarAceite(VERSAO_TERMOS)
+    termosAceitosOk = true
+    termosLeituraAberto = false
+    toast(t('Termos aceitos. Bem-vindo ao PontoLAN!'), 'ok')
+  }
   let temaEscuro = $state(localStorage.getItem('pontolan_theme') === 'dark')
 
   function fecharTodasAbas() {
@@ -161,8 +173,8 @@ import { listen } from '@tauri-apps/api/event'
       }
       if (permitido) {
         sendNotification({
-          title: 'PontoLAN — Atualização disponível',
-          body: `A versão ${versao} está pronta para instalar. Abra o PontoLAN para atualizar.`
+          title: t('PontoLAN — Atualização disponível'),
+          body: t('A versão {versao} está pronta para instalar. Abra o PontoLAN para atualizar.', { versao: versao })
         })
       }
     } catch {
@@ -195,13 +207,13 @@ import { listen } from '@tauri-apps/api/event'
     if (!updateDisponivel || atualizandoApp) return
     atualizandoApp = true
     try {
-      toast(`Baixando PontoLAN ${updateDisponivel.version}... O app será reiniciado ao concluir.`, 'ok')
+      toast(t('Baixando PontoLAN {versao}... O app será reiniciado ao concluir.', { versao: updateDisponivel.version }), 'ok')
       await updateDisponivel.downloadAndInstall()
       if (!navigator.userAgent.includes('Windows')) {
         await relaunch()
       }
     } catch (e) {
-      toast(`Erro ao atualizar: ${e}`, 'erro')
+      toast(t('Erro ao atualizar: {erro}', { erro: e }), 'erro')
       atualizandoApp = false
     }
   }
@@ -245,7 +257,7 @@ import { listen } from '@tauri-apps/api/event'
         mensagens = []
       }
       await carregarBase()
-      toast(`Conversa com ${nomeAlvo} apagada`, 'ok')
+      toast(t('Conversa com {nome} apagada', { nome: nomeAlvo }), 'ok')
     } catch (e) {
       toast(e, 'erro')
     }
@@ -257,7 +269,7 @@ import { listen } from '@tauri-apps/api/event'
       await api.limparConversa(nomeAlvo)
       if (atual === nomeAlvo) mensagens = []
       await carregarBase()
-      toast(`Histórico de ${nomeAlvo} limpo`, 'ok')
+      toast(t('Histórico de {nome} limpo', { nome: nomeAlvo }), 'ok')
     } catch (e) {
       toast(e, 'erro')
     }
@@ -269,7 +281,7 @@ import { listen } from '@tauri-apps/api/event'
     encaminhando = null
     try {
       await api.enviar(alvo, `↪ [Encaminhado]\n${textoEnc}`)
-      toast(`Mensagem encaminhada para ${alvo}`, 'ok')
+      toast(t('Mensagem encaminhada para {nome}', { nome: alvo }), 'ok')
       await carregarBase()
     } catch (e) {
       toast(e, 'erro')
@@ -305,7 +317,7 @@ import { listen } from '@tauri-apps/api/event'
     try {
       await api.responderConvite(p.id, aceitar)
       if (aceitar) {
-        toast(`${p.nome} aceito! Ele agora pode conversar com você.`, 'ok')
+        toast(t('{nome} aceito! Ele agora pode conversar com você.', { nome: p.nome }), 'ok')
         await carregarBase()
       }
     } catch (e) {
@@ -319,7 +331,7 @@ import { listen } from '@tauri-apps/api/event'
     alertaUrgente = null
     if (alvo) {
       try {
-        await api.enviar(alvo, '✅ Ciente do alerta urgente!')
+        await api.enviar(alvo, t('✅ Ciente do alerta urgente!'))
         await carregarBase()
       } catch {}
     }
@@ -361,7 +373,7 @@ import { listen } from '@tauri-apps/api/event'
   let chamadas = $state([])
   // Registro da chamada em andamento, para gravar no histórico ao encerrar.
   let chamadaInfo = null
-  let somAtivo = $state(localStorage.getItem('cais_som') !== '0')
+  let somAtivo = $state(localStorage.getItem('pontolan_som') !== '0')
 
   async function janelaFocada() {
     try {
@@ -377,7 +389,9 @@ import { listen } from '@tauri-apps/api/event'
     try {
       const focada = await janelaFocada()
       if (!forcar && focada) return
-      const alvoNome = titulo.replace(/^PontoLAN\s*[—-]\s*/, '').replace(/^📢\s*Aviso Geral\s*[—-]\s*/, '')
+      const alvoNome = titulo
+        .replace(/^PontoLAN\s*[—-]\s*/, '')
+        .replace(/^📢\s*(?:Aviso Geral|Broadcast|Aviso General)\s*[—-]\s*/, '')
       invoke('show_toast_popup', { remetente: alvoNome || titulo, texto: corpo }).catch(() => {})
     } catch {}
   }
@@ -442,7 +456,7 @@ import { listen } from '@tauri-apps/api/event'
       contatos = c
       conversas = cv
       descobertos = d
-      if (!localStorage.getItem('cais_nome_definido')) {
+      if (!localStorage.getItem('pontolan_nome_definido')) {
         onboardingAberto = true
       }
     } catch {
@@ -469,12 +483,12 @@ import { listen } from '@tauri-apps/api/event'
     try {
       const r = await api.conectar(alvo)
       if (!r.ok) {
-        toast(r.mensagem || 'não consegui conectar', 'erro')
+        toast(r.mensagem || t('não consegui conectar'), 'erro')
         return false
       }
       await carregarBase()
       await abrirConversa(r.nome || alvo)
-      toast(`conectado a ${r.nome || alvo}`, 'ok')
+      toast(t('conectado a {nome}', { nome: r.nome || alvo }), 'ok')
       return true
     } catch (e) {
       toast(e, 'erro')
@@ -485,8 +499,8 @@ import { listen } from '@tauri-apps/api/event'
   async function conectarContato(nome) {
     try {
       const r = await api.conectar(nome)
-      if (!r.ok) toast(r.mensagem || 'sem conexão', 'erro')
-      else toast(`conectado a ${nome}`, 'ok')
+      if (!r.ok) toast(r.mensagem || t('sem conexão'), 'erro')
+      else toast(t('conectado a {nome}', { nome: nome }), 'ok')
       await carregarBase()
     } catch (e) {
       toast(e, 'erro')
@@ -510,7 +524,7 @@ import { listen } from '@tauri-apps/api/event'
       tocarSom('enviar')
       if (!mensagens.some((x) => x.id === m.id)) mensagens = [...mensagens, m]
       if (m.status === 'pendente') {
-        toast(`${atual} está offline — a mensagem sai sozinha quando ele conectar`, 'info')
+        toast(t('{nome} está offline — a mensagem sai sozinha quando ele conectar', { nome: atual }), 'info')
       }
       await carregarBase()
       return true
@@ -526,7 +540,7 @@ import { listen } from '@tauri-apps/api/event'
 
   async function enviarArquivo(caminho) {
     if (!atual) {
-      toast('abra uma conversa antes de enviar arquivos', 'erro')
+      toast(t('abra uma conversa antes de enviar arquivos'), 'erro')
       return
     }
     try {
@@ -540,7 +554,7 @@ import { listen } from '@tauri-apps/api/event'
       await carregarBase()
       const nomeArq = String(m?.arquivo?.nome || caminho).split(/[\\/]/).pop() || ''
       const ehVoz = /^audio-\d{8}-\d{6}\.(wav|webm|ogg|mp3|m4a)$/i.test(nomeArq)
-      toast(`${ehVoz ? 'áudio' : 'arquivo'} colocado na fila de envio`, 'ok')
+      toast(t('{tipo} colocado na fila de envio', { tipo: t(ehVoz ? 'áudio' : 'arquivo') }), 'ok')
     } catch (e) {
       toast(e, 'erro')
     }
@@ -566,11 +580,11 @@ import { listen } from '@tauri-apps/api/event'
 
   async function abrirChamada(video) {
     if (!atual) {
-      toast('abra uma conversa antes de ligar', 'erro')
+      toast(t('abra uma conversa antes de ligar'), 'erro')
       return
     }
     if (!contatoAtual?.online) {
-      toast(`${atual} está offline — chamadas exigem a máquina conectada`, 'erro')
+      toast(t('{nome} está offline — chamadas exigem a máquina conectada', { nome: atual }), 'erro')
       return
     }
 
@@ -593,7 +607,7 @@ import { listen } from '@tauri-apps/api/event'
     } catch (e) {
       chamadaAtiva = false
       chamadaInfo = null
-      toast(e?.message || 'não consegui acessar microfone/câmera', 'erro')
+      toast(e?.message || t('não consegui acessar microfone/câmera'), 'erro')
     }
   }
 
@@ -692,7 +706,7 @@ import { listen } from '@tauri-apps/api/event'
               registrarMsgGrupo({
                 id: msg?.id || `${Date.now()}`,
                 grupo: matchGrupo[1],
-                de: msg?.contato || nome || 'Colega',
+                de: msg?.contato || nome || t('Colega'),
                 texto: matchGrupo[2],
                 hora: new Date().toLocaleTimeString().slice(0, 5),
                 eu: false
@@ -702,20 +716,20 @@ import { listen } from '@tauri-apps/api/event'
             const focadaAgora = await janelaFocada()
             if (txt.includes('🚨 [URGENTE]')) {
               if (somAtivo) tocarSom('urgente')
-              alertaUrgente = { contato: msg?.contato || nome || 'Setor', texto: txt }
+              alertaUrgente = { contato: msg?.contato || nome || t('Setor'), texto: txt }
               await chamarAtencaoJanela(2)
-              if (!focadaAgora) notificar(`🚨 URGENTE — ${msg?.contato || nome}`, txt)
+              if (!focadaAgora) notificar(t('🚨 URGENTE — {nome}', { nome: msg?.contato || nome }), txt)
             } else if (ehAvisoGeral) {
               if (somAtivo) tocarSom('aviso')
-              const quemEnviou = msg?.contato || nome || 'Aviso Geral'
+              const quemEnviou = msg?.contato || nome || t('Aviso Geral')
               const corpoAviso = txt.replace(/^📢\s*\[AVISO:[^\]]+\]\s*/, '')
               if (focadaAgora) {
                 if (quemEnviou !== atual) {
-                  mostrarNotifMensagem(`📢 ${quemEnviou}`, corpoAviso || 'Novo aviso geral')
+                  mostrarNotifMensagem(`📢 ${quemEnviou}`, corpoAviso || t('Novo aviso geral'))
                 }
               } else {
                 await chamarAtencaoJanela(2)
-                notificar(`📢 Aviso Geral — ${quemEnviou}`, corpoAviso || txt)
+                notificar(t('📢 Aviso Geral — {nome}', { nome: quemEnviou }), corpoAviso || txt)
               }
             } else if (!/^\[(react|edit|del|vote|rsvp|aviso-ok):/.test(txt)) {
               if (somAtivo) tocarSom('receber')
@@ -723,9 +737,9 @@ import { listen } from '@tauri-apps/api/event'
               const ehVoz = /^audio-\d{8}-\d{6}\.(wav|webm|ogg|mp3|m4a)$/i.test(nomeArq)
               const mFx = txt.match(/^\[fx:([^\]]+)\]$/)
               const previa = mFx
-                ? rotuloEfeito(mFx[1])
-                : txt || (ehVoz ? '🎙️ Mensagem de voz' : nomeArq) || 'Novo arquivo recebido'
-              const quemEnviou = msg?.contato || nome || 'Nova mensagem'
+                ? rotuloEfeitoLocal(mFx[1], obterIdioma())
+                : txt || (ehVoz ? t('🎙️ Mensagem de voz') : nomeArq) || t('Novo arquivo recebido')
+              const quemEnviou = msg?.contato || nome || t('Nova mensagem')
               if (focadaAgora) {
                 if (quemEnviou !== atual) {
                   mostrarNotifMensagem(quemEnviou, previa)
@@ -739,7 +753,7 @@ import { listen } from '@tauri-apps/api/event'
             const st = localStorage.getItem('pontolan_status') || 'disponivel'
             const autoMsg = (
               localStorage.getItem('pontolan_auto_reply') ??
-              'No momento estou ausente/ocupado, respondo em breve!'
+              t('No momento estou ausente/ocupado, respondo em breve!')
             ).trim()
             const remetente = msg?.contato || nome
             if (
@@ -838,8 +852,8 @@ import { listen } from '@tauri-apps/api/event'
           if (somAtivo) tocarSom('receber')
           pedidoConexao = e.payload
           notificar(
-            'PontoLAN — Solicitação por IP',
-            `${e.payload.nome} (${e.payload.host}) quer conectar com você`
+            t('PontoLAN — Solicitação por IP'),
+            t('{nome} ({host}) quer conectar com você', { nome: e.payload.nome, host: e.payload.host })
           )
         })
       )
@@ -848,7 +862,7 @@ import { listen } from '@tauri-apps/api/event'
         await listen('convite-aceito', async (e) => {
           if (!vivo) return
           const { nome: n, host: h } = e.payload || {}
-          toast(`✅ ${n || h} aceitou sua solicitação e aparece nas conversas!`, 'ok')
+          toast(t('✅ {nome} aceitou sua solicitação e aparece nas conversas!', { nome: n || h }), 'ok')
           await carregarBase()
           if (n) await abrirConversa(n)
         })
@@ -857,13 +871,13 @@ import { listen } from '@tauri-apps/api/event'
       cancelamentos.push(
         await listen('convite-recusado', (e) => {
           if (!vivo) return
-          toast(`❌ Solicitação recusada por ${e.payload?.host || 'computador remoto'}`, 'erro')
+          toast(t('❌ Solicitação recusada por {nome}', { nome: e.payload?.host || 'computador remoto' }), 'erro')
         })
       )
 
       cancelamentos.push(
         await listen('alerta', (e) => {
-          if (vivo) toast(e.payload?.mensagem || 'alerta de segurança', 'erro')
+          if (vivo) toast(e.payload?.mensagem || t('alerta de segurança'), 'erro')
         })
       )
 
@@ -883,7 +897,7 @@ import { listen } from '@tauri-apps/api/event'
           if (!ofertas.some((x) => x.id === o.id)) ofertas = [...ofertas, o]
           if (somAtivo) tocarSom('receber')
           const focadaAgora = await janelaFocada()
-          const textoArq = `📄 Arquivo: ${o.nome}`
+          const textoArq = t('📄 Arquivo: {nome}', { nome: o.nome })
           if (focadaAgora) {
             if (o.contato !== atual) {
               mostrarNotifMensagem(o.contato, textoArq)
@@ -919,7 +933,7 @@ import { listen } from '@tauri-apps/api/event'
 
       cancelamentos.push(
         await listen('arquivo-erro', (e) => {
-          if (vivo) toast(e.payload?.mensagem || 'falha no arquivo', 'erro')
+          if (vivo) toast(e.payload?.mensagem || t('falha no arquivo'), 'erro')
         })
       )
 
@@ -938,7 +952,7 @@ import { listen } from '@tauri-apps/api/event'
             }
             if (sinal.tipo === 'request') {
               if (somAtivo) tocarSom('receber')
-              notificar('PontoLAN — Acesso remoto', `${quem} solicitou acesso remoto`)
+              notificar(t('PontoLAN — Acesso remoto'), t('{nome} solicitou acesso remoto', { nome: quem }))
             }
             remoteModal?.processarSinal(quem, sinal)
           }
@@ -955,7 +969,7 @@ import { listen } from '@tauri-apps/api/event'
             if (sinal.tipo === 'group-invite') {
               if (somAtivo) iniciarToqueChamada()
               chamarAtencaoJanela(2)
-              notificar('📹 Chamada em grupo — PontoLAN', `${quem} convidou para uma chamada de vídeo em grupo`)
+              notificar(t('📹 Chamada em grupo — PontoLAN'), t('{nome} convidou para uma chamada de vídeo em grupo', { nome: quem }))
             }
             groupCallModal?.processarSinal(quem, sinal)
             return
@@ -969,8 +983,8 @@ import { listen } from '@tauri-apps/api/event'
             if (somAtivo) iniciarToqueChamada()
             chamarAtencaoJanela(2)
             notificar(
-              sinal.video ? '📹 Chamada de vídeo — PontoLAN' : '📞 Chamada de voz — PontoLAN',
-              `${quem} está ligando para você`
+              sinal.video ? t('📹 Chamada de vídeo — PontoLAN') : t('📞 Chamada de voz — PontoLAN'),
+              t('{nome} está ligando para você', { nome: quem })
             )
             chamadaRecebida = { nome: quem, sdp: sinal.sdp, video: !!sinal.video }
             chamadaComVideo = !!sinal.video
@@ -1014,11 +1028,11 @@ import { listen } from '@tauri-apps/api/event'
           const alvoRemoto = remoteModal?.parAtivo?.()
           if (alvoRemoto) {
             paths.forEach((p) => api.enviarCaminho(alvoRemoto, p).catch((e) => toast(e, 'erro')))
-            toast(`Enviando arquivo(s) para ${alvoRemoto} no acesso remoto`, 'ok')
+            toast(t('Enviando arquivo(s) para {nome} no acesso remoto', { nome: alvoRemoto }), 'ok')
             return
           }
           if (!atual) {
-            toast('abra uma conversa antes de soltar arquivos ou pastas', 'erro')
+            toast(t('abra uma conversa antes de soltar arquivos ou pastas'), 'erro')
             return
           }
           paths.forEach((p) => enviarArquivo(p))
@@ -1042,8 +1056,8 @@ import { listen } from '@tauri-apps/api/event'
         salvarLembretes(lembretes.filter((l) => l.disparaEm > agora))
         for (const v of vencidos) {
           if (somAtivo) tocarSom('urgente')
-          toast(`⏰ Lembrete: ${v.texto}`, 'ok')
-          notificar('⏰ Lembrete — PontoLAN', v.texto)
+          toast(t('⏰ Lembrete: {texto}', { texto: v.texto }), 'ok')
+          notificar(t('⏰ Lembrete — PontoLAN'), v.texto)
         }
       }
     }, 5000)
@@ -1148,8 +1162,8 @@ import { listen } from '@tauri-apps/api/event'
     onAgenda={() => abrirAba('agenda')}
     onSom={() => {
       somAtivo = !somAtivo
-      localStorage.setItem('cais_som', somAtivo ? '1' : '0')
-      toast(somAtivo ? 'Som ativado' : 'Som silenciado')
+      localStorage.setItem('pontolan_som', somAtivo ? '1' : '0')
+      toast(somAtivo ? t('Som ativado') : t('Som silenciado'))
     }}
     onAjustes={() => abrirAba('ajustes')}
   />
@@ -1280,6 +1294,7 @@ import { listen } from '@tauri-apps/api/event'
           {contatos}
           onfechar={() => (agendaAberta = false)}
           onatualizar={carregarBase}
+          ondescobrir={() => abrirModal('descobrir')}
           {toast}
         />
 
@@ -1288,12 +1303,13 @@ import { listen } from '@tauri-apps/api/event'
           {status}
           {temaEscuro}
           onTema={alternarTema}
+          ontermos={() => (termosLeituraAberto = true)}
           onfechar={() => {
-            localStorage.setItem('cais_nome_definido', '1')
+            localStorage.setItem('pontolan_nome_definido', '1')
             configAberta = false
           }}
           onatualizar={() => {
-            localStorage.setItem('cais_nome_definido', '1')
+            localStorage.setItem('pontolan_nome_definido', '1')
             carregarBase()
           }}
           {toast}
@@ -1362,10 +1378,17 @@ import { listen } from '@tauri-apps/api/event'
   {toast}
 />
 
+<TermosModal
+  aberto={!termosAceitosOk || termosLeituraAberto}
+  modo={termosAceitosOk ? 'leitura' : 'obrigatorio'}
+  onaceito={aceitarTermos}
+  onfechar={() => (termosLeituraAberto = false)}
+/>
+
 {#if encaminhando}
   <div style="position:fixed;inset:0;background:rgba(15,23,42,0.55);display:grid;place-items:center;z-index:1250">
     <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;padding:20px;width:360px;max-width:92vw;color:#0f172a">
-      <h3 style="margin:0 0 8px;font-size:16px">↪ Encaminhar mensagem</h3>
+      <h3 style="margin:0 0 8px;font-size:16px">{t('↪ Encaminhar mensagem')}</h3>
       <p style="margin:0 0 12px;font-size:12px;color:#64748b">
         "{(encaminhando.texto || encaminhando.arquivo?.nome || '').slice(0, 70)}"
       </p>
@@ -1376,12 +1399,12 @@ import { listen } from '@tauri-apps/api/event'
             onclick={() => encaminharPara(c.nome)}
             style="text-align:left;padding:8px 10px;border-radius:8px;border:1px solid #e2e8f0;background:#f8fafc;cursor:pointer;color:#0f172a;font-weight:600"
           >
-            {c.nome} <small style="color:{c.online ? '#0dbd8b' : '#94a3b8'};font-weight:400">({c.online ? 'online' : 'fila'})</small>
+            {c.nome} <small style="color:{c.online ? '#0dbd8b' : '#94a3b8'};font-weight:400">({c.online ? t('online') : t('fila')})</small>
           </button>
         {/each}
       </div>
       <div style="display:flex;justify-content:flex-end">
-        <button type="button" class="btn-ghost" onclick={() => (encaminhando = null)}>Cancelar</button>
+        <button type="button" class="btn-ghost" onclick={() => (encaminhando = null)}>{t('Cancelar')}</button>
       </div>
     </div>
   </div>
@@ -1390,10 +1413,10 @@ import { listen } from '@tauri-apps/api/event'
 {#if updateDisponivel}
   <div style="position:fixed;top:14px;right:16px;z-index:1280;background:#ffffff;border:2px solid var(--accent);border-radius:14px;padding:14px 16px;width:340px;max-width:92vw;box-shadow:0 16px 40px rgba(15,23,42,0.16);color:#0f172a">
     <div style="font-weight:700;font-size:14px;margin-bottom:4px">
-      🚀 Nova atualização disponível (v{updateDisponivel.version})
+      {t('🚀 Nova atualização disponível (v')}{updateDisponivel.version})
     </div>
     <p style="margin:0 0 12px;font-size:12px;color:#64748b">
-      Uma versão mais recente do PontoLAN está pronta para instalar.
+      {t('Uma versão mais recente do PontoLAN está pronta para instalar.')}
     </p>
     <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end">
       <button
@@ -1403,7 +1426,7 @@ import { listen } from '@tauri-apps/api/event'
         disabled={atualizandoApp}
         style="font-size:12px;padding:6px 12px"
       >
-        {atualizandoApp ? 'Atualizando...' : 'Atualizar agora'}
+        {atualizandoApp ? t('Atualizando...') : t('Atualizar agora')}
       </button>
       <button
         type="button"
@@ -1411,7 +1434,7 @@ import { listen } from '@tauri-apps/api/event'
         onclick={() => dispensarUpdate(false)}
         style="font-size:12px;padding:6px 10px"
       >
-        Dispensar
+        {t('Dispensar')}
       </button>
       <button
         type="button"
@@ -1419,7 +1442,7 @@ import { listen } from '@tauri-apps/api/event'
         onclick={() => dispensarUpdate(true)}
         style="font-size:12px;padding:6px 10px;color:#64748b"
       >
-        Não mostrar mais
+        {t('Não mostrar mais')}
       </button>
     </div>
   </div>
@@ -1442,12 +1465,12 @@ import { listen } from '@tauri-apps/api/event'
       <div style="font-size:13px;color:#334155;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">
         {notifMensagem.texto}
       </div>
-      <div style="font-size:11px;color:#94a3b8;margin-top:4px">Clique para abrir a conversa</div>
+      <div style="font-size:11px;color:#94a3b8;margin-top:4px">{t('Clique para abrir a conversa')}</div>
     </button>
     <button
       type="button"
       onclick={() => (notifMensagem = null)}
-      title="Fechar notificação"
+      title="{t('Fechar notificação')}"
       style="border:none;background:transparent;cursor:pointer;color:#94a3b8;font-size:14px;padding:2px 4px"
     >
       ✕
@@ -1459,14 +1482,14 @@ import { listen } from '@tauri-apps/api/event'
   <div style="position:fixed;inset:0;background:rgba(15,23,42,0.65);display:grid;place-items:center;z-index:1310">
     <div style="background:var(--panel);border:2px solid var(--accent);border-radius:16px;padding:24px;width:430px;max-width:92vw;color:var(--text);box-shadow:0 20px 50px rgba(15,23,42,0.28)">
       <div style="color:var(--accent);font-weight:800;font-size:16px;margin-bottom:8px">
-        🔒 Solicitação de conexão por IP
+        {t('🔒 Solicitação de conexão por IP')}
       </div>
       <p style="font-size:14px;margin:0 0 10px">
-        O computador <strong>{pedidoConexao.nome}</strong> ({pedidoConexao.host}) está procurando este PC e pediu para adicionar você nas conversas.
+        {t('O computador')} <strong>{pedidoConexao.nome}</strong> ({pedidoConexao.host}{t(') está procurando este PC e pediu para adicionar você nas conversas.')}
       </p>
       {#if pedidoConexao.fingerprint}
         <div style="font-family:ui-monospace,monospace;font-size:11px;color:var(--muted);margin-bottom:16px;padding:8px 10px;border-radius:8px;background:var(--bg-soft);border:1px solid var(--border)">
-          Fingerprint: {pedidoConexao.fingerprint}
+          {t('Fingerprint:')} {pedidoConexao.fingerprint}
         </div>
       {/if}
       <div style="display:flex;justify-content:flex-end;gap:10px">
@@ -1475,14 +1498,14 @@ import { listen } from '@tauri-apps/api/event'
           class="btn-ghost"
           onclick={() => responderPedidoConexao(false)}
         >
-          Recusar
+          {t('Recusar')}
         </button>
         <button
           type="button"
           class="btn primario"
           onclick={() => responderPedidoConexao(true)}
         >
-          ✅ Aceitar e aparecer
+          {t('✅ Aceitar e aparecer')}
         </button>
       </div>
     </div>
@@ -1493,7 +1516,7 @@ import { listen } from '@tauri-apps/api/event'
   <div style="position:fixed;inset:0;background:rgba(15,23,42,0.65);display:grid;place-items:center;z-index:1300">
     <div style="background:#ffffff;border:3px solid #dc2626;border-radius:16px;padding:24px;width:420px;max-width:92vw;color:#0f172a;box-shadow:0 20px 50px rgba(220,38,38,0.25)">
       <div style="color:#dc2626;font-weight:800;font-size:16px;margin-bottom:8px">
-        🚨 ALERTA URGENTE — {alertaUrgente.contato}
+        {t('🚨 ALERTA URGENTE —')} {alertaUrgente.contato}
       </div>
       <p style="font-size:15px;margin:0 0 18px;white-space:pre-wrap">{alertaUrgente.texto}</p>
       <div style="display:flex;justify-content:flex-end">
@@ -1501,7 +1524,7 @@ import { listen } from '@tauri-apps/api/event'
           onclick={confirmarUrgente}
           style="background:var(--accent);color:#ffffff;border:none;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer"
         >
-          ✅ Ciente
+          {t('✅ Ciente')}
         </button>
       </div>
     </div>

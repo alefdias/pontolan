@@ -1,8 +1,9 @@
 <script>
+  import { t, obterIdioma } from '../i18n.svelte.js'
   import Modal from './Modal.svelte'
   import { api } from '../api.js'
   import { dia, hora } from '../format.js'
-  import { rotuloEfeito } from '../pixelfx/catalogo.js'
+  import { rotuloEfeitoLocal } from '../locales/efeitos.js'
 
   let { aberto = false, onfechar = () => {}, onabrir = () => {} } = $props()
 
@@ -54,10 +55,10 @@
 
   function trecho(m) {
     if (m.tipo === 'arquivo') {
-      return m.arquivo?.nome || m.texto || 'arquivo'
+      return m.arquivo?.nome || m.texto || t('arquivo')
     }
     const fx = (m.texto || '').match(/^\[fx:([^\]]+)\]$/)
-    if (fx) return rotuloEfeito(fx[1])
+    if (fx) return rotuloEfeitoLocal(fx[1], obterIdioma())
     return m.texto || ''
   }
 
@@ -71,21 +72,21 @@
     bind:this={campo}
     value={termo}
     oninput={aoDigitar}
-    placeholder="texto ou nome de arquivo…"
-    aria-label="Buscar no histórico de mensagens"
+    placeholder="{t('texto ou nome de arquivo…')}"
+    aria-label="{t('Buscar no histórico de mensagens')}"
     autocomplete="off"
     spellcheck="false"
     class="campo"
   />
 
   <p class="dica">
-    Procura em todas as conversas, não só na que está aberta. Mínimo de 2 letras.
+    {t('Procura em todas as conversas, não só na que está aberta. Mínimo de 2 letras.')}
   </p>
 
   {#if erro}
     <p class="erro">{erro}</p>
   {:else if buscando}
-    <p class="dica">buscando…</p>
+    <p class="dica">{t('buscando…')}</p>
   {:else if termo.trim().length >= 2}
     <ul class="lista">
       {#each resultados as m (m.id)}
@@ -97,7 +98,7 @@
           </button>
         </li>
       {:else}
-        <li class="vazio">nada encontrado para “{termo.trim()}”</li>
+        <li class="vazio">{t('nada encontrado para “')}{termo.trim()}”</li>
       {/each}
     </ul>
   {/if}

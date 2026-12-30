@@ -1,4 +1,4 @@
-# Paleta de Cores — Cais Messenger
+# Paleta de Cores — PontoLAN
 
 Tema escuro inspirado em interfaces modernas de mensageria, com acento verde para status online, ações principais e identidade visual.
 

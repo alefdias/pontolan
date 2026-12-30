@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Abre a porta do Cais Messenger no firewall do Linux.
+# Abre a porta do PontoLAN no firewall do Linux.
 # Uso: sudo bash scripts/firewall.sh [--remover]
 #
 # O app escuta em 47800/TCP. Chamadas de voz/vídeo usam WebRTC (UDP de alta porta)
@@ -8,7 +8,7 @@
 
 set -euo pipefail
 
-PORTA="${CAIS_PORTA:-47800}"
+PORTA="${PONTOLAN_PORTA:-47800}"
 PROTO="tcp"
 REMOVER=0
 
@@ -21,7 +21,7 @@ for arg in "$@"; do
 Uso: sudo bash scripts/firewall.sh [--remover] [--porta=N]
 
   --remover   fecha a porta em vez de abrir
-  --porta=N   porta TCP (padrão: 47800, ou $CAIS_PORTA)
+  --porta=N   porta TCP (padrão: 47800, ou $PONTOLAN_PORTA)
 
 Detecta ufw ou firewalld automaticamente. Se nenhum estiver ativo,
 apenas informa que não há firewall configurado.
@@ -51,8 +51,8 @@ aplicar_ufw() {
     ufw delete allow "${PORTA}/${PROTO}" >/dev/null 2>&1 || true
     echo "regra removida (se existia)."
   else
-    ufw allow "${PORTA}/${PROTO}" comment 'Cais Messenger' >/dev/null
-    echo "regra criada: ${PORTA}/${PROTO} (comentario: Cais Messenger)"
+    ufw allow "${PORTA}/${PROTO}" comment 'PontoLAN' >/dev/null
+    echo "regra criada: ${PORTA}/${PROTO} (comentario: PontoLAN)"
   fi
   ufw status | sed -n '1,12p' || true
 }

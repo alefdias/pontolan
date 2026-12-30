@@ -678,9 +678,9 @@ mod testes {
     use super::*;
 
     fn store_temporario() -> (Store, std::path::PathBuf) {
-        let dir = std::env::temp_dir().join(format!("cais-teste-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("pontolan-teste-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
-        let caminho = dir.join("cais.db");
+        let caminho = dir.join("pontolan.db");
         (Store::abrir(&caminho).unwrap(), caminho)
     }
 

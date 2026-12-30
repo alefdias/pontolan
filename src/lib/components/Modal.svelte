@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../i18n.svelte.js'
   let {
     titulo = '',
     aberto = false,
@@ -32,7 +33,7 @@
     >
       <header class="modal-head">
         <h3>{titulo}</h3>
-        <button class="icon" onclick={onfechar} aria-label="Fechar">✕</button>
+        <button class="icon" onclick={onfechar} aria-label="{t('Fechar')}">✕</button>
       </header>
       <div class="modal-body">
         {@render children?.()}

@@ -1,9 +1,9 @@
-# Guia de Estilo — Cais Messenger
+# Guia de Estilo — PontoLAN
 
 Referência visual para conferir a interface real em relação às telas de `design/telas/`.
 
 ## Paleta
-Usar exatamente os tokens de [paleta.md](file:///home/alef/Cais%20menssenger/design/paleta.md), com destaque para o verde `#0dbd8b` sobre fundo escuro (`#0b0f14` / `#11161d`).
+Usar exatamente os tokens de [paleta.md](file:///home/alef/PontoLAN/design/paleta.md), com destaque para o verde `#0dbd8b` sobre fundo escuro (`#0b0f14` / `#11161d`).
 
 ## Escala de Espaçamento
 - `4px` — micro-espaçamento (entre ícone e badge, padding interno fino)

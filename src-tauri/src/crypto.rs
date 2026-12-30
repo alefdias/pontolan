@@ -12,7 +12,7 @@ use sha2::{Digest, Sha256};
 use x25519_dalek::{PublicKey as X25519Public, StaticSecret};
 use std::{fs, path::Path};
 
-const INFO_CHAVE: &[u8] = b"cais-messenger-sessao-v1";
+const INFO_CHAVE: &[u8] = b"pontolan-sessao-v1";
 
 #[derive(Serialize, Deserialize)]
 struct ArquivoIdentidade {
@@ -286,7 +286,7 @@ mod testes {
 
     #[test]
     fn assinatura_confere_e_rejeita_adulteracao() {
-        let dir = std::env::temp_dir().join(format!("cais-assina-{}", uuid::Uuid::new_v4()));
+        let dir = std::env::temp_dir().join(format!("pontolan-assina-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let identidade = Identidade::carregar_ou_criar(&dir).unwrap();
 

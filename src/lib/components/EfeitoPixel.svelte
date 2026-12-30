@@ -1,4 +1,5 @@
 <script>
+  import { t } from '../i18n.svelte.js'
   import { onMount } from 'svelte'
   import { carregarModulo } from '../pixelfx/catalogo.js'
 
@@ -163,20 +164,20 @@
 <div class="fx-raiz">
   <div class="fx-tela" bind:this={tela} style={`--fx-largura:${larguraCss}px`}>
     {#if carregando}
-      <div class="fx-estado">carregando efeito…</div>
+      <div class="fx-estado">{t('carregando efeito…')}</div>
     {:else if erro}
-      <div class="fx-estado fx-erro">Não foi possível carregar o efeito ({erro})</div>
+      <div class="fx-estado fx-erro">{t('Não foi possível carregar o efeito (')}{erro})</div>
     {/if}
     <canvas
       bind:this={canvas}
       class="fx-canvas"
       class:oculto={carregando || !!erro}
-      aria-label={`Efeito pixel ${id}`}
+      aria-label={t('Efeito pixel {id}', { id: id })}
       role="img"
     ></canvas>
     {#if !carregando && !erro && terminado}
-      <button type="button" class="fx-controle fx-replay" onclick={repetir} title="Repetir efeito" aria-label="Repetir efeito">
-        ↻ Repetir
+      <button type="button" class="fx-controle fx-replay" onclick={repetir} title="{t('Repetir efeito')}" aria-label="{t('Repetir efeito')}">
+        {t('↻ Repetir')}
       </button>
     {/if}
     {#if !carregando && !erro && emLoop}
