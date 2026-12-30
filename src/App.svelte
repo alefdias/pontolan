@@ -28,6 +28,7 @@ import { listen } from '@tauri-apps/api/event'
   import Chamadas from './lib/components/Chamadas.svelte'
   import Busca from './lib/components/Busca.svelte'
   import { iniciarToqueChamada, pararToqueChamada, tocarSom } from './lib/sound.js'
+  import { rotuloEfeito } from './lib/pixelfx/catalogo.js'
   import { api } from './lib/api.js'
 
   let status = $state(null)
@@ -720,7 +721,10 @@ import { listen } from '@tauri-apps/api/event'
               if (somAtivo) tocarSom('receber')
               const nomeArq = msg?.arquivo?.nome || ''
               const ehVoz = /^audio-\d{8}-\d{6}\.(wav|webm|ogg|mp3|m4a)$/i.test(nomeArq)
-              const previa = txt || (ehVoz ? '🎙️ Mensagem de voz' : nomeArq) || 'Novo arquivo recebido'
+              const mFx = txt.match(/^\[fx:([^\]]+)\]$/)
+              const previa = mFx
+                ? rotuloEfeito(mFx[1])
+                : txt || (ehVoz ? '🎙️ Mensagem de voz' : nomeArq) || 'Novo arquivo recebido'
               const quemEnviou = msg?.contato || nome || 'Nova mensagem'
               if (focadaAgora) {
                 if (quemEnviou !== atual) {
@@ -743,7 +747,7 @@ import { listen } from '@tauri-apps/api/event'
               autoMsg &&
               (st === 'ausente' || st === 'ocupado') &&
               !txt.startsWith('🤖 [Auto]') &&
-              !/^\[(react|edit|del|grupo|vote|rsvp|aviso-ok):/.test(txt)
+              !/^\[(react|edit|del|grupo|vote|rsvp|aviso-ok|fx):/.test(txt)
             ) {
               const agoraMs = Date.now()
               const prev = ultimoAutoReply.get(remetente) || 0

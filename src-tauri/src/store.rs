@@ -629,6 +629,19 @@ fn emoji_reacao(texto: &str) -> Option<&str> {
     }
 }
 
+/// Nome amigável de um efeito pixel no formato `[fx:<id>]` (ex.: `[fx:ui/confetti]`).
+fn efeito_pixel(texto: &str) -> Option<String> {
+    let id = texto.strip_prefix("[fx:")?.strip_suffix(']')?;
+    if id.is_empty() || id.chars().any(char::is_whitespace) {
+        return None;
+    }
+    let nome = id.rsplit('/').next()?;
+    if nome.is_empty() {
+        return None;
+    }
+    Some(nome.replace('-', " "))
+}
+
 fn montar_previa(tipo: Option<String>, texto: Option<String>, arquivo: Option<String>) -> String {
     match tipo.as_deref() {
         Some("arquivo") => {
@@ -643,6 +656,9 @@ fn montar_previa(tipo: Option<String>, texto: Option<String>, arquivo: Option<St
             let bruto = texto.unwrap_or_default();
             if let Some(emoji) = emoji_reacao(bruto.trim()) {
                 return format!("{emoji} Reação");
+            }
+            if let Some(nome) = efeito_pixel(bruto.trim()) {
+                return format!("✨ Efeito: {nome}");
             }
             let limpo = bruto.replace('\n', " ");
             let limpo = limpo.trim();
@@ -792,6 +808,19 @@ mod testes {
         store.inserir_mensagem(&reacao).unwrap();
 
         assert_eq!(store.conversas().unwrap()[0].previa, "🙏 Reação");
+    }
+
+    #[test]
+    fn previa_de_efeito_pixel_mostra_nome() {
+        let (store, _) = temp_store();
+        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
+        store.inserir_mensagem(&texto("m1", "recebida", 10)).unwrap();
+
+        let mut efeito = texto("f1", "enviada", 20);
+        efeito.texto = "[fx:ui/confetti]".into();
+        store.inserir_mensagem(&efeito).unwrap();
+
+        assert_eq!(store.conversas().unwrap()[0].previa, "✨ Efeito: confetti");
     }
 
     #[test]

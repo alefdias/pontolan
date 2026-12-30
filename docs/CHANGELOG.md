@@ -1,5 +1,16 @@
 # Changelog — Cais Messenger
 
+## [0.9.18] — 2026-12-30
+
+### Adicionado
+- Efeitos pixel do projeto `patch-gg/pixelfx` (244 efeitos, licença MIT) no chat: botão ✨ no compositor, catálogo com categorias e busca, prévia animada e envio para a conversa.
+- Efeitos enviados aparecem como cartão animado para os dois lados (`[fx:<id>]`) e podem ser repetidos ou pausados.
+- Seletor de emojis ampliado de 20 para 629 emojis em 9 categorias, com busca em português e catálogo local (funciona offline).
+- Atribuição da licença do pixelfx em `src/lib/pixelfx/LICENSE` e `src/lib/pixelfx/NOTICE.md`.
+
+### Alterado
+- Prévia das conversas, busca no histórico e notificações mostram o nome do efeito (ex.: `✨ Efeito: confetti`) em vez do código `[fx:...]`.
+
 ## [0.9.17] — 2026-12-30
 
 ### Corrigido

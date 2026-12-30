@@ -2,6 +2,7 @@
   import Modal from './Modal.svelte'
   import { api } from '../api.js'
   import { dia, hora } from '../format.js'
+  import { rotuloEfeito } from '../pixelfx/catalogo.js'
 
   let { aberto = false, onfechar = () => {}, onabrir = () => {} } = $props()
 
@@ -55,6 +56,8 @@
     if (m.tipo === 'arquivo') {
       return m.arquivo?.nome || m.texto || 'arquivo'
     }
+    const fx = (m.texto || '').match(/^\[fx:([^\]]+)\]$/)
+    if (fx) return rotuloEfeito(fx[1])
     return m.texto || ''
   }
 

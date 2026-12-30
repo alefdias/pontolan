@@ -5,6 +5,10 @@
   import { desktopDir } from '@tauri-apps/api/path'
   import { api } from '../api.js'
   import { chaveDia, dia, hora, iniciais, porcento, rotuloStatus, tamanho } from '../format.js'
+  import EmojiPicker from './EmojiPicker.svelte'
+  import EfeitosPixel from './EfeitosPixel.svelte'
+  import EfeitoPixel from './EfeitoPixel.svelte'
+  import { EFEITOS_POR_ID } from '../pixelfx/catalogo.js'
 
   let {
     nome = null,
@@ -36,6 +40,7 @@
   let respondendo = $state(null)
   let editando = $state(null)
   let emojisAberto = $state(false)
+  let efeitosAberto = $state(false)
   let galeriaAberta = $state(false)
   let menuMaisAberto = $state(false)
   let enqueteAberta = $state(false)
@@ -128,7 +133,10 @@
     await onenviar(partes.join('\n'))
   }
 
-  const listaEmojis = ['😀', '😂', '😍', '👍', '👏', '✅', '❌', '⚠️', '🔥', '💡', '🎉', '❤️', '🙏', '👀', '📄', '📞', '🎥', '🖥️', '🚀', '⏰']
+  function efeitoDaMensagem(texto) {
+    const m = (texto || '').match(/^\[fx:([^\]]+)\]$/)
+    return m ? m[1] : null
+  }
 
   const edicoesPorMsg = $derived.by(() => {
     const mapa = {}
@@ -498,6 +506,12 @@
 
   function reagir(msgId, emoji) {
     onenviar(`[react:${msgId}:${emoji}]`)
+  }
+
+  async function enviarEfeito(id) {
+    efeitosAberto = false
+    await onenviar(`[fx:${id}]`)
+    area?.focus()
   }
 
   function salvarRapidas(lista) {
@@ -987,6 +1001,22 @@
                 {/if}
               {:else if apagadasSet.has(m.id)}
                 <div class="msg-texto" style="font-style:italic;opacity:0.65">🚫 Mensagem apagada</div>
+              {:else if !edicoesPorMsg[m.id] && efeitoDaMensagem(m.texto)}
+                {@const fxId = efeitoDaMensagem(m.texto)}
+                {@const fxInfo = EFEITOS_POR_ID[fxId]}
+                <div class="fx-msg">
+                  <div class="fx-msg-head">
+                    <span>✨ {fxInfo ? fxInfo.nome : fxId}</span>
+                    {#if fxInfo}
+                      <span class="fx-msg-meta">{fxInfo.loop ? 'em loop' : `${Number(fxInfo.duracao).toFixed(1)}s`}</span>
+                    {/if}
+                  </div>
+                  {#if fxInfo}
+                    <EfeitoPixel id={fxId} alturaMax={170} />
+                  {:else}
+                    <div class="msg-texto">Efeito pixel indisponível.</div>
+                  {/if}
+                </div>
               {:else if parseEnquete(m.texto)}
                 {@const enq = parseEnquete(m.texto)}
                 {@const votosMap = votosPorEnquete[enq.id] || {}}
@@ -1130,11 +1160,11 @@
     {/if}
 
     {#if emojisAberto}
-      <div class="emoji-box">
-        {#each listaEmojis as em}
-          <button type="button" class="emoji-btn" onclick={() => inserirEmoji(em)}>{em}</button>
-        {/each}
-      </div>
+      <EmojiPicker onselecionar={inserirEmoji} onfechar={() => (emojisAberto = false)} />
+    {/if}
+
+    {#if efeitosAberto}
+      <EfeitosPixel onenviar={enviarEfeito} onfechar={() => (efeitosAberto = false)} />
     {/if}
 
     {#if respondendo}
@@ -1239,11 +1269,26 @@
       <button
         type="button"
         class="btn-anexo"
-        onclick={() => (emojisAberto = !emojisAberto)}
+        onclick={() => {
+          emojisAberto = !emojisAberto
+          if (emojisAberto) efeitosAberto = false
+        }}
         title="Emojis"
         aria-label="Inserir emoji"
       >
         😊
+      </button>
+      <button
+        type="button"
+        class="btn-anexo"
+        onclick={() => {
+          efeitosAberto = !efeitosAberto
+          if (efeitosAberto) emojisAberto = false
+        }}
+        title="Efeitos pixel"
+        aria-label="Efeitos pixel"
+      >
+        ✨
       </button>
       <button
         type="button"
@@ -1668,24 +1713,28 @@
     font-size: 11px;
     color: #64748b;
   }
-  .emoji-box {
+  .fx-msg {
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    padding: 8px 14px;
-    background: #f8fafc;
-    border-top: 1px solid #e2e8f0;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 180px;
+    max-width: 360px;
+    margin-top: 2px;
   }
-  .emoji-btn {
-    border: none;
-    background: transparent;
-    font-size: 18px;
-    padding: 4px 6px;
-    border-radius: 6px;
-    cursor: pointer;
+  .fx-msg-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text, #0f172a);
   }
-  .emoji-btn:hover {
-    background: #e2e8f0;
+  .fx-msg-meta {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--muted, #64748b);
+    white-space: nowrap;
   }
   .galeria-box {
     padding: 10px 16px;
