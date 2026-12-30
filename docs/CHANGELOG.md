@@ -1,5 +1,10 @@
 # Changelog — Cais Messenger
 
+## [0.9.16] — 2026-12-30
+
+### Alterado
+- Filtros da lista de conversas voltam ao formato de botões (Todos, Online, Não lidas e ⭐ Favoritos), mantendo o menu `+` e as demais mudanças da 0.9.15.
+
 ## [0.9.15] — 2026-12-30
 
 ### Alterado
