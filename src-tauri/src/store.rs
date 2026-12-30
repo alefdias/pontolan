@@ -419,6 +419,37 @@ impl Store {
         Ok(())
     }
 
+    /// Atualiza só os metadados do arquivo (usado ao mover áudios antigos
+    /// para a pasta interna do app sem mexer no status da mensagem).
+    pub fn atualizar_caminho_arquivo(&self, id: &str, arquivo: &Arquivo) -> Result<()> {
+        let json = serde_json::to_string(arquivo)?;
+        self.conn.execute(
+            "UPDATE messages SET arquivo = ?2 WHERE id = ?1",
+            params![id, json],
+        )?;
+        Ok(())
+    }
+
+    /// Lista mensagens com metadados de arquivo para migração de áudios.
+    pub fn mensagens_com_arquivo(&self) -> Result<Vec<(String, Arquivo)>> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT id, arquivo FROM messages WHERE arquivo IS NOT NULL")?;
+        let linhas = stmt
+            .query_map([], |r| {
+                Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+
+        let mut saida = Vec::new();
+        for (id, json) in linhas {
+            if let Ok(arquivo) = serde_json::from_str::<Arquivo>(&json) {
+                saida.push((id, arquivo));
+            }
+        }
+        Ok(saida)
+    }
+
     pub fn marcar_lido(&self, contato: &str) -> Result<()> {
         self.conn.execute(
             "UPDATE messages SET lida = 1 WHERE contato = ?1 AND direcao = 'recebida' AND lida = 0",
@@ -438,7 +469,8 @@ impl Store {
         let mut stmt = self.conn.prepare(
             "SELECT id, contato, direcao, tipo, texto, ts, status, arquivo
                FROM messages
-              WHERE contato = ?1 AND direcao = 'enviada' AND status = 'pendente' AND tipo = 'texto'
+              WHERE contato = ?1 AND direcao = 'enviada' AND status = 'pendente'
+                AND tipo IN ('texto', 'arquivo')
               ORDER BY ts ASC",
         )?;
         let linhas = stmt
@@ -667,6 +699,30 @@ mod testes {
         let fila = store.pendentes("farmacia").unwrap();
         assert_eq!(fila.len(), 1);
         assert_eq!(fila[0].id, "p");
+    }
+
+    #[test]
+    fn fila_offline_inclui_arquivo_pendente() {
+        let (store, _) = store_temporario();
+        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
+
+        let mut audio = texto("a", "enviada", 1);
+        audio.tipo = "arquivo".into();
+        audio.texto = String::new();
+        audio.status = "pendente".into();
+        audio.arquivo = Some(Arquivo {
+            nome: "audio-20261230-123456.wav".into(),
+            tamanho: 10,
+            caminho: Some("/tmp/audio.wav".into()),
+            sha256: None,
+            status: "pendente".into(),
+        });
+        store.inserir_mensagem(&audio).unwrap();
+
+        let fila = store.pendentes("farmacia").unwrap();
+        assert_eq!(fila.len(), 1);
+        assert_eq!(fila[0].id, "a");
+        assert_eq!(fila[0].tipo, "arquivo");
     }
 
     #[test]

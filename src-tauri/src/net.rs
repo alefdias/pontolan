@@ -75,6 +75,7 @@ pub struct Recepcao {
     pub tamanho: u64,
     pub recebido: u64,
     pub hash: Sha256,
+    pub ts: i64,
 }
 
 pub enum Transferencia {
@@ -88,6 +89,7 @@ pub struct Oferta {
     pub contato: String,
     pub nome: String,
     pub tamanho: u64,
+    pub ts: i64,
 }
 
 pub struct AppState {
@@ -476,6 +478,34 @@ pub fn pasta_downloads() -> Result<PathBuf> {
         .or_else(|| dirs::home_dir().map(|h| h.join("Downloads")))
         .ok_or_else(|| anyhow!("não encontrei a pasta de downloads"))?;
     Ok(base)
+}
+
+/// Pasta interna do app para áudios: `%APPDATA%\cais-messenger\sistema`
+/// (Windows) ou `~/.config/cais-messenger/sistema` (Linux).
+pub fn pasta_audios(dados: &Path) -> PathBuf {
+    dados.join("sistema")
+}
+
+/// Reconhece os nomes gerados por `save_voice_note`
+/// (`audio-AAAAMMDD-HHMMSS.ext`, sem diferenciar maiúsculas/minúsculas).
+pub fn eh_nota_de_voz(nome: &str) -> bool {
+    let Some((base, ext)) = nome.rsplit_once('.') else {
+        return false;
+    };
+    if !matches!(
+        ext.to_ascii_lowercase().as_str(),
+        "wav" | "webm" | "ogg" | "mp3" | "m4a"
+    ) {
+        return false;
+    }
+    if !base.is_ascii() || base.len() != 21 {
+        return false;
+    }
+    let bytes = base.as_bytes();
+    if !bytes[..6].eq_ignore_ascii_case(b"audio-") || bytes[14] != b'-' {
+        return false;
+    }
+    bytes[6..14].iter().all(u8::is_ascii_digit) && bytes[15..21].iter().all(u8::is_ascii_digit)
 }
 
 pub fn sanitizar_nome(nome: &str) -> String {
@@ -1270,6 +1300,7 @@ async fn tratar_interno(
                 .unwrap_or("arquivo")
                 .to_string();
             let tamanho = interno.get("tamanho").and_then(Value::as_u64).unwrap_or(0);
+            let ts = interno.get("ts").and_then(Value::as_i64).unwrap_or(0);
 
             if id.is_empty() {
                 return Vec::new();
@@ -1298,6 +1329,7 @@ async fn tratar_interno(
                     contato: contato.to_string(),
                     nome: nome.clone(),
                     tamanho,
+                    ts,
                 },
             );
 
@@ -1308,6 +1340,7 @@ async fn tratar_interno(
                     "contato": contato,
                     "nome": nome,
                     "tamanho": tamanho,
+                    "ts": ts,
                 }),
             );
             Vec::new()
@@ -1549,6 +1582,13 @@ fn concluir_recepcao(state: &Arc<AppState>, contato: &str, id: &str, sha_esperad
     let caminho_bg = recepcao.caminho.clone();
     let nome_bg = recepcao.nome.clone();
     let tamanho_bg = recepcao.tamanho;
+    // Preserva o horário original do remetente para o texto anterior continuar
+    // vindo antes do áudio; remetentes antigos (sem `ts`) usam a hora local.
+    let ts_mensagem = if recepcao.ts > 0 {
+        recepcao.ts
+    } else {
+        protocol::agora_ms()
+    };
 
     tauri::async_runtime::spawn(async move {
         let caminho_scan = caminho_bg.clone();
@@ -1589,7 +1629,7 @@ fn concluir_recepcao(state: &Arc<AppState>, contato: &str, id: &str, sha_esperad
             direcao: "recebida".to_string(),
             tipo: "arquivo".to_string(),
             texto: String::new(),
-            ts: protocol::agora_ms(),
+            ts: ts_mensagem,
             status: "entregue".to_string(),
             arquivo: Some(meta),
         };
@@ -1633,12 +1673,6 @@ pub async fn oferecer_arquivo(
     contato: &str,
     caminho: &str,
 ) -> Result<Mensagem> {
-    if !state.esta_online(contato) {
-        return Err(anyhow!(
-            "{contato} está offline — arquivos exigem o destinatário conectado"
-        ));
-    }
-
     let caminho_arquivo = PathBuf::from(caminho);
     let metadados = tokio::fs::metadata(&caminho_arquivo)
         .await
@@ -1654,6 +1688,7 @@ pub async fn oferecer_arquivo(
         .unwrap_or_else(|| "arquivo".to_string());
 
     let id = uuid::Uuid::new_v4().to_string();
+    let ts = protocol::agora_ms();
 
     let mensagem = Mensagem {
         id: id.clone(),
@@ -1661,7 +1696,7 @@ pub async fn oferecer_arquivo(
         direcao: "enviada".to_string(),
         tipo: "arquivo".to_string(),
         texto: String::new(),
-        ts: protocol::agora_ms(),
+        ts,
         status: "pendente".to_string(),
         arquivo: Some(Arquivo {
             nome: nome.clone(),
@@ -1687,15 +1722,20 @@ pub async fn oferecer_arquivo(
         }),
     );
 
-    state.enviar_json(
-        contato,
-        &json!({
-            "type": "file-offer",
-            "id": id,
-            "nome": nome,
-            "tamanho": metadados.len(),
-        }),
-    );
+    // Se o destinatário estiver offline, a oferta fica pendente no banco e é
+    // reenviada por `flush_fila` assim que ele conectar.
+    if state.esta_online(contato) {
+        state.enviar_json(
+            contato,
+            &json!({
+                "type": "file-offer",
+                "id": id,
+                "nome": nome,
+                "tamanho": metadados.len(),
+                "ts": ts,
+            }),
+        );
+    }
 
     Ok(mensagem)
 }
@@ -1706,7 +1746,13 @@ pub async fn aceitar_arquivo(state: &Arc<AppState>, contato: &str, id: &str) -> 
         .remove(id)
         .ok_or_else(|| anyhow!("oferta não encontrada ou expirada"))?;
 
-    let dir = pasta_downloads()?.join(sanitizar_nome(&oferta.contato));
+    // Mensagens de voz ficam na pasta interna do app (`.../sistema`), nunca em
+    // Downloads; arquivos comuns continuam indo para Downloads\<contato>.
+    let dir = if eh_nota_de_voz(&oferta.nome) {
+        pasta_audios(&state.dados)
+    } else {
+        pasta_downloads()?.join(sanitizar_nome(&oferta.contato))
+    };
     tokio::fs::create_dir_all(&dir).await?;
 
     let destino = caminho_unico(&dir, &sanitizar_nome(&oferta.nome));
@@ -1723,6 +1769,7 @@ pub async fn aceitar_arquivo(state: &Arc<AppState>, contato: &str, id: &str) -> 
             tamanho: oferta.tamanho,
             recebido: 0,
             hash: Sha256::new(),
+            ts: oferta.ts,
         }),
     );
 
@@ -1836,6 +1883,55 @@ pub fn flush_fila(state: Arc<AppState>, contato: String) {
         };
 
         for mensagem in fila {
+            if mensagem.tipo == "arquivo" {
+                let Some(meta) = mensagem.arquivo.as_ref() else {
+                    continue;
+                };
+                let Some(caminho) = meta.caminho.clone() else {
+                    continue;
+                };
+
+                // Depois de reiniciar o app a transferência em memória some;
+                // reconstrói a partir do arquivo salvo no disco.
+                let tem_envio = matches!(
+                    state.transfers().get(&mensagem.id),
+                    Some(Transferencia::Envio(_))
+                );
+                if !tem_envio {
+                    if !Path::new(&caminho).is_file() {
+                        continue;
+                    }
+                    state.transfers().insert(
+                        mensagem.id.clone(),
+                        Transferencia::Envio(Envio {
+                            contato: contato.clone(),
+                            caminho: PathBuf::from(caminho),
+                            nome: meta.nome.clone(),
+                            tamanho: meta.tamanho,
+                        }),
+                    );
+                }
+
+                let envio = state
+                    .enviar_json_async(
+                        &contato,
+                        &json!({
+                            "type": "file-offer",
+                            "id": mensagem.id,
+                            "nome": meta.nome,
+                            "tamanho": meta.tamanho,
+                            "ts": mensagem.ts,
+                        }),
+                    )
+                    .await;
+
+                if envio.is_err() {
+                    break;
+                }
+                // O status só vira "enviado" quando a transferência termina.
+                continue;
+            }
+
             let envio = state
                 .enviar_json_async(
                     &contato,
@@ -1859,6 +1955,53 @@ pub fn flush_fila(state: Arc<AppState>, contato: String) {
             );
         }
     });
+}
+
+/// Move áudios antigos (salvos em Downloads ou na pasta temporária) para
+/// `.../cais-messenger/sistema` e atualiza os caminhos gravados no banco.
+pub fn migrar_audios_para_sistema(state: &Arc<AppState>) {
+    let dir = pasta_audios(&state.dados);
+    if std::fs::create_dir_all(&dir).is_err() {
+        return;
+    }
+
+    let lista = match state.db().mensagens_com_arquivo() {
+        Ok(lista) => lista,
+        Err(_) => return,
+    };
+    if lista.is_empty() {
+        return;
+    }
+
+    for (id, mut arquivo) in lista {
+        if !eh_nota_de_voz(&arquivo.nome) {
+            continue;
+        }
+        let Some(caminho) = arquivo.caminho.clone() else {
+            continue;
+        };
+        let origem = PathBuf::from(&caminho);
+        if origem.parent() == Some(dir.as_path()) || !origem.is_file() {
+            continue;
+        }
+
+        let destino = caminho_unico(&dir, &sanitizar_nome(&arquivo.nome));
+        let movido = if std::fs::rename(&origem, &destino).is_ok() {
+            true
+        } else if std::fs::copy(&origem, &destino).is_ok() {
+            let _ = std::fs::remove_file(&origem);
+            true
+        } else {
+            false
+        };
+        if !movido {
+            let _ = std::fs::remove_file(&destino);
+            continue;
+        }
+
+        arquivo.caminho = Some(destino.to_string_lossy().to_string());
+        let _ = state.db().atualizar_caminho_arquivo(&id, &arquivo);
+    }
 }
 
 #[cfg(windows)]
@@ -1941,5 +2084,16 @@ mod testes {
         let mut h = Sha256::new();
         h.update(b"cais");
         assert_eq!(hash_hex(&h.finalize()).len(), 64);
+    }
+
+    #[test]
+    fn reconhece_nota_de_voz_pelo_nome() {
+        assert!(eh_nota_de_voz("audio-20261230-123456.wav"));
+        assert!(eh_nota_de_voz("AUDIO-20261230-123456.WEBM"));
+        assert!(eh_nota_de_voz("audio-20261230-123456.m4a"));
+        assert!(!eh_nota_de_voz("audio-20261230-123456.txt"));
+        assert!(!eh_nota_de_voz("audio-2026123-123456.wav"));
+        assert!(!eh_nota_de_voz("foto-audio-20261230-123456.wav"));
+        assert!(!eh_nota_de_voz("audio-20261230-123456.wav.exe"));
     }
 }

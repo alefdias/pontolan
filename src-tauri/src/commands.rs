@@ -325,8 +325,13 @@ pub fn save_clipboard_image(bytes: Vec<u8>) -> Res<String> {
 }
 
 #[tauri::command]
-pub fn save_voice_note(bytes: Vec<u8>, ext: Option<String>) -> Res<String> {
-    let dir = std::env::temp_dir().join("pontolan-audios");
+pub fn save_voice_note(
+    state: Estado<'_>,
+    bytes: Vec<u8>,
+    ext: Option<String>,
+) -> Res<String> {
+    // Áudios ficam dentro da pasta de dados do app (`.../sistema`), não em Downloads.
+    let dir = net::pasta_audios(&state.dados);
     std::fs::create_dir_all(&dir).map_err(|e| format!("erro criando pasta de áudio: {e}"))?;
     let extensao = match ext.as_deref().map(str::trim) {
         Some("wav" | "mp3" | "ogg" | "webm" | "m4a") => ext.as_deref().unwrap_or("wav"),

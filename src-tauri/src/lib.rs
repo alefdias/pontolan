@@ -57,6 +57,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_notification::init())
         .setup(|app| {
             let dados = pasta_dados()?;
             let identidade = Identidade::carregar_ou_criar(&dados)?;
@@ -79,6 +80,9 @@ pub fn run() {
                 db,
                 dados,
             ));
+
+            // Migra áudios antigos de Downloads/temp para a pasta interna do app.
+            net::migrar_audios_para_sistema(&state);
 
             app.manage(state.clone());
 

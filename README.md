@@ -7,7 +7,7 @@ Feito para redes cabeadas com IP fixo — farmácia, oficina, cozinha, escritór
 todo mundo só precisa falar com as máquinas do lado.
 
 - Mensagens de texto com histórico local e **fila para quem está offline**
-- Envio de **arquivos e pastas inteiras** (a pasta vira um `.zip`) com SHA-256 e progresso
+- Mensagens de **voz** (áudio) e envio de **arquivos e pastas inteiras** (a pasta vira um `.zip`) com SHA-256 e progresso — áudios e arquivos também ficam pendentes e saem sozinhos quando o destinatário conectar
 - Chamadas de **voz e vídeo** P2P na LAN (WebRTC direto, sem STUN/TURN)
 - **Histórico de chamadas** com contador de chamadas não atendidas
 - **Busca no histórico** de todas as conversas (`Ctrl+K`)
@@ -81,8 +81,8 @@ na zona/regra padrão. Veja o conteúdo em [`scripts/firewall.sh`](scripts/firew
 1. Abra **Agenda** e cadastre as máquinas: nome + IP.
    Exemplo: `farmacia` → `192.168.1.66`.
 2. Clique no computador na lista lateral para conectar.
-3. Escreva e envie. Se o outro lado estiver offline, a mensagem fica **pendente** e é
-   entregue quando ele voltar.
+3. Escreva e envie. Se o outro lado estiver offline, a mensagem, o áudio ou o arquivo
+   fica **pendente** e é entregue quando ele voltar.
 4. Arraste um arquivo **ou uma pasta** para dentro da conversa para enviar
    (a pasta é compactada em `.zip` antes de sair).
 5. Clique no telefone (voz) ou na câmera (vídeo) no topo da conversa para ligar.
@@ -96,8 +96,12 @@ Problemas? [`docs/SOLUCAO-PROBLEMAS.md`](docs/SOLUCAO-PROBLEMAS.md).
 | O quê | Onde (Windows) | Onde (Linux) |
 | --- | --- | --- |
 | Identidade e banco | `%APPDATA%\cais-messenger\` | `~/.config/cais-messenger/` |
+| Áudios (mensagens de voz) | `%APPDATA%\cais-messenger\sistema\` | `~/.config/cais-messenger/sistema/` |
 | Arquivos recebidos | `Downloads\Cais Messenger\<contato>\` | `~/Downloads/Cais Messenger/<contato>/` |
 | Exportações | `...\exportacoes\` | `.../exportacoes/` |
+
+Áudios antigos que estavam em `Downloads` ou na pasta temporária são movidos
+automaticamente para `sistema` ao abrir o app, e o histórico é atualizado.
 
 Apagar a pasta de dados **destrói a identidade**: a outra máquina vai avisar que o
 fingerprint mudou. Confirme por outro canal antes de continuar.
@@ -153,7 +157,7 @@ https://github.com/alefdias/pontolan/releases/latest/download/latest.json
 ```
 
 Se a versão publicada for maior que a instalada, aparece uma faixa **“Nova versão
-disponível”**. O download roda em segundo plano, a assinatura minisign do arquivo é
+disponível”** e uma notificação nativa do sistema. O download roda em segundo plano, a assinatura minisign do arquivo é
 conferida e o instalador NSIS roda em modo silencioso; o PontoLAN reabre já atualizado.
 Isso é independente da assinatura Authenticode (que reduz o aviso do SmartScreen).
 

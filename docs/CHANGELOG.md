@@ -1,5 +1,13 @@
 # Changelog — Cais Messenger
 
+## [0.9.13] — 2026-12-30
+
+### Corrigido
+- Áudios (mensagens de voz) agora ficam em `%APPDATA%\cais-messenger\sistema\` (Linux: `~/.config/cais-messenger/sistema/`), com migração automática dos áudios antigos em `Downloads`/temporários.
+- Ordem de texto e áudio corrigida: o áudio recebido preserva o horário original do remetente.
+- Áudios e arquivos enviados para contato offline ficam pendentes e são entregues automaticamente quando ele conectar (inclusive após reiniciar o app).
+- Verificação de atualização ao abrir e a cada 1 hora, com notificação nativa do sistema.
+
 ## [1.0.0] — 2026-12-10
 
 ### Adicionado

@@ -17,6 +17,7 @@
     "core:window:allow-is-focused",
     "core:window:allow-close",
     "updater:default",
-    "process:allow-restart"
+    "process:allow-restart",
+    "notification:default"
   ]
 }

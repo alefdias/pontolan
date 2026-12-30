@@ -7,6 +7,11 @@ import { listen } from '@tauri-apps/api/event'
   import { Image as TauriImage } from '@tauri-apps/api/image'
   import { check } from '@tauri-apps/plugin-updater'
   import { relaunch } from '@tauri-apps/plugin-process'
+  import {
+    isPermissionGranted,
+    requestPermission,
+    sendNotification
+  } from '@tauri-apps/plugin-notification'
   import Sidebar from './lib/components/Sidebar.svelte'
   import Chat from './lib/components/Chat.svelte'
   import Agenda from './lib/components/Agenda.svelte'
@@ -22,7 +27,6 @@ import { listen } from '@tauri-apps/api/event'
   import NavRail from './lib/components/NavRail.svelte'
   import Chamadas from './lib/components/Chamadas.svelte'
   import Busca from './lib/components/Busca.svelte'
-  import Atualizacao from './lib/components/Atualizacao.svelte'
   import { iniciarToqueChamada, pararToqueChamada, tocarSom } from './lib/sound.js'
   import { api } from './lib/api.js'
 
@@ -118,6 +122,7 @@ import { listen } from '@tauri-apps/api/event'
   let encaminhando = $state(null) // mensagem a encaminhar
   let updateDisponivel = $state(null) // objeto update do Tauri
   let atualizandoApp = $state(false)
+  let verificandoUpdate = false
   let notifMensagem = $state(null) // { contato, texto }
   let notifTimer = null
   let avatares = $state(
@@ -147,6 +152,45 @@ import { listen } from '@tauri-apps/api/event'
     notifTimer = setTimeout(() => {
       notifMensagem = null
     }, 10000)
+  }
+
+  async function notificarAtualizacao(versao) {
+    try {
+      let permitido = await isPermissionGranted()
+      if (!permitido) {
+        const resposta = await requestPermission()
+        permitido = resposta === 'granted'
+      }
+      if (permitido) {
+        sendNotification({
+          title: 'PontoLAN — Atualização disponível',
+          body: `A versão ${versao} está pronta para instalar. Abra o PontoLAN para atualizar.`
+        })
+      }
+    } catch {
+      // Sem permissão ou ambiente sem suporte: o banner na tela continua valendo.
+    }
+  }
+
+  async function verificarAtualizacao(notificarSeHouver = false) {
+    if (verificandoUpdate) return
+    verificandoUpdate = true
+    try {
+      const up = await check()
+      if (!up || localStorage.getItem('pontolan_skip_update') === up.version) return
+      updateDisponivel = up
+      if (
+        notificarSeHouver &&
+        localStorage.getItem('pontolan_update_notified') !== up.version
+      ) {
+        localStorage.setItem('pontolan_update_notified', up.version)
+        await notificarAtualizacao(up.version)
+      }
+    } catch {
+      // offline, app portátil ou endpoint ainda sem release: sem barulho
+    } finally {
+      verificandoUpdate = false
+    }
   }
 
   async function instalarUpdateBanner() {
@@ -495,7 +539,9 @@ import { listen } from '@tauri-apps/api/event'
         mensagens = await api.mensagens(atual)
       }
       await carregarBase()
-      toast('arquivo colocado na fila de envio', 'ok')
+      const nomeArq = String(m?.arquivo?.nome || caminho).split(/[\\/]/).pop() || ''
+      const ehVoz = /^audio-\d{8}-\d{6}\.(wav|webm|ogg|mp3|m4a)$/i.test(nomeArq)
+      toast(`${ehVoz ? 'áudio' : 'arquivo'} colocado na fila de envio`, 'ok')
     } catch (e) {
       toast(e, 'erro')
     }
@@ -1000,16 +1046,12 @@ import { listen } from '@tauri-apps/api/event'
       }
     }, 5000)
 
-    // Checa atualização silenciosamente ao abrir o app
-    setTimeout(async () => {
+    // Checa atualização ao abrir e a cada hora, com notificação nativa.
+    const abrirUpdate = setTimeout(() => {
       enviarMeuAvatarParaOnline()
-      try {
-        const up = await check()
-        if (up && localStorage.getItem('pontolan_skip_update') !== up.version) {
-          updateDisponivel = up
-        }
-      } catch {}
+      verificarAtualizacao(true)
     }, 4000)
+    const timerUpdate = setInterval(() => verificarAtualizacao(true), 60 * 60 * 1000)
 
     window.addEventListener('pontolan-avatar', enviarMeuAvatarParaOnline)
     const aoFocar = () => {
@@ -1023,6 +1065,8 @@ import { listen } from '@tauri-apps/api/event'
       vivo = false
       pararToqueChamada()
       clearInterval(timer)
+      clearTimeout(abrirUpdate)
+      clearInterval(timerUpdate)
       window.removeEventListener('keydown', atalho)
       window.removeEventListener('focus', aoFocar)
       window.removeEventListener('pontolan-avatar', enviarMeuAvatarParaOnline)
