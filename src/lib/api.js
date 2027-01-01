@@ -34,7 +34,11 @@ export const api = {
   limparConversa: (nome) => invoke('clear_conversation', { nome }),
   // File or folder: folders are zipped before being sent.
   enviarCaminho: (nome, caminho) => invoke('send_path', { nome, caminho }),
-  buscarMensagens: (termo, limite = 200) => invoke('search_messages', { termo, limite }),
+  buscarMensagens: (termo, limite = 200, contato = null) =>
+    invoke('search_messages', { termo, contato, limite }),
+  diagnosticoSistema: () => invoke('diagnostico_sistema'),
+  lerLogs: (linhas = 200) => invoke('ler_logs', { linhas }),
+  exportarDiagnostico: () => invoke('exportar_diagnostico'),
   registrarChamada: (dados) => invoke('log_call', dados),
   chamadas: (nome = null, limite = 200) => invoke('list_calls', { nome, limite }),
   chamadasPerdidas: () => invoke('missed_calls'),

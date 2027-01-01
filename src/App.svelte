@@ -1303,6 +1303,7 @@ import { listen } from '@tauri-apps/api/event'
         <Busca
           bind:this={buscaModal}
           aberto={buscaAberto}
+          {contatos}
           onfechar={() => (buscaAberto = false)}
           onabrir={(nome) => abrirConversa(nome)}
         />

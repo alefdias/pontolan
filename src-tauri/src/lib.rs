@@ -4,6 +4,7 @@ mod commands;
 pub mod crypto;
 mod discovery;
 mod inatividade;
+mod limite;
 mod log;
 mod net;
 pub mod protocol;
@@ -183,6 +184,9 @@ pub fn run() {
             commands::set_presence,
             commands::set_auto_away,
             commands::registrar_atividade,
+            commands::diagnostico_sistema,
+            commands::ler_logs,
+            commands::exportar_diagnostico,
             commands::set_contact_mac,
             commands::wake_on_lan,
             commands::send_path,

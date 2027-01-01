@@ -486,10 +486,24 @@ impl Store {
 
     /// Searches the full history (all conversations), not just what the screen loaded.
     pub fn buscar_mensagens(&self, termo: &str, limite: u32) -> Result<Vec<Mensagem>> {
+        self.buscar_mensagens_filtrado(termo, None, limite)
+    }
+
+    /// Same as [`Store::buscar_mensagens`], optionally restricted to one contact.
+    pub fn buscar_mensagens_filtrado(
+        &self,
+        termo: &str,
+        contato: Option<&str>,
+        limite: u32,
+    ) -> Result<Vec<Mensagem>> {
         let termo = termo.trim();
         if termo.is_empty() {
             return Ok(Vec::new());
         }
+        let filtro_contato = contato
+            .map(str::trim)
+            .filter(|c| !c.is_empty())
+            .map(str::to_string);
         let limite = limite.clamp(1, 500) as i64;
         let padrao = format!(
             "%{}%",
@@ -503,6 +517,7 @@ impl Store {
             SELECT id, contato, direcao, tipo, texto, ts, status, arquivo
               FROM messages
              WHERE (texto LIKE ?1 ESCAPE '\' OR arquivo LIKE ?1 ESCAPE '\')
+               AND (?2 IS NULL OR contato = ?2)
                AND texto NOT LIKE '[react:%'
                AND texto NOT LIKE '[edit:%'
                AND texto NOT LIKE '[del:%'
@@ -510,11 +525,11 @@ impl Store {
                AND texto NOT LIKE '[rsvp:%'
                AND texto NOT LIKE '[aviso-ok:%'
              ORDER BY ts DESC, rowid DESC
-             LIMIT ?2
+             LIMIT ?3
             "#,
         )?;
         let linhas = stmt
-            .query_map(params![padrao, limite], linha_para_mensagem)?
+            .query_map(params![padrao, filtro_contato, limite], linha_para_mensagem)?
             .collect::<rusqlite::Result<Vec<_>>>()?;
         Ok(linhas)
     }
@@ -695,6 +710,26 @@ mod testes {
             status: "entregue".into(),
             arquivo: None,
         }
+    }
+
+    #[test]
+    fn busca_filtra_por_contato() {
+        let (store, _) = store_temporario();
+        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
+        store.salvar_contato("cozinha", "192.168.1.67", 47800).unwrap();
+        store.inserir_mensagem(&texto("1", "recebida", 100)).unwrap();
+        let mut outra = texto("2", "recebida", 110);
+        outra.contato = "cozinha".into();
+        store.inserir_mensagem(&outra).unwrap();
+
+        let so_farmacia = store
+            .buscar_mensagens_filtrado("oi", Some("farmacia"), 50)
+            .unwrap();
+        assert_eq!(so_farmacia.len(), 1);
+        assert_eq!(so_farmacia[0].contato, "farmacia");
+
+        let todas = store.buscar_mensagens_filtrado("oi", None, 50).unwrap();
+        assert_eq!(todas.len(), 2);
     }
 
     #[test]

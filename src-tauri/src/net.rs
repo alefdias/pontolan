@@ -31,6 +31,7 @@ use tauri::{AppHandle, Emitter, Manager};
 use crate::{
     crypto::{self, Identidade, Handshake},
     inatividade::{self, RastreadorAtividade, Transicao},
+    limite::Permissor,
     log, protocol, seguranca,
     store::{Arquivo, Contato, Conversa, Mensagem, Store},
 };
@@ -96,6 +97,23 @@ pub struct Oferta {
     pub ts: i64,
 }
 
+/// Separate sliding windows for each inbound event category.
+struct LimitesEntrada {
+    mensagens: Permissor,
+    controle: Permissor,
+    sinal: Permissor,
+}
+
+impl LimitesEntrada {
+    fn novo() -> Self {
+        Self {
+            mensagens: Permissor::novo(Duration::from_secs(10), 60),
+            controle: Permissor::novo(Duration::from_secs(10), 40),
+            sinal: Permissor::novo(Duration::from_secs(10), 150),
+        }
+    }
+}
+
 pub struct AppState {
     pub app: AppHandle,
     pub identidade: Identidade,
@@ -113,6 +131,8 @@ pub struct AppState {
     auto_ocioso: AtomicBool,
     /// Last activity timestamp reported by the frontend (fallback platforms).
     atividade: Mutex<RastreadorAtividade>,
+    /// Per-peer sliding-window limits against message/signal flooding.
+    limites: Mutex<LimitesEntrada>,
     pub convites_pendentes: Mutex<HashMap<String, tokio::sync::oneshot::Sender<bool>>>,
     pub mdns: Mutex<Option<mdns_sd::ServiceDaemon>>,
 }
@@ -144,6 +164,7 @@ impl AppState {
             presencas: RwLock::new(HashMap::new()),
             auto_ocioso: AtomicBool::new(auto_ocioso),
             atividade: Mutex::new(RastreadorAtividade::novo()),
+            limites: Mutex::new(LimitesEntrada::novo()),
             convites_pendentes: Mutex::new(HashMap::new()),
             mdns: Mutex::new(None),
         }
@@ -395,6 +416,28 @@ impl AppState {
             "presenca",
             json!({ "nome": self.nome_local(), "online": true, "estado": estado, "auto": true }),
         );
+    }
+
+    /// Applies the per-peer sliding-window limits to inbound control events.
+    /// File chunks and remote-control input are intentionally not limited.
+    fn permitir_entrada(&self, contato: &str, tipo: &str) -> bool {
+        let mut limites = self.limites.lock().unwrap_or_else(|e| e.into_inner());
+        let agora = Instant::now();
+        let permitido = match tipo {
+            "msg" => limites.mensagens.permitir(contato, agora),
+            "typing" | "presence" => limites.controle.permitir(contato, agora),
+            "call-signal" | "remote-signal" | "file-offer" => {
+                limites.sinal.permitir(contato, agora)
+            }
+            _ => true,
+        };
+        if !permitido {
+            log::aviso(
+                "limite",
+                &format!("evento {tipo} de {contato} excedeu o limite"),
+            );
+        }
+        permitido
     }
 
     /// Evaluates inactivity once and applies an automatic presence change.
@@ -1306,6 +1349,9 @@ async fn tratar_interno(
     interno: &Value,
 ) -> Vec<Value> {
     let tipo = interno.get("type").and_then(Value::as_str).unwrap_or("");
+    if !state.permitir_entrada(contato, tipo) {
+        return Vec::new();
+    }
 
     match tipo {
         "ready" => Vec::new(),

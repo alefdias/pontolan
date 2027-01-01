@@ -5,9 +5,10 @@
   import { dia, hora } from '../format.js'
   import { rotuloEfeitoLocal } from '../locales/efeitos.js'
 
-  let { aberto = false, onfechar = () => {}, onabrir = () => {} } = $props()
+  let { aberto = false, contatos = [], onfechar = () => {}, onabrir = () => {} } = $props()
 
   let termo = $state('')
+  let contatoFiltro = $state('')
   let resultados = $state([])
   let buscando = $state(false)
   let erro = $state('')
@@ -15,7 +16,7 @@
   let ultimo = 0
 
   // Searches the whole database (all conversations), with a short delay to avoid
-  // firing a SELECT on every keystroke.
+  // firing a SELECT on every keystroke. Results can be narrowed to one contact.
   async function buscar(texto) {
     const q = texto.trim()
     if (q.length < 2) {
@@ -26,7 +27,7 @@
     const marca = ++ultimo
     buscando = true
     try {
-      const lista = await api.buscarMensagens(q, 100)
+      const lista = await api.buscarMensagens(q, 100, contatoFiltro || null)
       if (marca === ultimo) {
         resultados = lista
         erro = ''
@@ -46,6 +47,12 @@
     termo = e.target.value
     clearTimeout(timer)
     timer = setTimeout(() => buscar(termo), 250)
+  }
+
+  function aoFiltrarContato(e) {
+    contatoFiltro = e.target.value
+    clearTimeout(timer)
+    buscar(termo)
   }
 
   function abrir(resultado) {
@@ -68,16 +75,29 @@
 </script>
 
 <Modal titulo="Buscar no histórico" {aberto} {onfechar} largura="640px">
-  <input
-    bind:this={campo}
-    value={termo}
-    oninput={aoDigitar}
-    placeholder="{t('texto ou nome de arquivo…')}"
-    aria-label="{t('Buscar no histórico de mensagens')}"
-    autocomplete="off"
-    spellcheck="false"
-    class="campo"
-  />
+  <div class="filtros">
+    <input
+      bind:this={campo}
+      value={termo}
+      oninput={aoDigitar}
+      placeholder="{t('texto ou nome de arquivo…')}"
+      aria-label="{t('Buscar no histórico de mensagens')}"
+      autocomplete="off"
+      spellcheck="false"
+      class="campo"
+    />
+    <select
+      value={contatoFiltro}
+      onchange={aoFiltrarContato}
+      aria-label="{t('Filtrar por conversa')}"
+      class="campo contato-filtro"
+    >
+      <option value="">{t('Todas as conversas')}</option>
+      {#each contatos as c (c.nome)}
+        <option value={c.nome}>{c.nome}</option>
+      {/each}
+    </select>
+  </div>
 
   <p class="dica">
     {t('Procura em todas as conversas, não só na que está aberta. Mínimo de 2 letras.')}
@@ -105,6 +125,11 @@
 </Modal>
 
 <style>
+  .filtros {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
   .campo {
     width: 100%;
     padding: 10px 12px;
@@ -113,6 +138,11 @@
     background: var(--bg);
     color: var(--text);
     font-size: 14px;
+  }
+  .filtros .campo {
+    flex: 1 1 220px;
+    width: auto;
+    min-width: 0;
   }
   .dica {
     margin: 8px 0 0;

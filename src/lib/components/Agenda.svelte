@@ -99,7 +99,7 @@
       const caminho = await open({
         multiple: false,
         title: t('Importar agenda'),
-        filters: [{ name: t('Agenda JSON'), extensions: ['json'] }]
+        filters: [{ name: t('Agenda JSON'), extensions: ['json', 'csv'] }]
       })
       if (!caminho) return
       const r = await api.importarContatos(caminho)

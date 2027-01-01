@@ -11,6 +11,12 @@ on:
 permissions:
   contents: write
 
+# Serialize runs for the same ref so two pushes to main cannot upload the same
+# release assets at the same time (GitHub returns 422 when asset names collide).
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -200,12 +206,27 @@ jobs:
             src-tauri/target/release/bundle/msi/*.msi
           )
           NOTAS="### Qual arquivo baixar?\n- **Windows (Recomendado):** baixe **\`PontoLAN-Setup-${TAG#v}.exe\`** — instalador com **Termos de Uso e Política de Privacidade** (o aceite só é liberado após rolar o texto até o fim) e três idiomas: **pt-BR, English e Español**.\n- **Empresas (GPO / MSI):** baixe o arquivo **\`.msi\`**, também com os três idiomas e o texto dos termos.\n- *(O arquivo \`pontolan-autoupdate-*.exe\` e o \`latest.json\` são usados apenas internamente pela atualização automática do app.)*\n\n### Licença\n- Software livre sob **AGPL-3.0-or-later**; código-fonte em https://github.com/alefdias/pontolan"
+          publicar_asset() {
+            local arquivo="$1"
+            local nome="${arquivo##*/}"
+            local tentativa
+            for tentativa in 1 2 3; do
+              if gh release upload "$TAG" "$arquivo" --clobber; then
+                return 0
+              fi
+              # A concurrent run may own the asset name; remove it and retry.
+              gh release delete-asset "$TAG" "$nome" --yes >/dev/null 2>&1 || true
+              sleep $((tentativa * 2))
+            done
+            echo "Falha ao publicar $nome" >&2
+            return 1
+          }
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG já existe — atualizando anexos."
-            gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
-            gh release create "$TAG" "${ASSETS[@]}" \
-              --title "PontoLAN $TAG" \
-              --notes "$(printf '%b' "$NOTAS")"
+            gh release create "$TAG" --title "PontoLAN $TAG" --notes "$(printf '%b' "$NOTAS")"
           fi
+          for arquivo in "${ASSETS[@]}"; do
+            publicar_asset "$arquivo"
+          done
 

@@ -589,6 +589,12 @@ export const DICIONARIO_ES = {
   '5 minutos (recomendado)': '5 minutos (recomendado)',
   '10 minutos': '10 minutos',
   'Status automático por inatividade atualizado': 'Estado automático por inactividad actualizado',
+  'Filtrar por conversa': 'Filtrar por conversación',
+  'Todas as conversas': 'Todas las conversaciones',
+  'Diagnóstico do sistema': 'Diagnóstico del sistema',
+  'Verifica pasta de dados, banco, identidade, rede e logs, e gera um pacote ZIP sem senhas nem conversas.': 'Verifica la carpeta de datos, la base de datos, la identidad, la red y los registros, y genera un paquete ZIP sin contraseñas ni conversaciones.',
+  'Exportar diagnóstico': 'Exportar diagnóstico',
+  'Diagnóstico salvo em: {caminho}': 'Diagnóstico guardado en: {caminho}',
 
   // Terms of use, privacy, and license
   'Termos de Uso e Política de Privacidade': 'Términos de Uso y Política de Privacidad',

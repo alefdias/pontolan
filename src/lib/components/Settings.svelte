@@ -236,7 +236,7 @@
       const caminho = await open({
         multiple: false,
         title: t('Importar backup do PontoLAN'),
-        filters: [{ name: t('Backup JSON'), extensions: ['json'] }]
+        filters: [{ name: t('Backup JSON'), extensions: ['json', 'csv'] }]
       })
       if (!caminho || typeof caminho !== 'string') return
       await api.importarContatos(caminho)
@@ -244,6 +244,29 @@
       await onatualizar()
     } catch (e) {
       toast(t('Erro ao importar backup: {erro}', { erro: e }), 'erro')
+    }
+  }
+
+  let diagnostico = $state(null)
+  let diagnosticando = $state(false)
+
+  async function rodarDiagnostico() {
+    diagnosticando = true
+    try {
+      diagnostico = await api.diagnosticoSistema()
+    } catch (e) {
+      toast(String(e), 'erro')
+    } finally {
+      diagnosticando = false
+    }
+  }
+
+  async function exportarDiagnostico() {
+    try {
+      const r = await api.exportarDiagnostico()
+      toast(t('Diagnóstico salvo em: {caminho}', { caminho: r.caminho }), 'ok')
+    } catch (e) {
+      toast(String(e), 'erro')
     }
   }
 
@@ -563,6 +586,26 @@
 
       <div class="agenda-item">
         <div class="info">
+          <strong>{t('Diagnóstico do sistema')}</strong>
+          <span>{t('Verifica pasta de dados, banco, identidade, rede e logs, e gera um pacote ZIP sem senhas nem conversas.')}</span>
+          {#if diagnostico}
+            <ul class="diag-lista">
+              {#each diagnostico.checks as c (c.nome)}
+                <li class:falha={!c.ok}>{c.ok ? '✓' : '✗'} {c.nome}: {c.detalhe}</li>
+              {/each}
+            </ul>
+          {/if}
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0">
+          <button type="button" class="btn-ghost" onclick={rodarDiagnostico} disabled={diagnosticando}>
+            {diagnosticando ? t('Verificando...') : t('Testar')}
+          </button>
+          <button type="button" class="btn-ghost" onclick={exportarDiagnostico}>{t('Exportar diagnóstico')}</button>
+        </div>
+      </div>
+
+      <div class="agenda-item">
+        <div class="info">
           <strong>{t('Inicialização com o Windows')}</strong>
           <span>{t('O PontoLAN inicia automaticamente ao ligar o computador em modo de instância única.')}</span>
         </div>
@@ -632,6 +675,15 @@
   .set-priv-card {
     border-color: var(--accent);
     background: var(--accent-soft);
+  }
+  .diag-lista {
+    margin: 8px 0 0;
+    padding-left: 16px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .diag-lista .falha {
+    color: var(--danger);
   }
   .set-idiomas {
     display: flex;

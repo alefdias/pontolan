@@ -13,8 +13,7 @@ use tauri::State;
 use tokio::{net::TcpStream, time::timeout};
 
 use crate::{
-    discovery,
-    inatividade,
+    discovery, inatividade, log,
     net::{self, AppState, Descoberto},
     protocol,
     store::{Chamada, Contato, Conversa, Mensagem},
@@ -137,6 +136,7 @@ pub fn add_contact(state: Estado<'_>, nome: String, host: String, porta: u16) ->
         .db()
         .salvar_contato(nome, host, porta)
         .map_err(erro)?;
+    log::info("auditoria", &format!("contato adicionado: {nome} ({host}:{porta})"));
     state.emitir("contatos", json!({}));
     Ok(())
 }
@@ -169,6 +169,7 @@ pub fn update_contact(state: Estado<'_>, nome: String, host: String, porta: u16)
         .db()
         .salvar_contato(nome, host, porta)
         .map_err(erro)?;
+    log::info("auditoria", &format!("contato atualizado: {nome} ({host}:{porta})"));
     state.emitir("contatos", json!({}));
     Ok(())
 }
@@ -179,6 +180,7 @@ pub fn remove_contact(state: Estado<'_>, nome: String) -> Res<()> {
     state.ocultar_contato(limpo);
     let _ = state.db().limpar_conversa(limpo);
     state.db().remover_contato(limpo).map_err(erro)?;
+    log::info("auditoria", &format!("contato removido: {limpo}"));
     state.emitir("contatos", json!({}));
     Ok(())
 }
@@ -549,25 +551,82 @@ pub fn export_contacts(state: Estado<'_>) -> Res<Exportado> {
     })
 }
 
+fn parse_contatos_importados(texto: &str) -> Res<Vec<ContatoArquivo>> {
+    let corpo = texto.trim().trim_start_matches('\u{feff}');
+    if corpo.is_empty() {
+        return Err("o arquivo está vazio".into());
+    }
+    if corpo.starts_with('[') || corpo.starts_with('{') {
+        let valor: Value = serde_json::from_str(corpo).map_err(|_| {
+            "o arquivo não é uma agenda válida (use JSON ou CSV com nome, host e porta)"
+                .to_string()
+        })?;
+        return if valor.is_array() {
+            serde_json::from_value(valor)
+                .map_err(|_| "a agenda JSON contém um contato inválido".to_string())
+        } else {
+            let contatos = valor
+                .get("contatos")
+                .cloned()
+                .ok_or_else(|| "o arquivo não tem a lista \"contatos\"".to_string())?;
+            serde_json::from_value(contatos)
+                .map_err(|_| "a agenda JSON contém um contato inválido".to_string())
+        };
+    }
+
+    // CSV: nome,host[,porta][,mac]; a header row is optional.
+    let mut lista = Vec::new();
+    for (indice, linha) in corpo.lines().enumerate() {
+        let linha = linha.trim();
+        if linha.is_empty() {
+            continue;
+        }
+        let campos: Vec<String> = linha
+            .split(',')
+            .map(|c| c.trim().trim_matches('"').trim().to_string())
+            .collect();
+        if indice == 0
+            && campos
+                .first()
+                .map(|c| c.eq_ignore_ascii_case("nome") || c.eq_ignore_ascii_case("name"))
+                .unwrap_or(false)
+        {
+            continue;
+        }
+        if campos.len() < 2 {
+            return Err(format!(
+                "linha {} inválida no CSV (use nome,host,porta,mac)",
+                indice + 1
+            ));
+        }
+        let porta = match campos.get(2).map(|s| s.as_str()) {
+            Some(v) if !v.is_empty() => Some(
+                v.parse::<u16>()
+                    .map_err(|_| format!("porta inválida na linha {}", indice + 1))?,
+            ),
+            _ => None,
+        };
+        let mac = campos.get(3).filter(|m| !m.is_empty()).cloned();
+        lista.push(ContatoArquivo {
+            nome: campos[0].clone(),
+            host: campos[1].clone(),
+            porta,
+            mac,
+        });
+    }
+    if lista.is_empty() {
+        return Err("nenhum contato encontrado no arquivo".into());
+    }
+    Ok(lista)
+}
+
 #[tauri::command]
 pub fn import_contacts(state: Estado<'_>, caminho: String) -> Res<Value> {
     let texto = std::fs::read_to_string(&caminho)
         .with_context(|| format!("abrindo {caminho}"))
         .map_err(erro)?;
 
-    let valor: Value = serde_json::from_str(&texto).map_err(|_| {
-        "o arquivo não é uma agenda válida (JSON esperado com nome, host e porta)".to_string()
-    })?;
-
-    let lista: Vec<ContatoArquivo> = if valor.is_array() {
-        serde_json::from_value(valor).map_err(erro)?
-    } else {
-        let contatos = valor
-            .get("contatos")
-            .cloned()
-            .ok_or_else(|| "o arquivo não tem a lista \"contatos\"".to_string())?;
-        serde_json::from_value(contatos).map_err(erro)?
-    };
+    let lista = parse_contatos_importados(&texto)?;
 
     let mut importados = 0usize;
     for contato in lista {
@@ -589,6 +648,10 @@ pub fn import_contacts(state: Estado<'_>, caminho: String) -> Res<Value> {
         }
     }
 
+    log::info(
+        "auditoria",
+        &format!("agenda importada: {importados} contato(s)"),
+    );
     state.emitir("contatos", json!({}));
     Ok(json!({ "importados": importados }))
 }
@@ -652,6 +715,14 @@ pub fn respond_pair_request(state: Estado<'_>, id: String, aceitar: bool) -> Res
     if let Some(sender) = tx {
         let _ = sender.send(aceitar);
     }
+    log::info(
+        "auditoria",
+        &format!(
+            "solicitação de pareamento {}: {}",
+            if aceitar { "aceita" } else { "recusada" },
+            id.trim()
+        ),
+    );
     Ok(())
 }
 
@@ -666,12 +737,14 @@ pub async fn send_file(state: Estado<'_>, nome: String, caminho: String) -> Res<
 #[tauri::command]
 pub async fn accept_file(state: Estado<'_>, nome: String, id: String) -> Res<()> {
     let st = state.inner().clone();
+    log::info("auditoria", &format!("arquivo aceito de {nome}: {id}"));
     net::aceitar_arquivo(&st, &nome, &id).await.map_err(erro)
 }
 
 #[tauri::command]
 pub async fn reject_file(state: Estado<'_>, nome: String, id: String) -> Res<()> {
     let st = state.inner().clone();
+    log::info("auditoria", &format!("arquivo recusado de {nome}: {id}"));
     net::recusar_arquivo(&st, &nome, &id).await.map_err(erro)
 }
 
@@ -684,13 +757,173 @@ pub async fn cancel_file(state: Estado<'_>, nome: String, id: String) -> Res<()>
 // ---------------------------------------------------------------- history
 
 /// Searches the entire history (all conversations), not just what the screen has.
+/// An optional `contato` restricts results to one conversation.
 #[tauri::command]
-pub fn search_messages(state: Estado<'_>, termo: String, limite: Option<u32>) -> Res<Vec<Mensagem>> {
+pub fn search_messages(
+    state: Estado<'_>,
+    termo: String,
+    contato: Option<String>,
+    limite: Option<u32>,
+) -> Res<Vec<Mensagem>> {
     let limite = limite.unwrap_or(200);
     state
         .db()
-        .buscar_mensagens(&termo, limite)
+        .buscar_mensagens_filtrado(&termo, contato.as_deref(), limite)
         .map_err(erro)
+}
+
+// -------------------------------------------------------------- diagnostics
+
+#[derive(Serialize)]
+pub(crate) struct ItemDiagnostico {
+    nome: String,
+    ok: bool,
+    detalhe: String,
+}
+
+#[derive(Serialize)]
+pub(crate) struct DiagnosticoSistema {
+    ok: bool,
+    versao: String,
+    checks: Vec<ItemDiagnostico>,
+}
+
+#[tauri::command]
+pub fn diagnostico_sistema(state: Estado<'_>) -> Res<DiagnosticoSistema> {
+    let mut checks = Vec::new();
+
+    let dados = match std::fs::metadata(&state.dados) {
+        Ok(meta) if meta.is_dir() => {
+            let teste = state
+                .dados
+                .join(format!(".diagnostico-{}", uuid::Uuid::new_v4()));
+            match std::fs::write(&teste, b"ok").and_then(|_| std::fs::remove_file(&teste)) {
+                Ok(_) => (true, state.dados.to_string_lossy().to_string()),
+                Err(e) => (false, format!("sem permissão de escrita: {e}")),
+            }
+        }
+        _ => (false, "pasta de dados não encontrada".to_string()),
+    };
+    checks.push(ItemDiagnostico {
+        nome: "Pasta de dados".into(),
+        ok: dados.0,
+        detalhe: dados.1,
+    });
+
+    let banco = match state.db().contatos() {
+        Ok(lista) => (
+            true,
+            format!("{} contato(s) na agenda", lista.len()),
+        ),
+        Err(e) => (false, format!("falha ao ler o banco: {e}")),
+    };
+    checks.push(ItemDiagnostico {
+        nome: "Banco de dados".into(),
+        ok: banco.0,
+        detalhe: banco.1,
+    });
+
+    let fingerprint = state.identidade.fingerprint();
+    let identidade_ok =
+        fingerprint.len() == 64 && fingerprint.chars().all(|c| c.is_ascii_hexdigit());
+    checks.push(ItemDiagnostico {
+        nome: "Identidade".into(),
+        ok: identidade_ok,
+        detalhe: if identidade_ok {
+            fingerprint.clone()
+        } else {
+            "impressão digital inválida".into()
+        },
+    });
+
+    let endereco = std::net::SocketAddr::from(([127, 0, 0, 1], state.porta));
+    let rede = match std::net::TcpStream::connect_timeout(&endereco, Duration::from_millis(400)) {
+        Ok(_) => (true, format!("escutando em 127.0.0.1:{}", state.porta)),
+        Err(e) => (false, format!("porta {} indisponível: {e}", state.porta)),
+    };
+    checks.push(ItemDiagnostico {
+        nome: "Rede local".into(),
+        ok: rede.0,
+        detalhe: rede.1,
+    });
+
+    let pasta_logs = log::pasta(&state.dados);
+    let logs = match std::fs::create_dir_all(&pasta_logs) {
+        Ok(_) => (true, pasta_logs.to_string_lossy().to_string()),
+        Err(e) => (false, format!("não foi possível criar a pasta de logs: {e}")),
+    };
+    checks.push(ItemDiagnostico {
+        nome: "Logs".into(),
+        ok: logs.0,
+        detalhe: logs.1,
+    });
+
+    let ok = checks.iter().all(|c| c.ok);
+    Ok(DiagnosticoSistema {
+        ok,
+        versao: env!("CARGO_PKG_VERSION").to_string(),
+        checks,
+    })
+}
+
+/// Last `linhas` lines of the rotating log file.
+#[tauri::command]
+pub fn ler_logs(state: Estado<'_>, linhas: Option<usize>) -> Res<String> {
+    let limite = linhas.unwrap_or(200).clamp(1, 2000);
+    Ok(log::ler_ultimas(&state.dados, limite))
+}
+
+/// Builds a ZIP with the recent logs and non-secret system info.
+#[tauri::command]
+pub fn exportar_diagnostico(state: Estado<'_>) -> Res<Exportado> {
+    let carimbo = Local::now().format("%Y-%m-%d_%H%M%S");
+    let temp = std::env::temp_dir().join(format!("pontolan-diag-{}", uuid::Uuid::new_v4()));
+    let pasta = temp.join("pontolan-diagnostico");
+    std::fs::create_dir_all(&pasta).map_err(erro)?;
+
+    let mut texto = String::new();
+    texto.push_str("PontoLAN - diagnostico\n");
+    texto.push_str(&format!(
+        "Gerado em {}\n",
+        Local::now().format("%Y-%m-%d %H:%M:%S")
+    ));
+    texto.push_str(&format!("Versao: {}\n", env!("CARGO_PKG_VERSION")));
+    texto.push_str(&format!(
+        "Sistema: {} {}\n",
+        std::env::consts::OS,
+        std::env::consts::ARCH
+    ));
+    texto.push_str(&format!("Porta: {}\n", state.porta));
+    texto.push_str(&format!(
+        "Fingerprint: {}\n",
+        state.identidade.fingerprint()
+    ));
+    texto.push_str(&format!("Pasta de dados: {}\n", state.dados.display()));
+    texto.push_str(&format!("Logs: {}\n", log::pasta(&state.dados).display()));
+    texto.push_str("\nUltimas linhas do log:\n");
+    texto.push_str(&log::ler_ultimas(&state.dados, 200));
+    texto.push('\n');
+    std::fs::write(pasta.join("diagnostico.txt"), texto).map_err(erro)?;
+
+    for nome in ["pontolan.log", "pontolan.log.1"] {
+        let origem = log::pasta(&state.dados).join(nome);
+        if origem.is_file() {
+            std::fs::copy(&origem, pasta.join(nome)).map_err(erro)?;
+        }
+    }
+
+    let zip = zipar::pasta_para_zip(&pasta).map_err(erro)?;
+    let dir = pasta_exportacao().map_err(erro)?;
+    let destino = dir.join(format!("pontolan-diagnostico-{carimbo}.zip"));
+    std::fs::copy(&zip, &destino).map_err(erro)?;
+    let _ = std::fs::remove_dir_all(&temp);
+    if let Some(pai) = zip.parent() {
+        let _ = std::fs::remove_dir_all(pai);
+    }
+    log::info("diagnostico", "pacote de diagnostico exportado");
+    Ok(Exportado {
+        caminho: destino.to_string_lossy().to_string(),
+    })
 }
 
 // ----------------------------------------------------------------- calls
@@ -989,5 +1222,26 @@ mod testes {
         assert!(validar_contato("cozinha", "", 47800).is_err());
         assert!(validar_contato("cozinha", "192.168.1.70", 0).is_err());
         assert!(validar_contato("cozinha", "192.168.1.70", 47800).is_ok());
+    }
+
+    #[test]
+    fn importa_contatos_em_csv_com_cabecalho() {
+        let lista = parse_contatos_importados(
+            "nome,host,porta,mac\nfarmacia,192.168.1.10,47800,AA:BB:CC:DD:EE:FF\ncozinha,192.168.1.11\n",
+        )
+        .unwrap();
+        assert_eq!(lista.len(), 2);
+        assert_eq!(lista[0].nome, "farmacia");
+        assert_eq!(lista[0].porta, Some(47800));
+        assert_eq!(lista[1].porta, None);
+        assert_eq!(lista[0].mac.as_deref(), Some("AA:BB:CC:DD:EE:FF"));
+    }
+
+    #[test]
+    fn importa_contatos_em_csv_sem_cabecalho_e_recusa_linha_invalida() {
+        let lista = parse_contatos_importados("sala,10.0.0.5,47800").unwrap();
+        assert_eq!(lista.len(), 1);
+        assert!(parse_contatos_importados("linha-sem-virgula").is_err());
+        assert!(parse_contatos_importados("sala,10.0.0.5,porta-ruim").is_err());
     }
 }
