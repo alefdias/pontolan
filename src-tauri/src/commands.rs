@@ -109,11 +109,7 @@ pub fn list_conversations(state: Estado<'_>) -> Res<Vec<Conversa>> {
 }
 
 #[tauri::command]
-pub fn list_messages(
-    state: Estado<'_>,
-    nome: String,
-    limite: Option<u32>,
-) -> Res<Vec<Mensagem>> {
+pub fn list_messages(state: Estado<'_>, nome: String, limite: Option<u32>) -> Res<Vec<Mensagem>> {
     let limite = limite.unwrap_or(LIMITE_MENSAGENS);
     state.db().mensagens(&nome, limite).map_err(erro)
 }
@@ -132,11 +128,11 @@ pub fn add_contact(state: Estado<'_>, nome: String, host: String, porta: u16) ->
     conferir_ip_livre(&state, nome, host)?;
 
     state.desocultar_contato(nome);
-    state
-        .db()
-        .salvar_contato(nome, host, porta)
-        .map_err(erro)?;
-    log::info("auditoria", &format!("contato adicionado: {nome} ({host}:{porta})"));
+    state.db().salvar_contato(nome, host, porta).map_err(erro)?;
+    log::info(
+        "auditoria",
+        &format!("contato adicionado: {nome} ({host}:{porta})"),
+    );
     state.emitir("contatos", json!({}));
     Ok(())
 }
@@ -165,11 +161,11 @@ pub fn update_contact(state: Estado<'_>, nome: String, host: String, porta: u16)
     conferir_ip_livre(&state, nome, host)?;
 
     state.desocultar_contato(nome);
-    state
-        .db()
-        .salvar_contato(nome, host, porta)
-        .map_err(erro)?;
-    log::info("auditoria", &format!("contato atualizado: {nome} ({host}:{porta})"));
+    state.db().salvar_contato(nome, host, porta).map_err(erro)?;
+    log::info(
+        "auditoria",
+        &format!("contato atualizado: {nome} ({host}:{porta})"),
+    );
     state.emitir("contatos", json!({}));
     Ok(())
 }
@@ -241,7 +237,11 @@ pub fn send_message(state: Estado<'_>, nome: String, texto: String) -> Res<Mensa
         tipo: "texto".into(),
         texto: conteudo.clone(),
         ts,
-        status: if online { "enviado".into() } else { "pendente".into() },
+        status: if online {
+            "enviado".into()
+        } else {
+            "pendente".into()
+        },
         arquivo: None,
     };
 
@@ -292,13 +292,16 @@ pub fn capture_primary_screen() -> Res<String> {
     #[cfg(windows)]
     {
         use base64::{engine::general_purpose::STANDARD as B64, Engine as _};
-        let monitores = xcap::Monitor::all().map_err(|e| format!("erro listando monitores: {e}"))?;
+        let monitores =
+            xcap::Monitor::all().map_err(|e| format!("erro listando monitores: {e}"))?;
         let monitor = monitores
             .into_iter()
             .find(|m| m.is_primary())
             .or_else(|| xcap::Monitor::all().ok()?.into_iter().next())
             .ok_or_else(|| "nenhum monitor encontrado".to_string())?;
-        let rgba = monitor.capture_image().map_err(|e| format!("erro capturando tela: {e}"))?;
+        let rgba = monitor
+            .capture_image()
+            .map_err(|e| format!("erro capturando tela: {e}"))?;
         let (w, h) = (rgba.width(), rgba.height());
         let dyn_img = image::DynamicImage::ImageRgba8(
             image::RgbaImage::from_raw(w, h, rgba.into_raw())
@@ -334,11 +337,7 @@ pub fn save_clipboard_image(bytes: Vec<u8>) -> Res<String> {
 }
 
 #[tauri::command]
-pub fn save_voice_note(
-    state: Estado<'_>,
-    bytes: Vec<u8>,
-    ext: Option<String>,
-) -> Res<String> {
+pub fn save_voice_note(state: Estado<'_>, bytes: Vec<u8>, ext: Option<String>) -> Res<String> {
     // Audio files live inside the app data folder (`.../sistema`), not in Downloads.
     let dir = net::pasta_audios(&state.dados);
     std::fs::create_dir_all(&dir).map_err(|e| format!("erro criando pasta de áudio: {e}"))?;
@@ -461,8 +460,7 @@ pub(crate) struct Exportado {
 
 fn pasta_exportacao() -> Result<PathBuf> {
     let dir = net::pasta_downloads()?.join("exportacoes");
-    std::fs::create_dir_all(&dir)
-        .with_context(|| format!("criando {}", dir.display()))?;
+    std::fs::create_dir_all(&dir).with_context(|| format!("criando {}", dir.display()))?;
     Ok(dir)
 }
 
@@ -494,7 +492,11 @@ pub fn export_conversation(state: Estado<'_>, nome: String) -> Res<Exportado> {
             .map(|d| d.format("%d/%m/%Y %H:%M").to_string())
             .unwrap_or_else(|| "?".to_string());
 
-        let autor = if m.direcao == "enviada" { "eu" } else { nome.as_str() };
+        let autor = if m.direcao == "enviada" {
+            "eu"
+        } else {
+            nome.as_str()
+        };
         let corpo = if m.tipo == "arquivo" {
             match m.arquivo.as_ref() {
                 Some(a) => format!("📎 {} ({} bytes)", a.nome, a.tamanho),
@@ -558,8 +560,7 @@ fn parse_contatos_importados(texto: &str) -> Res<Vec<ContatoArquivo>> {
     }
     if corpo.starts_with('[') || corpo.starts_with('{') {
         let valor: Value = serde_json::from_str(corpo).map_err(|_| {
-            "o arquivo não é uma agenda válida (use JSON ou CSV com nome, host e porta)"
-                .to_string()
+            "o arquivo não é uma agenda válida (use JSON ou CSV com nome, host e porta)".to_string()
         })?;
         return if valor.is_array() {
             serde_json::from_value(valor)
@@ -695,7 +696,9 @@ pub async fn request_peer_by_ip(state: Estado<'_>, host: String, porta: Option<u
         return Err("informe o endereço IP da máquina".into());
     }
     let (h, p) = if let Some((ip, pt)) = bruto.rsplit_once(':') {
-        let porta_parse = pt.parse::<u16>().unwrap_or(porta.unwrap_or(net::PORTA_PADRAO));
+        let porta_parse = pt
+            .parse::<u16>()
+            .unwrap_or(porta.unwrap_or(net::PORTA_PADRAO));
         (ip.trim().to_string(), porta_parse)
     } else {
         (bruto.to_string(), porta.unwrap_or(net::PORTA_PADRAO))
@@ -811,10 +814,7 @@ pub fn diagnostico_sistema(state: Estado<'_>) -> Res<DiagnosticoSistema> {
     });
 
     let banco = match state.db().contatos() {
-        Ok(lista) => (
-            true,
-            format!("{} contato(s) na agenda", lista.len()),
-        ),
+        Ok(lista) => (true, format!("{} contato(s) na agenda", lista.len())),
         Err(e) => (false, format!("falha ao ler o banco: {e}")),
     };
     checks.push(ItemDiagnostico {
@@ -850,7 +850,10 @@ pub fn diagnostico_sistema(state: Estado<'_>) -> Res<DiagnosticoSistema> {
     let pasta_logs = log::pasta(&state.dados);
     let logs = match std::fs::create_dir_all(&pasta_logs) {
         Ok(_) => (true, pasta_logs.to_string_lossy().to_string()),
-        Err(e) => (false, format!("não foi possível criar a pasta de logs: {e}")),
+        Err(e) => (
+            false,
+            format!("não foi possível criar a pasta de logs: {e}"),
+        ),
     };
     checks.push(ItemDiagnostico {
         nome: "Logs".into(),
@@ -964,7 +967,10 @@ pub fn log_call(
     };
 
     state.db().registrar_chamada(&chamada).map_err(erro)?;
-    state.emitir("chamadas", json!({ "perdidas": state.db().chamadas_nao_vistas().unwrap_or(0) }));
+    state.emitir(
+        "chamadas",
+        json!({ "perdidas": state.db().chamadas_nao_vistas().unwrap_or(0) }),
+    );
     Ok(chamada)
 }
 
@@ -1004,9 +1010,7 @@ pub fn set_presence(state: Estado<'_>, estado: String) -> Res<()> {
         return Err("status inválido".into());
     }
 
-    state
-        .definir_presenca_manual(&estado)
-        .map_err(erro)?;
+    state.definir_presenca_manual(&estado).map_err(erro)?;
     Ok(())
 }
 
@@ -1017,9 +1021,7 @@ pub fn set_auto_away(state: Estado<'_>, minutos: u32) -> Res<()> {
     if !inatividade::minutos_validos(minutos) {
         return Err("tempo de inatividade inválido (use 0, 5 ou 10 minutos)".into());
     }
-    state
-        .definir_auto_away_minutos(minutos)
-        .map_err(erro)?;
+    state.definir_auto_away_minutos(minutos).map_err(erro)?;
     Ok(())
 }
 
@@ -1058,13 +1060,9 @@ pub fn set_contact_mac(state: Estado<'_>, nome: String, mac: Option<String>) -> 
 pub fn wake_on_lan(state: Estado<'_>, nome: String) -> Res<()> {
     let nome = nome.trim();
 
-    let mac = state
-        .db()
-        .mac_de(nome)
-        .map_err(erro)?
-        .ok_or_else(|| {
-            format!("{nome} não tem MAC cadastrado — abra a agenda e informe o MAC da placa")
-        })?;
+    let mac = state.db().mac_de(nome).map_err(erro)?.ok_or_else(|| {
+        format!("{nome} não tem MAC cadastrado — abra a agenda e informe o MAC da placa")
+    })?;
 
     let host = state
         .db()
@@ -1105,11 +1103,7 @@ pub async fn send_path(state: Estado<'_>, nome: String, caminho: String) -> Res<
 }
 
 #[tauri::command]
-pub async fn show_toast_popup(
-    app: tauri::AppHandle,
-    remetente: String,
-    texto: String,
-) -> Res<()> {
+pub async fn show_toast_popup(app: tauri::AppHandle, remetente: String, texto: String) -> Res<()> {
     use tauri::{Emitter, Manager, PhysicalPosition, WebviewUrl, WebviewWindowBuilder};
 
     let largura = 350.0_f64;

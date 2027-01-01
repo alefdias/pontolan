@@ -230,7 +230,10 @@ npm install
 npm run dev            # só o frontend (Vite em :1420)
 npm run tauri dev      # app completo (Rust + frontend)
 npm run build          # build do frontend
-npm test               # testes JS (node --test): i18n, termos e licença
+npm test               # testes JS (node --test): i18n, termos, licença e fontes
+npm run test:coverage  # testes JS com cobertura mínima (linhas/branches >= 80%)
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml
 npm run tauri build    # instalador (nsis + msi) no Windows
 ```
@@ -331,7 +334,9 @@ git add -A && git commit -m "chore: PontoLAN X.Y.Z"
 git push origin main
 ```
 
-Em cada push o workflow compila, roda os testes (`npm test` e `cargo test`), assina o
+Em cada push o workflow compila, verifica a cobertura do frontend (`npm run test:coverage`)
+e a formatação/lints do Rust (`cargo fmt --check` e `cargo clippy -D warnings`), roda os
+testes (`npm test` e `cargo test`), assina o
 executável e o instalador, gera o Inno Setup, o instalador NSIS (usado pelo auto-update),
 o `latest.json` e o `SHA256SUMS.txt`, e publica tudo em **Releases**. A tag sai da versão
 do `tauri.conf.json` (`v0.9.20`), então **basta subir a versão** para o auto-update

@@ -29,7 +29,7 @@ use tokio_tungstenite::{accept_async, connect_async, tungstenite::Message, WebSo
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::{
-    crypto::{self, Identidade, Handshake},
+    crypto::{self, Handshake, Identidade},
     inatividade::{self, RastreadorAtividade, Transicao},
     limite::Permissor,
     log, protocol, seguranca,
@@ -66,7 +66,6 @@ pub struct Descoberto {
 
 #[derive(Clone)]
 pub struct Envio {
-    pub contato: String,
     pub caminho: PathBuf,
     pub nome: String,
     pub tamanho: u64,
@@ -90,7 +89,6 @@ pub enum Transferencia {
 
 #[derive(Clone)]
 pub struct Oferta {
-    pub id: String,
     pub contato: String,
     pub nome: String,
     pub tamanho: u64,
@@ -407,10 +405,9 @@ impl AppState {
 
     fn aplicar_presenca_auto(&self, estado: &str) {
         let _ = self.db().definir_config("presenca", estado);
-        let _ = self.db().definir_config(
-            "presenca_auto",
-            if estado == "ocupado" { "1" } else { "0" },
-        );
+        let _ = self
+            .db()
+            .definir_config("presenca_auto", if estado == "ocupado" { "1" } else { "0" });
         self.anunciar_presenca(estado);
         self.emitir(
             "presenca",
@@ -463,7 +460,10 @@ impl AppState {
             Transicao::Disponivel => {
                 self.auto_ocioso.store(false, Ordering::Relaxed);
                 self.aplicar_presenca_auto("disponivel");
-                log::info("presenca", "auto-away: disponivel restaurado após atividade");
+                log::info(
+                    "presenca",
+                    "auto-away: disponivel restaurado após atividade",
+                );
                 Some("disponivel".to_string())
             }
             Transicao::Nenhuma => None,
@@ -760,7 +760,16 @@ async fn atender(state: Arc<AppState>, stream: TcpStream, endereco: SocketAddr) 
         return;
     }
 
-    match negociar_partes(state.clone(), sink, rx_ws, Direcao::Entrada, Some(endereco), Some(primeira_linha)).await {
+    match negociar_partes(
+        state.clone(),
+        sink,
+        rx_ws,
+        Direcao::Entrada,
+        Some(endereco),
+        Some(primeira_linha),
+    )
+    .await
+    {
         Ok(Some(sessao)) => manter(state, sessao).await,
         Ok(None) => {}
         Err(_) => {}
@@ -812,10 +821,17 @@ where
     });
     enviar_texto(&mut sink, hello.to_string()).await?;
 
-    let (chave_envio, chave_receb) =
-        hs.derivar(&remoto.eph_publica, self_id.as_str() < remoto.peer_id.as_str())?;
+    let (chave_envio, chave_receb) = hs.derivar(
+        &remoto.eph_publica,
+        self_id.as_str() < remoto.peer_id.as_str(),
+    )?;
 
-    enviar_seguro(&mut sink, &chave_envio, &json!({ "type": "ready", "nome": nome_local })).await?;
+    enviar_seguro(
+        &mut sink,
+        &chave_envio,
+        &json!({ "type": "ready", "nome": nome_local }),
+    )
+    .await?;
     let primeiro = abrir_frame(&chave_receb, &ler_json(&mut stream).await?)?;
     if primeiro.get("type").and_then(Value::as_str) != Some("ready") {
         return Err(anyhow!("handshake de convite inesperado"));
@@ -870,9 +886,13 @@ where
 
     if aceitou {
         let host_ip = endereco.ip().to_string();
-        let _ = state.db().salvar_contato(&remoto.nome, &host_ip, porta_remota);
+        let _ = state
+            .db()
+            .salvar_contato(&remoto.nome, &host_ip, porta_remota);
         if !remoto.fingerprint.is_empty() {
-            let _ = state.db().definir_fingerprint(&remoto.nome, &remoto.fingerprint);
+            let _ = state
+                .db()
+                .definir_fingerprint(&remoto.nome, &remoto.fingerprint);
         }
         state.emitir("contatos", json!({}));
         let _ = enviar_seguro(
@@ -939,10 +959,17 @@ pub async fn solicitar_por_ip(state: Arc<AppState>, host: String, porta: u16) ->
         return Err(anyhow!("esse IP pertence a este mesmo computador"));
     }
 
-    let (chave_envio, chave_receb) =
-        hs.derivar(&remoto.eph_publica, self_id.as_str() < remoto.peer_id.as_str())?;
+    let (chave_envio, chave_receb) = hs.derivar(
+        &remoto.eph_publica,
+        self_id.as_str() < remoto.peer_id.as_str(),
+    )?;
 
-    enviar_seguro(&mut sink, &chave_envio, &json!({ "type": "ready", "nome": nome_local })).await?;
+    enviar_seguro(
+        &mut sink,
+        &chave_envio,
+        &json!({ "type": "ready", "nome": nome_local }),
+    )
+    .await?;
     let primeiro = abrir_frame(&chave_receb, &ler_json(&mut stream).await?)?;
     if primeiro.get("type").and_then(Value::as_str) != Some("ready") {
         return Err(anyhow!("handshake inesperado"));
@@ -987,7 +1014,10 @@ pub async fn solicitar_por_ip(state: Arc<AppState>, host: String, porta: u16) ->
                                 let _ = st_bg.db().definir_fingerprint(&nome_r, &fp_r);
                             }
                             st_bg.emitir("contatos", json!({}));
-                            st_bg.emitir("convite-aceito", json!({ "nome": nome_r, "host": host_bg }));
+                            st_bg.emitir(
+                                "convite-aceito",
+                                json!({ "nome": nome_r, "host": host_bg }),
+                            );
                             let _ = discar(st_bg, nome_r).await;
                         }
                         _ => {
@@ -1019,9 +1049,15 @@ pub async fn discar(state: Arc<AppState>, nome: String) -> Result<String> {
     let (ws, _) = timeout(Duration::from_secs(4), connect_async(url.as_str()))
         .await
         .map_err(|_| anyhow!("tempo esgotado ao conectar em {nome}"))?
-        .with_context(|| format!("não consegui conectar em {}:{}", contato.host, contato.porta))?;
+        .with_context(|| {
+            format!(
+                "não consegui conectar em {}:{}",
+                contato.host, contato.porta
+            )
+        })?;
 
-    let Some(sessao) = negociar_com_hello(state.clone(), ws, Direcao::Saida, None, None).await? else {
+    let Some(sessao) = negociar_com_hello(state.clone(), ws, Direcao::Saida, None, None).await?
+    else {
         return Ok(nome);
     };
 
@@ -1068,7 +1104,6 @@ async fn negociar_partes<S>(
 where
     S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
 {
-
     let self_id = state.identidade.peer_id().to_string();
     let nome_local = state.nome_local();
     let hs = Handshake::novo();
@@ -1118,7 +1153,10 @@ where
     if matches!(direcao, Direcao::Entrada) && state.eh_invisivel() {
         let por_nome = state.db().contato(&remoto.nome)?.is_some();
         let por_fp = if !por_nome && !remoto.fingerprint.is_empty() {
-            state.db().contato_por_fingerprint(&remoto.fingerprint)?.is_some()
+            state
+                .db()
+                .contato_por_fingerprint(&remoto.fingerprint)?
+                .is_some()
         } else {
             false
         };
@@ -1128,8 +1166,10 @@ where
         }
     }
 
-    let (chave_envio, chave_receb) =
-        hs.derivar(&remoto.eph_publica, self_id.as_str() < remoto.peer_id.as_str())?;
+    let (chave_envio, chave_receb) = hs.derivar(
+        &remoto.eph_publica,
+        self_id.as_str() < remoto.peer_id.as_str(),
+    )?;
 
     enviar_seguro(
         &mut sink,
@@ -1200,10 +1240,7 @@ where
     .await;
 
     state.remover_peer(&nome_remoto, &conn_id);
-    state.emitir(
-        "presenca",
-        json!({ "nome": nome_remoto, "online": false }),
-    );
+    state.emitir("presenca", json!({ "nome": nome_remoto, "online": false }));
     state.emitir("contatos", json!({}));
 }
 
@@ -1217,24 +1254,25 @@ fn preparar_contato(
     if existente.is_none() && !fingerprint.is_empty() {
         let antigo = state.db().contato_por_fingerprint(fingerprint)?;
         if let Some(antigo) = antigo {
-            if antigo.nome != nome_remoto {
-                if state.db().renomear_contato(&antigo.nome, nome_remoto).unwrap_or(false) {
-                    state.emitir(
-                        "contato-renomeado",
-                        json!({ "antigo": antigo.nome, "novo": nome_remoto }),
-                    );
-                    existente = state.db().contato(nome_remoto)?;
-                }
+            if antigo.nome != nome_remoto
+                && state
+                    .db()
+                    .renomear_contato(&antigo.nome, nome_remoto)
+                    .unwrap_or(false)
+            {
+                state.emitir(
+                    "contato-renomeado",
+                    json!({ "antigo": antigo.nome, "novo": nome_remoto }),
+                );
+                existente = state.db().contato(nome_remoto)?;
             }
         }
     }
     if existente.is_none() {
         if let Some(endereco) = origem {
-            state.db().salvar_contato(
-                nome_remoto,
-                &endereco.ip().to_string(),
-                PORTA_PADRAO,
-            )?;
+            state
+                .db()
+                .salvar_contato(nome_remoto, &endereco.ip().to_string(), PORTA_PADRAO)?;
         }
     }
 
@@ -1343,11 +1381,7 @@ where
     Ok(())
 }
 
-async fn tratar_interno(
-    state: &Arc<AppState>,
-    contato: &str,
-    interno: &Value,
-) -> Vec<Value> {
+async fn tratar_interno(state: &Arc<AppState>, contato: &str, interno: &Value) -> Vec<Value> {
     let tipo = interno.get("type").and_then(Value::as_str).unwrap_or("");
     if !state.permitir_entrada(contato, tipo) {
         return Vec::new();
@@ -1357,12 +1391,23 @@ async fn tratar_interno(
         "ready" => Vec::new(),
 
         "msg" => {
-            let id = interno.get("id").and_then(Value::as_str).unwrap_or("").to_string();
+            let id = interno
+                .get("id")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string();
             if id.is_empty() {
                 return Vec::new();
             }
-            let texto = interno.get("texto").and_then(Value::as_str).unwrap_or("").to_string();
-            let ts = interno.get("ts").and_then(Value::as_i64).unwrap_or_else(protocol::agora_ms);
+            let texto = interno
+                .get("texto")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string();
+            let ts = interno
+                .get("ts")
+                .and_then(Value::as_i64)
+                .unwrap_or_else(protocol::agora_ms);
 
             let mensagem = Mensagem {
                 id: id.clone(),
@@ -1376,10 +1421,7 @@ async fn tratar_interno(
             };
 
             if state.db().inserir_mensagem(&mensagem).is_ok() {
-                state.emitir(
-                    "mensagem",
-                    json!({ "nome": contato, "mensagem": mensagem }),
-                );
+                state.emitir("mensagem", json!({ "nome": contato, "mensagem": mensagem }));
             }
 
             vec![json!({ "type": "ack", "id": id })]
@@ -1408,7 +1450,7 @@ async fn tratar_interno(
                 .and_then(Value::as_str)
                 .unwrap_or("disponivel")
                 .to_string();
-            state.definir_presenca(&contato, Some(&estado));
+            state.definir_presenca(contato, Some(&estado));
             state.emitir(
                 "presenca",
                 json!({ "nome": contato, "online": true, "estado": estado }),
@@ -1466,9 +1508,8 @@ async fn tratar_interno(
             }
 
             if seguranca::eh_extensao_dupla_suspeita(&nome) {
-                let motivo = format!(
-                    "🛡️ Arquivo bloqueado por segurança: extensão dupla suspeita ({nome})"
-                );
+                let motivo =
+                    format!("🛡️ Arquivo bloqueado por segurança: extensão dupla suspeita ({nome})");
                 state.emitir(
                     "arquivo-erro",
                     json!({ "id": id, "contato": contato, "mensagem": motivo }),
@@ -1484,7 +1525,6 @@ async fn tratar_interno(
             state.ofertas().insert(
                 id.clone(),
                 Oferta {
-                    id: id.clone(),
                     contato: contato.to_string(),
                     nome: nome.clone(),
                     tamanho,
@@ -1627,7 +1667,10 @@ async fn enviar_arquivo(
 
     let sha = hash_hex(&hash.finalize());
     state
-        .enviar_json_async(&contato, &json!({ "type": "file-end", "id": id, "sha256": sha }))
+        .enviar_json_async(
+            &contato,
+            &json!({ "type": "file-end", "id": id, "sha256": sha }),
+        )
         .await?;
 
     let _ = state.transfers().remove(&id);
@@ -1867,14 +1910,10 @@ pub async fn oferecer_arquivo(
     };
 
     state.db().inserir_mensagem(&mensagem)?;
-    state.emitir(
-        "mensagem",
-        json!({ "nome": contato, "mensagem": mensagem }),
-    );
+    state.emitir("mensagem", json!({ "nome": contato, "mensagem": mensagem }));
     state.transfers().insert(
         id.clone(),
         Transferencia::Envio(Envio {
-            contato: contato.to_string(),
             caminho: caminho_arquivo,
             nome: nome.clone(),
             tamanho: metadados.len(),
@@ -1932,7 +1971,9 @@ pub async fn aceitar_arquivo(state: &Arc<AppState>, contato: &str, id: &str) -> 
         }),
     );
 
-    state.enviar_json_async(contato, &json!({ "type": "file-accept", "id": id })).await?;
+    state
+        .enviar_json_async(contato, &json!({ "type": "file-accept", "id": id }))
+        .await?;
     Ok(())
 }
 
@@ -1955,7 +1996,9 @@ pub async fn cancelar_arquivo(state: &Arc<AppState>, contato: &str, id: &str) ->
     }
     let _ = state.ofertas().remove(id);
     let _ = state.db().atualizar_status(id, "cancelado");
-    let _ = state.enviar_json_async(contato, &json!({ "type": "file-cancel", "id": id })).await;
+    let _ = state
+        .enviar_json_async(contato, &json!({ "type": "file-cancel", "id": id }))
+        .await;
     Ok(())
 }
 
@@ -1991,11 +2034,7 @@ where
     Ok(valor)
 }
 
-async fn enviar_seguro<S>(
-    sink: &mut SinkWs<S>,
-    chave: &[u8; 32],
-    valor: &Value,
-) -> Result<()>
+async fn enviar_seguro<S>(sink: &mut SinkWs<S>, chave: &[u8; 32], valor: &Value) -> Result<()>
 where
     S: AsyncRead + AsyncWrite + Unpin,
 {
@@ -2063,7 +2102,6 @@ pub fn flush_fila(state: Arc<AppState>, contato: String) {
                     state.transfers().insert(
                         mensagem.id.clone(),
                         Transferencia::Envio(Envio {
-                            contato: contato.clone(),
                             caminho: PathBuf::from(caminho),
                             nome: meta.nome.clone(),
                             tamanho: meta.tamanho,
@@ -2173,10 +2211,22 @@ fn aplicar_entrada_remota(ev: &Value) {
     let tipo = ev.get("tipo").and_then(Value::as_str).unwrap_or("");
     match tipo {
         "move" => {
-            let nx = ev.get("x").and_then(Value::as_f64).unwrap_or(0.0).clamp(0.0, 1.0);
-            let ny = ev.get("y").and_then(Value::as_f64).unwrap_or(0.0).clamp(0.0, 1.0);
+            let nx = ev
+                .get("x")
+                .and_then(Value::as_f64)
+                .unwrap_or(0.0)
+                .clamp(0.0, 1.0);
+            let ny = ev
+                .get("y")
+                .and_then(Value::as_f64)
+                .unwrap_or(0.0)
+                .clamp(0.0, 1.0);
             if let Ok((w, h)) = enigo.main_display() {
-                let _ = enigo.move_mouse((nx * w as f64) as i32, (ny * h as f64) as i32, Coordinate::Abs);
+                let _ = enigo.move_mouse(
+                    (nx * w as f64) as i32,
+                    (ny * h as f64) as i32,
+                    Coordinate::Abs,
+                );
             }
         }
         "down" | "up" => {
@@ -2185,7 +2235,11 @@ fn aplicar_entrada_remota(ev: &Value) {
                 1 => Button::Middle,
                 _ => Button::Left,
             };
-            let dir = if tipo == "down" { Direction::Press } else { Direction::Release };
+            let dir = if tipo == "down" {
+                Direction::Press
+            } else {
+                Direction::Release
+            };
             let _ = enigo.button(btn, dir);
         }
         "wheel" => {
@@ -2195,11 +2249,21 @@ fn aplicar_entrada_remota(ev: &Value) {
         "key" => {
             let k = ev.get("tecla").and_then(Value::as_str).unwrap_or("");
             match k {
-                "Enter" => { let _ = enigo.key(Key::Return, Direction::Click); }
-                "Backspace" => { let _ = enigo.key(Key::Backspace, Direction::Click); }
-                "Tab" => { let _ = enigo.key(Key::Tab, Direction::Click); }
-                "Escape" => { let _ = enigo.key(Key::Escape, Direction::Click); }
-                _ if k.chars().count() == 1 => { let _ = enigo.text(k); }
+                "Enter" => {
+                    let _ = enigo.key(Key::Return, Direction::Click);
+                }
+                "Backspace" => {
+                    let _ = enigo.key(Key::Backspace, Direction::Click);
+                }
+                "Tab" => {
+                    let _ = enigo.key(Key::Tab, Direction::Click);
+                }
+                "Escape" => {
+                    let _ = enigo.key(Key::Escape, Direction::Click);
+                }
+                _ if k.chars().count() == 1 => {
+                    let _ = enigo.text(k);
+                }
                 _ => {}
             }
         }

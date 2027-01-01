@@ -24,7 +24,11 @@ fn tabela_crc() -> &'static [u32; 256] {
         for (i, valor) in tabela.iter_mut().enumerate() {
             let mut c = i as u32;
             for _ in 0..8 {
-                c = if c & 1 == 1 { 0xEDB8_8320 ^ (c >> 1) } else { c >> 1 };
+                c = if c & 1 == 1 {
+                    0xEDB8_8320 ^ (c >> 1)
+                } else {
+                    c >> 1
+                };
             }
             *valor = c;
         }
@@ -34,8 +38,8 @@ fn tabela_crc() -> &'static [u32; 256] {
 
 /// CRC-32 (IEEE), computed in chunks so the file is not loaded into memory.
 fn crc_arquivo(caminho: &Path) -> Result<u32> {
-    let mut arquivo = File::open(caminho)
-        .with_context(|| format!("abrindo {}", caminho.display()))?;
+    let mut arquivo =
+        File::open(caminho).with_context(|| format!("abrindo {}", caminho.display()))?;
     let tabela = tabela_crc();
     let mut crc = 0xFFFF_FFFFu32;
     let mut buffer = vec![0u8; BLOCO];
@@ -114,8 +118,9 @@ fn listar(base: &Path) -> Result<Vec<Item>> {
 fn hora_e_data() -> (u16, u16) {
     use chrono::{Datelike, Timelike};
     let agora = chrono::Local::now();
-    let hora =
-        ((agora.hour() as u16) << 11) | ((agora.minute() as u16) << 5) | (agora.second() as u16 / 2);
+    let hora = ((agora.hour() as u16) << 11)
+        | ((agora.minute() as u16) << 5)
+        | (agora.second() as u16 / 2);
     let ano = agora.year().clamp(1980, 2107) as u16;
     let data = ((ano - 1980) << 9) | ((agora.month() as u16) << 5) | (agora.day() as u16);
     (hora, data)
@@ -161,8 +166,8 @@ pub fn pasta_para_zip(origem: &Path) -> Result<PathBuf> {
     fs::create_dir_all(&destino)?;
     let destino = destino.join(nome_zip);
 
-    let arquivo = File::create(&destino)
-        .with_context(|| format!("criando {}", destino.display()))?;
+    let arquivo =
+        File::create(&destino).with_context(|| format!("criando {}", destino.display()))?;
     let mut out = BufWriter::new(arquivo);
     let (hora, data) = hora_e_data();
 
@@ -263,7 +268,8 @@ mod testes {
     use super::*;
 
     fn temp(nome: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("pontolan-zip-{}-{nome}", uuid::Uuid::new_v4()));
+        let dir =
+            std::env::temp_dir().join(format!("pontolan-zip-{}-{nome}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&dir).unwrap();
         dir
     }

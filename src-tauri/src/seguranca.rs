@@ -152,4 +152,3 @@ mod testes {
         assert!(!eh_extensao_dupla_suspeita("foto.final.png"));
     }
 }
-

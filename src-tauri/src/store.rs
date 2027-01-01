@@ -151,9 +151,11 @@ impl Store {
     pub fn obter_config(&self, chave: &str) -> Result<Option<String>> {
         let valor = self
             .conn
-            .query_row("SELECT valor FROM settings WHERE chave = ?1", [chave], |r| {
-                r.get::<_, String>(0)
-            })
+            .query_row(
+                "SELECT valor FROM settings WHERE chave = ?1",
+                [chave],
+                |r| r.get::<_, String>(0),
+            )
             .optional()?;
         Ok(valor)
     }
@@ -366,25 +368,8 @@ impl Store {
         Ok(linhas)
     }
 
-    pub fn mensagem(&self, id: &str) -> Result<Option<Mensagem>> {
-        let msg = self
-            .conn
-            .query_row(
-                "SELECT id, contato, direcao, tipo, texto, ts, status, arquivo
-                   FROM messages WHERE id = ?1",
-                [id],
-                linha_para_mensagem,
-            )
-            .optional()?;
-        Ok(msg)
-    }
-
     pub fn inserir_mensagem(&self, m: &Mensagem) -> Result<()> {
-        let arquivo = m
-            .arquivo
-            .as_ref()
-            .map(serde_json::to_string)
-            .transpose()?;
+        let arquivo = m.arquivo.as_ref().map(serde_json::to_string).transpose()?;
 
         self.conn.execute(
             "INSERT INTO messages (id, contato, direcao, tipo, texto, ts, status, arquivo, lida)
@@ -393,16 +378,7 @@ impl Store {
                  status = excluded.status,
                  arquivo = COALESCE(excluded.arquivo, messages.arquivo),
                  lida = messages.lida",
-            params![
-                m.id,
-                m.contato,
-                m.direcao,
-                m.tipo,
-                m.texto,
-                m.ts,
-                m.status,
-                arquivo
-            ],
+            params![m.id, m.contato, m.direcao, m.tipo, m.texto, m.ts, m.status, arquivo],
         )?;
         Ok(())
     }
@@ -441,9 +417,7 @@ impl Store {
             .conn
             .prepare("SELECT id, arquivo FROM messages WHERE arquivo IS NOT NULL")?;
         let linhas = stmt
-            .query_map([], |r| {
-                Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
-            })?
+            .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?
             .collect::<rusqlite::Result<Vec<_>>>()?;
 
         let mut saida = Vec::new();
@@ -484,12 +458,7 @@ impl Store {
         Ok(linhas)
     }
 
-    /// Searches the full history (all conversations), not just what the screen loaded.
-    pub fn buscar_mensagens(&self, termo: &str, limite: u32) -> Result<Vec<Mensagem>> {
-        self.buscar_mensagens_filtrado(termo, None, limite)
-    }
-
-    /// Same as [`Store::buscar_mensagens`], optionally restricted to one contact.
+    /// Searches the full history (all conversations), optionally restricted to one contact.
     pub fn buscar_mensagens_filtrado(
         &self,
         termo: &str,
@@ -715,9 +684,15 @@ mod testes {
     #[test]
     fn busca_filtra_por_contato() {
         let (store, _) = store_temporario();
-        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
-        store.salvar_contato("cozinha", "192.168.1.67", 47800).unwrap();
-        store.inserir_mensagem(&texto("1", "recebida", 100)).unwrap();
+        store
+            .salvar_contato("farmacia", "192.168.1.66", 47800)
+            .unwrap();
+        store
+            .salvar_contato("cozinha", "192.168.1.67", 47800)
+            .unwrap();
+        store
+            .inserir_mensagem(&texto("1", "recebida", 100))
+            .unwrap();
         let mut outra = texto("2", "recebida", 110);
         outra.contato = "cozinha".into();
         store.inserir_mensagem(&outra).unwrap();
@@ -735,8 +710,12 @@ mod testes {
     #[test]
     fn grava_e_le_mensagens_em_ordem() {
         let (store, _) = store_temporario();
-        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
-        store.inserir_mensagem(&texto("2", "recebida", 200)).unwrap();
+        store
+            .salvar_contato("farmacia", "192.168.1.66", 47800)
+            .unwrap();
+        store
+            .inserir_mensagem(&texto("2", "recebida", 200))
+            .unwrap();
         store.inserir_mensagem(&texto("1", "enviada", 100)).unwrap();
 
         let lista = store.mensagens("farmacia", 50).unwrap();
@@ -748,7 +727,9 @@ mod testes {
     #[test]
     fn conta_nao_lidas_e_zera_ao_marcar() {
         let (store, _) = store_temporario();
-        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
+        store
+            .salvar_contato("farmacia", "192.168.1.66", 47800)
+            .unwrap();
         store.inserir_mensagem(&texto("a", "recebida", 10)).unwrap();
         store.inserir_mensagem(&texto("b", "recebida", 20)).unwrap();
 
@@ -763,7 +744,9 @@ mod testes {
     #[test]
     fn fila_offline_traz_apenas_texto_pendente() {
         let (store, _) = store_temporario();
-        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
+        store
+            .salvar_contato("farmacia", "192.168.1.66", 47800)
+            .unwrap();
 
         let mut pendente = texto("p", "enviada", 1);
         pendente.status = "pendente".into();
@@ -781,7 +764,9 @@ mod testes {
     #[test]
     fn fila_offline_inclui_arquivo_pendente() {
         let (store, _) = store_temporario();
-        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
+        store
+            .salvar_contato("farmacia", "192.168.1.66", 47800)
+            .unwrap();
 
         let mut audio = texto("a", "enviada", 1);
         audio.tipo = "arquivo".into();
@@ -805,10 +790,18 @@ mod testes {
     #[test]
     fn fingerprint_anterior_e_devolvido() {
         let (store, _) = store_temporario();
-        store.salvar_contato("cozinha", "192.168.1.70", 47800).unwrap();
-        assert!(store.definir_fingerprint("cozinha", "AAAA").unwrap().is_none());
+        store
+            .salvar_contato("cozinha", "192.168.1.70", 47800)
+            .unwrap();
+        assert!(store
+            .definir_fingerprint("cozinha", "AAAA")
+            .unwrap()
+            .is_none());
         assert_eq!(
-            store.definir_fingerprint("cozinha", "BBBB").unwrap().as_deref(),
+            store
+                .definir_fingerprint("cozinha", "BBBB")
+                .unwrap()
+                .as_deref(),
             Some("AAAA")
         );
     }
@@ -816,7 +809,9 @@ mod testes {
     #[test]
     fn previa_de_arquivo_mostra_nome() {
         let (store, _) = temp_store();
-        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
+        store
+            .salvar_contato("farmacia", "192.168.1.66", 47800)
+            .unwrap();
         let mut m = texto("f", "recebida", 5);
         m.tipo = "arquivo".into();
         m.texto = String::new();
@@ -835,8 +830,12 @@ mod testes {
     #[test]
     fn previa_de_reacao_mostra_o_emoji() {
         let (store, _) = temp_store();
-        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
-        store.inserir_mensagem(&texto("m1", "recebida", 10)).unwrap();
+        store
+            .salvar_contato("farmacia", "192.168.1.66", 47800)
+            .unwrap();
+        store
+            .inserir_mensagem(&texto("m1", "recebida", 10))
+            .unwrap();
 
         let mut reacao = texto("r1", "enviada", 20);
         reacao.texto = "[react:m1:🙏]".into();
@@ -848,8 +847,12 @@ mod testes {
     #[test]
     fn previa_de_efeito_pixel_mostra_nome() {
         let (store, _) = temp_store();
-        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
-        store.inserir_mensagem(&texto("m1", "recebida", 10)).unwrap();
+        store
+            .salvar_contato("farmacia", "192.168.1.66", 47800)
+            .unwrap();
+        store
+            .inserir_mensagem(&texto("m1", "recebida", 10))
+            .unwrap();
 
         let mut efeito = texto("f1", "enviada", 20);
         efeito.texto = "[fx:ui/confetti]".into();
@@ -861,7 +864,9 @@ mod testes {
     #[test]
     fn previa_ignora_edicao_e_exclusao() {
         let (store, _) = temp_store();
-        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
+        store
+            .salvar_contato("farmacia", "192.168.1.66", 47800)
+            .unwrap();
         let mut m = texto("m1", "recebida", 10);
         m.texto = "mensagem original".into();
         store.inserir_mensagem(&m).unwrap();
@@ -880,20 +885,32 @@ mod testes {
     #[test]
     fn busca_ignora_mensagens_de_reacao() {
         let (store, _) = store_temporario();
-        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
+        store
+            .salvar_contato("farmacia", "192.168.1.66", 47800)
+            .unwrap();
         let mut reacao = texto("r1", "enviada", 10);
         reacao.texto = "[react:m1:🙏]".into();
         store.inserir_mensagem(&reacao).unwrap();
 
-        assert!(store.buscar_mensagens("react", 50).unwrap().is_empty());
-        assert!(store.buscar_mensagens("🙏", 50).unwrap().is_empty());
+        assert!(store
+            .buscar_mensagens_filtrado("react", None, 50)
+            .unwrap()
+            .is_empty());
+        assert!(store
+            .buscar_mensagens_filtrado("🙏", None, 50)
+            .unwrap()
+            .is_empty());
     }
 
     #[test]
     fn busca_encontra_texto_em_qualquer_conversa() {
         let (store, _) = store_temporario();
-        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
-        store.salvar_contato("cozinha", "192.168.1.67", 47800).unwrap();
+        store
+            .salvar_contato("farmacia", "192.168.1.66", 47800)
+            .unwrap();
+        store
+            .salvar_contato("cozinha", "192.168.1.67", 47800)
+            .unwrap();
 
         let mut a = texto("m1", "recebida", 10);
         a.texto = "pedido 50% de desconto".into();
@@ -904,21 +921,26 @@ mod testes {
         b.texto = "nota fiscal pronta".into();
         store.inserir_mensagem(&b).unwrap();
 
-        let achados = store.buscar_mensagens("nota", 50).unwrap();
+        let achados = store.buscar_mensagens_filtrado("nota", None, 50).unwrap();
         assert_eq!(achados.len(), 1);
         assert_eq!(achados[0].contato, "cozinha");
 
         // The `%` in the text is literal, not a wildcard.
-        let literais = store.buscar_mensagens("50%", 50).unwrap();
+        let literais = store.buscar_mensagens_filtrado("50%", None, 50).unwrap();
         assert_eq!(literais.len(), 1);
 
-        assert!(store.buscar_mensagens("   ", 50).unwrap().is_empty());
+        assert!(store
+            .buscar_mensagens_filtrado("   ", None, 50)
+            .unwrap()
+            .is_empty());
     }
 
     #[test]
     fn chamadas_perdidas_contam_e_somem_ao_marcar_vistas() {
         let (store, _) = store_temporario();
-        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
+        store
+            .salvar_contato("farmacia", "192.168.1.66", 47800)
+            .unwrap();
 
         for (i, (direcao, status)) in [
             ("recebida", "perdida"),
@@ -957,10 +979,14 @@ mod testes {
     #[test]
     fn mac_vai_e_volta_pelo_contato() {
         let (store, _) = store_temporario();
-        store.salvar_contato("farmacia", "192.168.1.66", 47800).unwrap();
+        store
+            .salvar_contato("farmacia", "192.168.1.66", 47800)
+            .unwrap();
 
         assert!(store.mac_de("farmacia").unwrap().is_none());
-        store.definir_mac("farmacia", Some("AA:BB:CC:01:02:03")).unwrap();
+        store
+            .definir_mac("farmacia", Some("AA:BB:CC:01:02:03"))
+            .unwrap();
         assert_eq!(
             store.mac_de("farmacia").unwrap().as_deref(),
             Some("AA:BB:CC:01:02:03")

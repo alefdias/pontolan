@@ -99,7 +99,8 @@ mod testes {
     use super::*;
 
     fn temp_dir(nome: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("pontolan-log-{nome}-{}", uuid::Uuid::new_v4()));
+        let dir =
+            std::env::temp_dir().join(format!("pontolan-log-{nome}-{}", uuid::Uuid::new_v4()));
         fs::create_dir_all(&dir).unwrap();
         dir
     }

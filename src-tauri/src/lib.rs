@@ -31,8 +31,7 @@ fn pasta_dados() -> Result<PathBuf> {
         .ok_or_else(|| anyhow!("não encontrei a pasta de configuração do sistema"))?
         .join("pontolan");
 
-    std::fs::create_dir_all(&dir)
-        .with_context(|| format!("criando {}", dir.display()))?;
+    std::fs::create_dir_all(&dir).with_context(|| format!("criando {}", dir.display()))?;
 
     Ok(dir)
 }
@@ -292,8 +291,6 @@ fn garantir_inicio_windows() {}
 
 #[cfg(test)]
 mod testes {
-    use super::*;
-
     #[test]
     fn asset_protocol_libera_sistema_e_downloads() {
         let conf: serde_json::Value =

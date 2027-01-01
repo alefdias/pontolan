@@ -144,14 +144,8 @@ mod testes {
 
     #[test]
     fn ficar_ocioso_muda_disponivel_para_ocupado() {
-        assert_eq!(
-            decidir(300, 300, "disponivel", false),
-            Transicao::Ocupado
-        );
-        assert_eq!(
-            decidir(301, 300, "disponivel", false),
-            Transicao::Ocupado
-        );
+        assert_eq!(decidir(300, 300, "disponivel", false), Transicao::Ocupado);
+        assert_eq!(decidir(301, 300, "disponivel", false), Transicao::Ocupado);
     }
 
     #[test]
@@ -166,10 +160,7 @@ mod testes {
         assert_eq!(decidir(10, 300, "ocupado", false), Transicao::Nenhuma);
         // Manual "ausente"/"nao_perturbe" is never overridden by auto-away.
         assert_eq!(decidir(600, 300, "ausente", false), Transicao::Nenhuma);
-        assert_eq!(
-            decidir(600, 300, "nao_perturbe", false),
-            Transicao::Nenhuma
-        );
+        assert_eq!(decidir(600, 300, "nao_perturbe", false), Transicao::Nenhuma);
         // Still inside the threshold and available: nothing to do.
         assert_eq!(decidir(299, 300, "disponivel", false), Transicao::Nenhuma);
     }

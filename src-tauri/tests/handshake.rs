@@ -5,11 +5,11 @@
 use std::net::SocketAddr;
 
 use anyhow::{anyhow, Result};
+use futures_util::{SinkExt, StreamExt};
 use pontolan_lib::{
     crypto::{self, Handshake, Identidade},
     protocol,
 };
-use futures_util::{SinkExt, StreamExt};
 use serde_json::{json, Value};
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::net::TcpListener;
@@ -90,7 +90,9 @@ where
     S: AsyncRead + AsyncWrite + Unpin,
 {
     let envelope = ler(ws).await?;
-    let e = envelope.get("e").ok_or_else(|| anyhow!("frame sem campo e"))?;
+    let e = envelope
+        .get("e")
+        .ok_or_else(|| anyhow!("frame sem campo e"))?;
     let n = e.get("n").and_then(Value::as_str).unwrap_or_default();
     let c = e.get("c").and_then(Value::as_str).unwrap_or_default();
     let claro = crypto::decifrar(chave, n, c)?;

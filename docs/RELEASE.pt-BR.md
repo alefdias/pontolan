@@ -11,7 +11,8 @@ O projeto segue `MAJOR.MINOR.PATCH` (ex.: `0.9.20`):
 
 ## Checklist Antes de Publicar
 - [ ] Build limpo (`npm run tauri build`) sem erros nem avisos críticos.
-- [ ] Testes JS (`npm test`) e Rust (`cargo test --manifest-path src-tauri/Cargo.toml`) passando.
+- [ ] Testes JS com cobertura (`npm run test:coverage`, linhas/branches >= 80%) e Rust (`cargo test --manifest-path src-tauri/Cargo.toml`) passando.
+- [ ] Formatação e lints do Rust limpos (`cargo fmt --manifest-path src-tauri/Cargo.toml -- --check` e `cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings`).
 - [ ] Teste manual em pelo menos **2 máquinas** na rede local (texto + arquivo).
 - [ ] `CHANGELOG.md` e `docs/CHANGELOG.md` atualizados com a data e as mudanças da versão.
 - [ ] Versão alinhada em `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` e `installer/pontolan.iss` (`MyAppVersion`).

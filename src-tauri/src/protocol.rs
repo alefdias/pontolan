@@ -83,7 +83,9 @@ pub fn verificar_hello(valor: &Value) -> Result<HelloRemoto> {
 
     let agora = agora_ms();
     if (agora - ts).abs() > TOLERANCIA_MS {
-        return Err(anyhow!("relógio fora da tolerância — acerte a hora das máquinas"));
+        return Err(anyhow!(
+            "relógio fora da tolerância — acerte a hora das máquinas"
+        ));
     }
 
     let confere = {
@@ -100,7 +102,15 @@ pub fn verificar_hello(valor: &Value) -> Result<HelloRemoto> {
         return Err(anyhow!("peer_id não corresponde à chave pública"));
     }
 
-    let dados = canonico(versao as u32, &peer_id, &nome, &ed_publica, &eph_publica, ts, &nonce);
+    let dados = canonico(
+        versao as u32,
+        &peer_id,
+        &nome,
+        &ed_publica,
+        &eph_publica,
+        ts,
+        &nonce,
+    );
     crypto::verificar_assinatura(&ed_publica, dados.as_bytes(), &assinatura)?;
 
     let fingerprint = {

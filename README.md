@@ -230,7 +230,10 @@ npm install
 npm run dev            # frontend only (Vite on :1420)
 npm run tauri dev      # full app (Rust + frontend)
 npm run build          # frontend build
-npm test               # JS tests (node --test): i18n, terms and license
+npm test               # JS tests (node --test): i18n, terms, license and fonts
+npm run test:coverage  # JS tests with coverage thresholds (lines/branches >= 80%)
+cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml
 npm run tauri build    # installer (nsis + msi) on Windows
 ```
@@ -332,7 +335,9 @@ git add -A && git commit -m "chore: PontoLAN X.Y.Z"
 git push origin main
 ```
 
-On each push the workflow builds, runs the tests (`npm test` and `cargo test`), signs the
+On each push the workflow builds, checks frontend coverage (`npm run test:coverage`) and
+Rust formatting/lints (`cargo fmt --check` and `cargo clippy -D warnings`), runs the tests
+(`npm test` and `cargo test`), signs the
 executable and the installer, generates the Inno Setup installer, the NSIS installer (used
 by auto-update), `latest.json` and `SHA256SUMS.txt`, and publishes everything to
 **Releases**. The tag comes from the version in `tauri.conf.json` (`v0.9.20`), so **just

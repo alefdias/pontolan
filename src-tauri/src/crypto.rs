@@ -9,8 +9,8 @@ use hkdf::Hkdf;
 use rand::{rngs::OsRng, RngCore};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use x25519_dalek::{PublicKey as X25519Public, StaticSecret};
 use std::{fs, path::Path};
+use x25519_dalek::{PublicKey as X25519Public, StaticSecret};
 
 const INFO_CHAVE: &[u8] = b"pontolan-sessao-v1";
 
@@ -123,12 +123,14 @@ pub fn verificar_assinatura(publica_b64: &str, dados: &[u8], assinatura_b64: &st
         .try_into()
         .map_err(|_| anyhow!("tamanho de chave pública inválido"))?;
 
-    let chave = VerifyingKey::from_bytes(&publica).map_err(|_| anyhow!("chave pública inválida"))?;
+    let chave =
+        VerifyingKey::from_bytes(&publica).map_err(|_| anyhow!("chave pública inválida"))?;
 
     let assinatura = B64
         .decode(assinatura_b64.as_bytes())
         .map_err(|_| anyhow!("assinatura em base64 inválida"))?;
-    let assinatura = Signature::from_slice(&assinatura).map_err(|_| anyhow!("assinatura inválida"))?;
+    let assinatura =
+        Signature::from_slice(&assinatura).map_err(|_| anyhow!("assinatura inválida"))?;
 
     chave
         .verify(dados, &assinatura)
@@ -153,11 +155,7 @@ impl Handshake {
 
     /// Derives two directional keys. `eu_menor` decides who uses which half,
     /// so the two sides never encrypt with the same key.
-    pub fn derivar(
-        &self,
-        remota_b64: &str,
-        eu_menor: bool,
-    ) -> Result<([u8; 32], [u8; 32])> {
+    pub fn derivar(&self, remota_b64: &str, eu_menor: bool) -> Result<([u8; 32], [u8; 32])> {
         let remota = B64
             .decode(remota_b64.as_bytes())
             .map_err(|_| anyhow!("chave efêmera em base64 inválida"))?;

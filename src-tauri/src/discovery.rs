@@ -95,10 +95,8 @@ fn processar_descoberto(state: &Arc<AppState>, descoberto: Descoberto) {
             Ok(None) => true,
             Err(_) => false,
         };
-        if mudou {
-            if state.db().salvar_contato(&nome_d, &host_d, porta_d).is_ok() {
-                state.emitir("contatos", json!({}));
-            }
+        if mudou && state.db().salvar_contato(&nome_d, &host_d, porta_d).is_ok() {
+            state.emitir("contatos", json!({}));
         }
         if !state.esta_online(&nome_d) {
             let st = state.clone();
@@ -111,7 +109,10 @@ fn processar_descoberto(state: &Arc<AppState>, descoberto: Descoberto) {
 }
 
 fn destinos_broadcast() -> Vec<std::net::SocketAddr> {
-    let mut alvos = vec![std::net::SocketAddr::from(([255, 255, 255, 255], PORTA_BEACON_UDP))];
+    let mut alvos = vec![std::net::SocketAddr::from((
+        [255, 255, 255, 255],
+        PORTA_BEACON_UDP,
+    ))];
     for ip_str in ips_locais() {
         if let Ok(std::net::IpAddr::V4(v4)) = ip_str.parse::<std::net::IpAddr>() {
             let o = v4.octets();
@@ -328,9 +329,7 @@ mod testes {
     fn host_local_so_tem_ascii_seguro() {
         let host = host_local();
         assert!(!host.is_empty());
-        assert!(host
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || c == '-'));
+        assert!(host.chars().all(|c| c.is_ascii_alphanumeric() || c == '-'));
     }
 
     #[test]
