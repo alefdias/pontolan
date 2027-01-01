@@ -1,42 +1,41 @@
-# Segurança e Privacidade — PontoLAN
+# Security and Privacy — PontoLAN
 
-Este documento explica, em linguagem direta, o que o **PontoLAN** protege e quais são os cuidados necessários no dia a dia.
-
----
-
-## O que é cifrado e o que não é
-
-- **Em trânsito (na rede):** todas as mensagens de texto e arquivos trafegam cifrados entre as duas máquinas pela porta `47800/TCP`. Quem estiver apenas observando o cabo de rede não consegue ler o conteúdo.
-- **No disco (no computador):** o histórico de conversas salvo localmente fica legível para quem tiver acesso à conta de usuário daquela máquina.
+This document explains, in plain language, what **PontoLAN** protects and what precautions are needed day to day.
 
 ---
 
-## O que é Fingerprint e TOFU
+## What is encrypted and what is not
 
-- **Fingerprint** é a "impressão digital" criptográfica única de cada máquina.
-- **TOFU (Trust On First Use — Confiar no Primeiro Uso)** significa que, na primeira vez que você conversa com um computador, o PontoLAN guarda a fingerprint dele.
-- Se um dia a fingerprint mudar, o aplicativo exibe um **alerta de segurança**. Isso pode acontecer se o Windows foi formatado, se o app foi reinstalado do zero ou se outro equipamento assumiu o mesmo IP. **Confirme com o colega** antes de aceitar a nova chave.
-
----
-
-## Por que não existe conta nem senha
-
-- O PontoLAN foi feito para funcionar **sem servidor central** em rede local.
-- Cada máquina se identifica pelo nome configurado e pela sua chave local.
-- **Implicação:** quem estiver sentado diante do computador desbloqueado consegue usar o app daquela estação. Use senha de bloqueio de tela no Windows.
+- **In transit (on the network):** all text messages and files travel encrypted between the two machines over port `47800/TCP`. Anyone merely observing the network cable cannot read the content.
+- **On disk (on the computer):** the conversation history saved locally is readable to anyone with access to that machine's user account.
 
 ---
 
-## Limites de proteção e recomendações
+## What Fingerprint and TOFU are
 
-- O aplicativo **não** protege contra um computador já infectado por vírus/malware nem contra uma rede hostil com invasores ativos.
-- **Recomendações:**
-  - Use em **rede cabeada confiável** (perfil Privado/Domínio no Windows).
-  - Mantenha o **Windows atualizado** e com antivírus ativo.
+- **Fingerprint** is each machine's unique cryptographic "fingerprint".
+- **TOFU (Trust On First Use)** means that the first time you talk to a computer, PontoLAN stores its fingerprint.
+- If the fingerprint ever changes, the app displays a **security alert**. This can happen if Windows was formatted, the app was reinstalled from scratch, or another device took over the same IP. **Confirm with your colleague** before accepting the new key.
 
 ---
 
-## Nota sobre LGPD
+## Why there is no account or password
 
-Todos os dados (mensagens, arquivos recebidos e agenda de IPs) ficam armazenados **apenas nas próprias máquinas** da rede local, sem envio para nuvem ou servidores externos.
+- PontoLAN was built to work **without a central server** on a local network.
+- Each machine identifies itself by its configured name and its local key.
+- **Implication:** anyone sitting in front of the unlocked computer can use the app on that station. Use a screen lock password in Windows.
 
+---
+
+## Protection limits and recommendations
+
+- The app does **not** protect against a computer already infected with viruses/malware or against a hostile network with active intruders.
+- **Recommendations:**
+  - Use it on a **trusted wired network** (Private/Domain profile in Windows).
+  - Keep **Windows updated** and antivirus active.
+
+---
+
+## Note on LGPD
+
+All data (messages, received files and the IP address book) is stored **only on the local network's own machines**, with no upload to the cloud or external servers.

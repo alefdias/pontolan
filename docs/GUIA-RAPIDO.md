@@ -1,29 +1,29 @@
-# Guia Rápido (1 Página A4) — PontoLAN
+# Quick Guide (1 A4 Page) — PontoLAN
 
-1. **Instalar o `.exe`**
-   Execute `PontoLAN-Setup-0.2.0.exe`. Se o Windows mostrar aviso de editor desconhecido, clique em **Mais informações → Executar assim mesmo**.
-2. **Definir o nome da máquina**
-   Ao abrir pela primeira vez, digite o nome desta estação (ex.: `farmacia`, `manutenção` ou `cozinha`).
-3. **Preencher a Agenda de IPs**
-   Anote abaixo os IPs fixos das estações e cadastre na **Agenda de IPs**:
+1. **Install the `.exe`**
+   Run `PontoLAN-Setup-0.2.0.exe`. If Windows shows an unknown publisher warning, click **More info → Run anyway**.
+2. **Set the machine name**
+   On first launch, type this station's name (e.g. `farmacia`, `manutencao` or `cozinha`).
+3. **Fill in the IP Address Book**
+   Write down the fixed IPs of the stations below and register them in the **IP Address Book**:
 
-   | Nome da máquina | IP Fixo |
+   | Machine name | Fixed IP |
    | --- | --- |
    | _______________________ | `___.___.___.___` |
    | _______________________ | `___.___.___.___` |
    | _______________________ | `___.___.___.___` |
 
-4. **Testar a conexão**
-   Na Agenda de IPs, clique no botão **Testar** para confirmar que a máquina responde na porta `47800/TCP`.
-5. **Enviar a primeira mensagem**
-   Selecione o contato na lista lateral, digite a mensagem e pressione **Enter**.
-6. **Testar chamada (voz/vídeo)**
-   Com o contato online, clique no ícone de **telefone** ou **câmera** no topo da conversa (as duas máquinas precisam estar na mesma rede local).
+4. **Test the connection**
+   In the IP Address Book, click **Test** to confirm that the machine responds on port `47800/TCP`.
+5. **Send the first message**
+   Select the contact in the sidebar, type the message and press **Enter**.
+6. **Test a call (voice/video)**
+   With the contact online, click the **phone** or **camera** icon at the top of the conversation (both machines must be on the same local network).
 
 ---
 
-## Se não conectar (Checklist de 4 itens)
-- [ ] **IP:** o endereço IP na Agenda confere com o IP atual da outra máquina?
-- [ ] **Porta:** ambas as máquinas estão usando a porta `47800/TCP`?
-- [ ] **Firewall:** a regra de entrada `"PontoLAN"` (`47800/TCP`) está ativa no Windows?
-- [ ] **App aberto:** o PontoLAN está aberto nos dois computadores?
+## If it does not connect (4-item checklist)
+- [ ] **IP:** does the IP address in the Address Book match the other machine's current IP?
+- [ ] **Port:** are both machines using port `47800/TCP`?
+- [ ] **Firewall:** is the `"PontoLAN"` inbound rule (`47800/TCP`) active in Windows?
+- [ ] **App open:** is PontoLAN open on both computers?

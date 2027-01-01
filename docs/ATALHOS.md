@@ -1,18 +1,17 @@
-# Atalhos de Teclado e Acessibilidade — PontoLAN
+# Keyboard Shortcuts and Accessibility — PontoLAN
 
-> **Especificação — a implementação é do outro agente.**
+> **Specification — the implementation belongs to the other agent.**
 
-## Atalhos de Teclado
-- `Enter`: enviar mensagem.
-- `Shift+Enter`: inserir quebra de linha no campo de mensagem.
-- `Esc`: fechar o modal aberto no momento.
-- `Ctrl+N`: focar o campo de nova conversa / busca de máquina.
-- `Ctrl+K`: abrir a **Agenda de IPs**.
-- `Ctrl+,`: abrir **Ajustes**.
+## Keyboard Shortcuts
+- `Enter`: send message.
+- `Shift+Enter`: insert a line break in the message field.
+- `Esc`: close the currently open modal.
+- `Ctrl+N`: focus the new conversation / machine search field.
+- `Ctrl+K`: open the **IP Address Book**.
+- `Ctrl+,`: open **Settings**.
 
-## Acessibilidade
-- Foco visível em todos os controles interativos (`outline: 2px solid #0dbd8b`).
-- Ordem de tabulação (`Tab` / `Shift+Tab`) lógica da barra lateral para a área de conversa.
-- `aria-label` descritivo em todos os botões que possuem apenas ícone.
-- Contraste mínimo de **4.5:1** em textos e controles.
-
+## Accessibility
+- Visible focus on all interactive controls (`outline: 2px solid #0dbd8b`).
+- Logical tab order (`Tab` / `Shift+Tab`) from the sidebar to the conversation area.
+- Descriptive `aria-label` on all icon-only buttons.
+- Minimum contrast of **4.5:1** on text and controls.

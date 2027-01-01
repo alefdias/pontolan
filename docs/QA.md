@@ -1,66 +1,65 @@
-# Checklist de Testes (QA) — PontoLAN
+# Test Checklist (QA) — PontoLAN
 
-Roteiro manual para validação em **3 máquinas** na mesma rede local cabeada (porta `47800/TCP`):
+Manual script for validation on **3 machines** on the same wired local network (port `47800/TCP`):
 
-| Máquina | Nome configurado | IP fixo |
+| Machine | Configured name | Fixed IP |
 | --- | --- | --- |
-| Máquina A | `farmacia` | `192.168.1.66` |
-| Máquina B | `manutenção` | `192.168.1.68` |
-| Máquina C | `cozinha` | `192.168.1.70` |
+| Machine A | `farmacia` | `192.168.1.66` |
+| Machine B | `manutencao` | `192.168.1.68` |
+| Machine C | `cozinha` | `192.168.1.70` |
 
 ---
 
-## Pré-requisitos
-- [ ] PontoLAN instalado e aberto nas 3 máquinas.
-- [ ] Regra de firewall liberando `47800/TCP` ativa nas 3 máquinas.
-- [ ] Agenda de IPs preenchida em cada máquina com os outros dois pares.
+## Prerequisites
+- [ ] PontoLAN installed and open on all 3 machines.
+- [ ] Firewall rule allowing `47800/TCP` active on all 3 machines.
+- [ ] IP Address Book filled in on each machine with the other two peers.
 
 ---
 
-## Casos de Teste
+## Test Cases
 
-### 1. Descoberta na rede
-- [ ] Abrir o app em `farmacia`, `manutenção` e `cozinha`.
-- [ ] **Esperado:** Cada máquina exibe as outras duas como online na lista/agenda após alguns segundos.
+### 1. Network discovery
+- [ ] Open the app on `farmacia`, `manutencao` and `cozinha`.
+- [ ] **Expected:** Each machine shows the other two as online in the list/address book after a few seconds.
 
-### 2. Conexão por nome
-- [ ] Em `farmacia`, digitar `cozinha` no campo de busca/conexão e selecionar.
-- [ ] **Esperado:** A conversa com `cozinha` (`192.168.1.70`) abre sem pedir IP manualmente.
+### 2. Connect by name
+- [ ] On `farmacia`, type `cozinha` in the search/connect field and select it.
+- [ ] **Expected:** The conversation with `cozinha` (`192.168.1.70`) opens without asking for an IP manually.
 
-### 3. Envio de texto nos dois sentidos
-- [ ] Enviar uma mensagem de `farmacia` para `manutenção`.
-- [ ] Responder de `manutenção` para `farmacia`.
-- [ ] **Esperado:** Ambas as mensagens aparecem imediatamente nos dois lados, com horário e ordem corretos.
+### 3. Text messages both ways
+- [ ] Send a message from `farmacia` to `manutencao`.
+- [ ] Reply from `manutencao` to `farmacia`.
+- [ ] **Expected:** Both messages appear immediately on both sides, with correct time and order.
 
-### 4. Envio de arquivo (pequeno e grande)
-- [ ] Enviar um arquivo pequeno (ex.: `.txt` ou `.png` < 1 MB) de `farmacia` para `cozinha` usando arrastar e soltar.
-- [ ] Enviar um arquivo grande (ex.: `.zip` ou `.pdf` > 50 MB) de `cozinha` para `farmacia` usando o botão de anexo.
-- [ ] **Esperado:** Progresso exibido corretamente, arquivos recebidos íntegros (mesmo tamanho/conteúdo).
+### 4. File sending (small and large)
+- [ ] Send a small file (e.g. `.txt` or `.png` < 1 MB) from `farmacia` to `cozinha` using drag and drop.
+- [ ] Send a large file (e.g. `.zip` or `.pdf` > 50 MB) from `cozinha` to `farmacia` using the attachment button.
+- [ ] **Expected:** Progress shown correctly, files received intact (same size/content).
 
-### 5. Máquina offline → fila → entrega ao religar
-- [ ] Fechar o PontoLAN (ou desconectar a rede) em `cozinha`.
-- [ ] Em `farmacia`, enviar 3 mensagens de texto para `cozinha`.
-- [ ] **Esperado (offline):** As 3 mensagens ficam marcadas na fila de saída.
-- [ ] Reabrir o PontoLAN (ou reconectar a rede) em `cozinha`.
-- [ ] **Esperado (online):** As 3 mensagens são entregues automaticamente em ordem e o status atualiza para enviado/entregue.
+### 5. Offline machine → queue → delivery on reconnect
+- [ ] Close PontoLAN (or disconnect the network) on `cozinha`.
+- [ ] On `farmacia`, send 3 text messages to `cozinha`.
+- [ ] **Expected (offline):** All 3 messages are marked in the outbox queue.
+- [ ] Reopen PontoLAN (or reconnect the network) on `cozinha`.
+- [ ] **Expected (online):** All 3 messages are delivered automatically in order and the status updates to sent/delivered.
 
-### 6. Reinício do app com histórico preservado
-- [ ] Fechar completamente o PontoLAN em `farmacia` e `manutenção`.
-- [ ] Reabrir o aplicativo nas duas máquinas.
-- [ ] **Esperado:** Todo o histórico de mensagens anteriores e a Agenda de IPs continuam salvos.
+### 6. App restart with history preserved
+- [ ] Fully close PontoLAN on `farmacia` and `manutencao`.
+- [ ] Reopen the app on both machines.
+- [ ] **Expected:** All previous message history and the IP Address Book are still saved.
 
-### 7. IP errado na agenda
-- [ ] Em `farmacia`, alterar temporariamente o IP de `cozinha` para um IP inexistente (ex.: `192.168.1.250`).
-- [ ] Tentar enviar mensagem.
-- [ ] **Esperado:** A máquina aparece como offline/inalcançável e a mensagem vai para a fila (sem travar o app). Ao corrigir para `192.168.1.70`, a conexão e entrega voltam ao normal.
+### 7. Wrong IP in the address book
+- [ ] On `farmacia`, temporarily change `cozinha`'s IP to a nonexistent IP (e.g. `192.168.1.250`).
+- [ ] Try to send a message.
+- [ ] **Expected:** The machine shows as offline/unreachable and the message goes to the queue (without freezing the app). After fixing it to `192.168.1.70`, connection and delivery return to normal.
 
-### 8. Firewall fechado
-- [ ] Bloquear temporariamente a porta `47800/TCP` em `manutenção`.
-- [ ] Tentar enviar mensagem de `farmacia` para `manutenção`.
-- [ ] **Esperado:** Falha de conexão tratada com feedback claro (sem crash), mensagem enfileirada até a porta ser liberada novamente.
+### 8. Firewall closed
+- [ ] Temporarily block port `47800/TCP` on `manutencao`.
+- [ ] Try to send a message from `farmacia` to `manutencao`.
+- [ ] **Expected:** Connection failure handled with clear feedback (no crash), message queued until the port is open again.
 
-### 9. Fingerprint alterado (alerta de segurança TOFU)
-- [ ] Limpar/resetar a identidade criptográfica em `cozinha` (ou simular outro host no mesmo IP `192.168.1.70`).
-- [ ] Em `farmacia`, tentar se comunicar com `cozinha`.
-- [ ] **Esperado:** O PontoLAN exibe um **alerta de segurança** informando que a fingerprint da máquina mudou, bloqueando o envio automático até confirmação explícita do usuário.
-
+### 9. Fingerprint changed (TOFU security alert)
+- [ ] Clear/reset the cryptographic identity on `cozinha` (or simulate another host on the same IP `192.168.1.70`).
+- [ ] On `farmacia`, try to communicate with `cozinha`.
+- [ ] **Expected:** PontoLAN displays a **security alert** stating that the machine's fingerprint changed, blocking automatic sending until explicit user confirmation.

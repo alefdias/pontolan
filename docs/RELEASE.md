@@ -1,49 +1,49 @@
-# Guia de Release — PontoLAN
+# Release Guide — PontoLAN
 
-O PontoLAN é distribuído sob a licença **AGPL-3.0-or-later**. O código-fonte
-correspondente fica em https://github.com/alefdias/pontolan.
+PontoLAN is distributed under the **AGPL-3.0-or-later** license. The corresponding
+source code is at https://github.com/alefdias/pontolan.
 
-## Versionamento (SemVer)
-O projeto segue `MAJOR.MINOR.PATCH` (ex.: `0.9.20`):
-- `PATCH`: correções sem quebrar compatibilidade.
-- `MINOR`: novos recursos compatíveis.
-- `MAJOR`: mudanças incompatíveis de protocolo ou dados.
+## Versioning (SemVer)
+The project follows `MAJOR.MINOR.PATCH` (e.g. `0.9.20`):
+- `PATCH`: non-breaking fixes.
+- `MINOR`: new backwards-compatible features.
+- `MAJOR`: incompatible protocol or data changes.
 
-## Checklist Antes de Publicar
-- [ ] Build limpo (`npm run tauri build`) sem erros nem avisos críticos.
-- [ ] Testes JS (`npm test`) e Rust (`cargo test --manifest-path src-tauri/Cargo.toml`) passando.
-- [ ] Teste manual em pelo menos **2 máquinas** na rede local (texto + arquivo).
-- [ ] `CHANGELOG.md` e `docs/CHANGELOG.md` atualizados com a data e as mudanças da versão.
-- [ ] Versão alinhada em `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` e `installer/pontolan.iss` (`MyAppVersion`).
-- [ ] Textos legais em `legal/` revisados e `legal/termos-e-privacidade-instalador.txt` regenerado (UTF-8 **sem BOM** + CRLF; o NSIS adiciona o BOM e o WiX converte o texto em RTF cp1252).
-- [ ] Checksums (`SHA256SUMS.txt`) gerados e conferidos.
+## Pre-Release Checklist
+- [ ] Clean build (`npm run tauri build`) with no errors or critical warnings.
+- [ ] JS tests (`npm test`) and Rust tests (`cargo test --manifest-path src-tauri/Cargo.toml`) passing.
+- [ ] Manual test on at least **2 machines** on the local network (text + file).
+- [ ] `CHANGELOG.md` and `docs/CHANGELOG.md` updated with the version date and changes.
+- [ ] Version aligned in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` and `installer/pontolan.iss` (`MyAppVersion`).
+- [ ] Legal texts in `legal/` reviewed and `legal/termos-e-privacidade-instalador.txt` regenerated (UTF-8 **without BOM** + CRLF; NSIS adds the BOM and WiX converts the text to cp1252 RTF).
+- [ ] Checksums (`SHA256SUMS.txt`) generated and verified.
 
-## Termos e idiomas do instalador
-- O app exibe Termos de Uso + Política de Privacidade no primeiro uso e só libera o
-  aceite depois de o usuário rolar o texto até o fim e marcar a caixa.
-- O instalador Inno Setup (`installer/pontolan.iss`) traz a mesma página obrigatória,
-  em `pt-BR`, `English` e `Español`, com seletor de idioma (`ShowLanguageDialog=auto`).
-- O instalador NSIS/MSI usa `legal/termos-e-privacidade-instalador.txt` como
-  `bundle.licenseFile` e aceita os idiomas `PortugueseBR`, `English` e `Spanish`
-  (`pt-BR`, `en-US`, `es-ES` no MSI).
+## Installer terms and languages
+- The app displays the Terms of Use + Privacy Policy on first use and only enables
+  acceptance after the user scrolls the text to the end and checks the box.
+- The Inno Setup installer (`installer/pontolan.iss`) includes the same mandatory page,
+  in `pt-BR`, `English` and `Español`, with a language selector (`ShowLanguageDialog=auto`).
+- The NSIS/MSI installer uses `legal/termos-e-privacidade-instalador.txt` as
+  `bundle.licenseFile` and accepts the languages `PortugueseBR`, `English` and `Spanish`
+  (`pt-BR`, `en-US`, `es-ES` in the MSI).
 
-## Como Gerar o `.exe` e o Instalador
-1. No Windows, compile o aplicativo:
+## How to Build the `.exe` and the Installer
+1. On Windows, build the application:
    ```powershell
    npm run tauri build
    ```
-2. Gere o instalador com Inno Setup 6:
+2. Build the installer with Inno Setup 6:
    ```powershell
    iscc installer\pontolan.iss
    ```
-   Saída: `dist-installer\PontoLAN-Setup-<versao>.exe`.
+   Output: `dist-installer\PontoLAN-Setup-<version>.exe`.
 
-## Onde Guardar os Artifacts
-- No GitHub Actions, os arquivos ficam no artifact `pontolan-windows`
-  (`PontoLAN-Setup-*.exe`, `*.msi`, `*-setup.exe` do NSIS, `SHA256SUMS.txt` e `latest.json`).
-- Para distribuição interna, guarde uma cópia da pasta `dist-installer/` em servidor de arquivos interno ou pendrive de manutenção.
+## Where to Store the Artifacts
+- On GitHub Actions, files are in the `pontolan-windows` artifact
+  (`PontoLAN-Setup-*.exe`, `*.msi`, NSIS `*-setup.exe`, `SHA256SUMS.txt` and `latest.json`).
+- For internal distribution, keep a copy of the `dist-installer/` folder on an internal file server or maintenance USB drive.
 
-## Como Voltar Atrás (Rollback)
-1. Feche o PontoLAN na máquina afetada.
-2. Execute o instalador da versão anterior (`PontoLAN-Setup-<versao-anterior>.exe`).
-3. O histórico local e a Agenda de IPs são preservados.
+## How to Roll Back
+1. Close PontoLAN on the affected machine.
+2. Run the installer for the previous version (`PontoLAN-Setup-<previous-version>.exe`).
+3. Local history and the IP Address Book are preserved.

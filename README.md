@@ -1,291 +1,292 @@
 # PontoLAN
 
-[![Licença: AGPL-3.0-or-later](https://img.shields.io/badge/licen%C3%A7a-AGPL--3.0--or--later-blue.svg)](LICENSE)
-[![Versão](https://img.shields.io/badge/vers%C3%A3o-0.9.20-informational.svg)](https://github.com/alefdias/pontolan/releases)
-[![Build Windows](https://github.com/alefdias/pontolan/actions/workflows/build-windows.yml/badge.svg)](https://github.com/alefdias/pontolan/actions/workflows/build-windows.yml)
-[![Plataformas](https://img.shields.io/badge/plataformas-Windows%20%7C%20Linux-lightgrey.svg)](#requisitos)
-[![Idiomas](https://img.shields.io/badge/idiomas-pt--BR%20%7C%20English%20%7C%20Espa%C3%B1ol-success.svg)](#recursos)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.9.20-informational.svg)](https://github.com/alefdias/pontolan/releases)
+[![Windows Build](https://github.com/alefdias/pontolan/actions/workflows/build-windows.yml/badge.svg)](https://github.com/alefdias/pontolan/actions/workflows/build-windows.yml)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-lightgrey.svg)](#requirements)
+[![Languages](https://img.shields.io/badge/languages-pt--BR%20%7C%20English%20%7C%20Espa%C3%B1ol-success.svg)](#features)
 
-**Português** | [English](README.en.md)
+**English** | [Português](README.pt-BR.md)
 
-Chat **ponto a ponto** para a rede local. Sem conta, sem senha, sem servidor e sem nuvem:
-os computadores conversam **direto entre si**, pela porta **47800/TCP**.
+Peer-to-peer chat for the **local network**. No account, no password, no server and no
+cloud: computers talk **directly to each other** over port **47800/TCP**.
 
-Feito para redes cabeadas com IP fixo — farmácia, oficina, cozinha, escritório — onde
-todo mundo só precisa falar com as máquinas do lado.
+Built for wired LANs with fixed IPs — pharmacy, workshop, kitchen, office — where all
+machines need is to talk to the computer next door.
 
-> ⭐ **Gostou do PontoLAN?** Deixe uma estrela no GitHub e compartilhe com quem precisa
-> de um chat privado na rede local. Isso ajuda o projeto a aparecer para mais pessoas.
+> ⭐ **Enjoying PontoLAN?** Star the repo on GitHub and share it with anyone who needs a
+> private chat on their local network. It helps the project reach more people.
 
-## Telas do aplicativo
+## Screenshots
 
-Os prints abaixo são reais, capturados do aplicativo em execução (tema claro, pt-BR) pelo
-script [`scripts/capture_screenshots.py`](scripts/capture_screenshots.py). Para regerar:
+These are real screenshots captured from the running app (light theme, pt-BR) by
+[`scripts/capture_screenshots.py`](scripts/capture_screenshots.py). To regenerate:
 
 ```bash
 npm run build
 python3 scripts/capture_screenshots.py
 ```
 
-### Termos de Uso e Política de Privacidade
+### Terms of Use and Privacy Policy
 
-Exibidos no primeiro uso (e no instalador) nos três idiomas. O aceite só é liberado depois
-de rolar o texto até o fim.
+Shown on first use (and in the installer) in all three languages. Acceptance is only
+enabled after scrolling the text to the end.
 
-![Termos de Uso e Política de Privacidade — início do texto](docs/screenshots/01-termos.png)
+![Terms of Use and Privacy Policy — top of the document](docs/screenshots/01-termos.png)
 
-*Início do documento: o status de rolagem indica que ainda falta ler e o aceite fica bloqueado.*
+*Top of the document: the scroll status shows there is still text to read and acceptance stays locked.*
 
-![Termos de Uso e Política de Privacidade — fim do texto com aceite liberado](docs/screenshots/02-termos-fim.png)
+![Terms of Use and Privacy Policy — end of the document with acceptance enabled](docs/screenshots/02-termos-fim.png)
 
-*Fim do documento: status verde, caixa de aceite marcada e botão de aceite habilitado.*
+*End of the document: green status, acceptance box checked and accept button enabled.*
 
-### Primeiro uso e conversas
+### First run and conversations
 
-![Tela de boas-vindas do PontoLAN](docs/screenshots/03-onboarding.png)
+![PontoLAN welcome screen](docs/screenshots/03-onboarding.png)
 
-*Onboarding: criar o perfil desta máquina ou importar um backup JSON da agenda e contatos.*
+*Onboarding: create this machine's profile or import a JSON backup of the address book and contacts.*
 
-![Conversa com a farmácia aberta](docs/screenshots/04-conversas.png)
+![Conversation with the pharmacy open](docs/screenshots/04-conversas.png)
 
-*Conversa com histórico, bolhas enviadas/recebidas, arquivo PDF com progresso e status de leitura.*
+*Conversation with history, sent/received bubbles, PDF file with progress and read status.*
 
-### Agenda, chamadas e busca
+### Address book, calls and search
 
-![Agenda de IPs com diagnóstico de latência](docs/screenshots/05-agenda.png)
+![IP address book with latency diagnostics](docs/screenshots/05-agenda.png)
 
-*Agenda de computadores: nome, IP, MAC, estado online e teste de diagnóstico com latência.*
+*Address book: name, IP, MAC, online state and diagnostics test with latency.*
 
-![Histórico de chamadas com chamadas perdidas](docs/screenshots/06-chamadas.png)
+![Call history with missed calls](docs/screenshots/06-chamadas.png)
 
-*Histórico de chamadas de voz e vídeo, com filtro de não atendidas e ações para ligar ou abrir a conversa.*
+*Voice and video call history, with missed-call filter and actions to call or open the chat.*
 
-![Busca no histórico de todas as conversas](docs/screenshots/07-busca.png)
+![Search across conversation history](docs/screenshots/07-busca.png)
 
-*Busca global (`Ctrl+K`): procura em todas as conversas, não só na conversa aberta.*
+*Global search (`Ctrl+K`): searches every conversation, not only the open one.*
 
-### Configurações
+### Settings
 
-![Configurações — aba Conta](docs/screenshots/08-ajustes-conta.png)
+![Settings — Account tab](docs/screenshots/08-ajustes-conta.png)
 
-*Conta: nome desta máquina, foto de perfil, fingerprint da identidade, tema e cor de destaque.*
+*Account: machine name, profile photo, identity fingerprint, theme and accent color.*
 
-![Configurações — aba Privacidade e Rede](docs/screenshots/09-ajustes-privacidade.png)
+![Settings — Privacy and Network tab](docs/screenshots/09-ajustes-privacidade.png)
 
-*Privacidade e Rede: modo invisível, resposta automática, senha de acesso remoto, proteção antivírus e porta de escuta.*
+*Privacy and Network: invisible mode, auto-reply, remote access password, antivirus protection and listening port.*
 
-![Configurações — aba Sistema](docs/screenshots/10-ajustes-sistema.png)
+![Settings — System tab](docs/screenshots/10-ajustes-sistema.png)
 
-*Sistema: seletor de idioma (pt-BR, English, Español), versão 0.9.20, Termos de Uso/Política de Privacidade e licença AGPL-3.0-or-later com link do código-fonte.*
+*System: language selector (pt-BR, English, Español), version 0.9.20, Terms of Use/Privacy Policy and AGPL-3.0-or-later license with source link.*
 
-### Rede, grupos, avisos e notas
+### Network, groups, broadcasts and notes
 
-![Descobrir na rede e buscar por IP](docs/screenshots/11-descobrir.png)
+![Discover on the network and search by IP](docs/screenshots/11-descobrir.png)
 
-*Descoberta na rede local (mDNS) e busca de computador por IP.*
+*Local network discovery (mDNS) and computer lookup by IP.*
 
-![Grupos de chat (salas) na LAN](docs/screenshots/12-grupos.png)
+![Chat groups (rooms) on the LAN](docs/screenshots/12-grupos.png)
 
-*Grupos de chat: abas por sala, mensagens de vários participantes e envio para o grupo.*
+*Chat groups: room tabs, messages from several participants and group sending.*
 
-![Aviso Geral (Broadcast) com confirmação de leitura](docs/screenshots/13-broadcast.png)
+![Broadcast with read confirmation](docs/screenshots/13-broadcast.png)
 
-*Aviso Geral: seleção de destinatários, envio em massa e confirmação de quem já leu.*
+*Broadcast: recipient selection, bulk sending and confirmation of who has read it.*
 
-![Notas e lembretes](docs/screenshots/14-notas.png)
+![Notes and reminders](docs/screenshots/14-notas.png)
 
-*Notas salvas e lembretes locais para não perder o fio da rotina.*
+*Local notes and reminders so you don't lose track of the daily routine.*
 
-### Chamada e efeitos
+### Calls and effects
 
-![Chamada de vídeo recebida](docs/screenshots/15-chamada.png)
+![Incoming video call](docs/screenshots/15-chamada.png)
 
-*Chamada de vídeo recebida na LAN, com opções de atender ou recusar.*
+*Incoming video call on the LAN, with accept or decline options.*
 
-![Galeria de efeitos pixel](docs/screenshots/16-efeitos.png)
+![Pixel effects gallery](docs/screenshots/16-efeitos.png)
 
-*Efeitos pixel locais (`pixelfx`, MIT) com busca em português e envio para a conversa.*
+*Local pixel effects (`pixelfx`, MIT) with Portuguese search and send to conversation.*
 
-## Recursos
+## Features
 
-- Mensagens de texto com histórico local e **fila para quem está offline**
-- Mensagens de **voz** (áudio) e envio de **arquivos e pastas inteiras** (a pasta vira um `.zip`) com SHA-256 e progresso — áudios e arquivos também ficam pendentes e saem sozinhos quando o destinatário conectar
-- Chamadas de **voz e vídeo** P2P na LAN (WebRTC direto, sem STUN/TURN) e **chamada em grupo**
-- **Histórico de chamadas** com contador de chamadas não atendidas
-- **Busca no histórico** de todas as conversas (`Ctrl+K`)
-- **Status de presença** por máquina (disponível, ocupado, ausente, não perturbe)
-- **Grupos (salas)**, **Aviso Geral (Broadcast)** com confirmação de leitura e **Notas & Lembretes**
-- **Acesso remoto** assistido entre máquinas, com aceite do outro lado
-- **Efeitos pixel** locais (`pixelfx`, licença MIT) para enviar animações na conversa
-- **Wake-on-LAN**: liga uma máquina desligada pelo MAC cadastrado na agenda
-- **Atualização automática** pelo GitHub Releases (sem baixar instalador na mão)
-- Agenda local de computadores por nome (`farmacia`, `manutencao`, `cozinha`)
-- Descoberta automática por mDNS (conveniência; a agenda é o caminho principal)
-- Interface em **português (pt-BR), English e Español** com troca imediata nas Configurações
-- Temas claro e escuro, com acento azul `#2563eb` por padrão
+- Text messages with local history and an **offline queue**
+- **Voice messages** and **file/folder sending** (folders are zipped) with SHA-256 and progress — pending audio and files are delivered automatically when the recipient reconnects
+- **Voice and video calls** P2P over the LAN (direct WebRTC, no STUN/TURN) and **group calls**
+- **Call history** with missed-call counter
+- **Conversation history search** across all chats (`Ctrl+K`)
+- Per-machine **presence status** (available, busy, away, do not disturb)
+- **Groups (rooms)**, **Broadcast** with read confirmation, and **Notes & Reminders**
+- Assisted **remote access** between machines, with consent on the other side
+- Local **pixel effects** (`pixelfx`, MIT license) to send animations in the conversation
+- **Wake-on-LAN**: power on a sleeping machine using the MAC address stored in the address book
+- **Automatic updates** through GitHub Releases (no manual installer download)
+- Local address book of computers by name (`farmacia`, `manutencao`, `cozinha`)
+- Automatic mDNS discovery (convenience; the address book is the main path)
+- **Portuguese (pt-BR), English and Spanish** interface with instant switching in Settings
+- Light and dark themes, blue accent `#2563eb` by default
 
-## Como funciona
+## How it works
 
-| Item | Valor |
+| Item | Value |
 | --- | --- |
-| Protocolo | WebSocket sobre TCP |
-| Porta | `47800/TCP` (fixa) |
-| Descoberta | agenda de IPs + mDNS `_pontolan._tcp.local.` |
-| Identidade | Ed25519 (fingerprint por máquina, confiança TOFU) |
-| Sessão | X25519 efêmero + HKDF-SHA256 |
-| Cifra | ChaCha20-Poly1305, nonce novo a cada frame |
-| Banco | SQLite local (`rusqlite`, WAL) |
-| Chamadas | WebRTC direto, candidatos de host apenas |
+| Protocol | WebSocket over TCP |
+| Port | `47800/TCP` (fixed) |
+| Discovery | IP address book + mDNS `_pontolan._tcp.local.` |
+| Identity | Ed25519 (per-machine fingerprint, TOFU trust) |
+| Session | Ephemeral X25519 + HKDF-SHA256 |
+| Cipher | ChaCha20-Poly1305, fresh nonce per frame |
+| Database | Local SQLite (`rusqlite`, WAL) |
+| Calls | Direct WebRTC, host candidates only |
 
-Nada sai da rede local. Não existe relay, servidor de sinalização nem telemetria.
+Nothing leaves the local network. There is no relay, signaling server or telemetry.
 
-## Requisitos
+## Requirements
 
-- Windows 10/11 64 bits (alvo principal) ou Linux com WebKitGTK (desenvolvimento)
-- Rede local cabeada, com as máquinas na mesma sub-rede
-- Porta `47800/TCP` liberada em **cada** máquina
-- Relógios das máquinas com diferença menor que **10 minutos**
+- Windows 10/11 64-bit (main target) or Linux with WebKitGTK (development)
+- Wired local network with machines on the same subnet
+- Port `47800/TCP` open on **each** machine
+- Machine clocks within **10 minutes** of each other
 
-## Instalação no Windows (versão 0.9.20)
+## Install on Windows (version 0.9.20)
 
-1. Baixe um dos instaladores do release:
-   - **`PontoLAN-Setup-0.9.20.exe`** (Inno Setup, recomendado) — escolha o idioma
-     (pt-BR, English ou Español) e leia **Termos de Uso e Política de Privacidade** na
-     própria instalação; o aceite só é liberado depois de rolar o texto até o fim.
-   - **`PontoLAN_0.9.20_x64-setup.exe`** (NSIS, usado também pela atualização automática)
-     ou o **`.msi`** para empresas/GPO — ambos com os três idiomas e o texto dos termos.
-2. O instalador copia o app para `C:\Program Files\PontoLAN`, cria atalhos e libera a
-   porta `47800/TCP` e o executável no firewall — **apenas** para redes privadas e de
-   domínio.
-3. Abra o app em cada máquina, uma vez, para gerar a identidade local e aceitar os
-   **Termos de Uso e Política de Privacidade** (também com rolagem obrigatória até o fim).
+1. Download an installer from the release:
+   - **`PontoLAN-Setup-0.9.20.exe`** (Inno Setup, recommended) — choose the language
+     (pt-BR, English or Español) and read the **Terms of Use and Privacy Policy** during
+     installation; acceptance is only enabled after scrolling to the end.
+   - **`PontoLAN_0.9.20_x64-setup.exe`** (NSIS, also used by auto-update) or the **`.msi`**
+     for companies/GPO — both include the three languages and the terms text.
+2. The installer copies the app to `C:\Program Files\PontoLAN`, creates shortcuts and opens
+   port `47800/TCP` and the executable in the firewall — **only** for private and domain
+   networks.
+3. Open the app on each machine once to create the local identity and accept the
+   **Terms of Use and Privacy Policy** (also requires scrolling to the end).
 
-Repita em todas as máquinas. Não há servidor para configurar.
+Repeat on every machine. There is no server to configure.
 
-## Liberar a porta manualmente no Windows
+## Open the port manually on Windows
 
-Se o instalador não puder mexer no firewall (política de domínio, por exemplo), rode em
-um PowerShell **como administrador**:
+If the installer cannot change the firewall (domain policy, for example), run the
+following in a PowerShell **as administrator**:
 
 ```powershell
 netsh advfirewall firewall add rule name="PontoLAN" dir=in action=allow protocol=TCP localport=47800 profile=domain,private
 netsh advfirewall firewall add rule name="PontoLAN (app)" dir=in action=allow program="C:\Program Files\PontoLAN\pontolan.exe" enable=yes profile=domain,private
 ```
 
-Para remover:
+To remove them:
 
 ```powershell
 netsh advfirewall firewall delete rule name="PontoLAN"
 netsh advfirewall firewall delete rule name="PontoLAN (app)"
 ```
 
-## Liberar a porta no Linux
+## Open the port on Linux
 
 ```bash
-npm run firewall        # ou: bash scripts/firewall.sh
+npm run firewall        # or: bash scripts/firewall.sh
 ```
 
-O script detecta `ufw` ou `firewalld`, pede `sudo` e abre apenas a porta `47800/TCP`
-na zona/regra padrão. Veja o conteúdo em [`scripts/firewall.sh`](scripts/firewall.sh).
+The script detects `ufw` or `firewalld`, asks for `sudo` and opens only port `47800/TCP`
+in the default zone/rule. See the contents in [`scripts/firewall.sh`](scripts/firewall.sh).
 
-## Uso
+## Usage
 
-1. Abra **Agenda** e cadastre as máquinas: nome + IP (o MAC é opcional, usado pelo
-   Wake-on-LAN). Exemplo: `farmacia` → `192.168.1.66`.
-2. Clique no computador na lista lateral para conectar.
-3. Escreva e envie. Se o outro lado estiver offline, a mensagem, o áudio ou o arquivo
-   fica **pendente** e é entregue quando ele voltar.
-4. Arraste um arquivo **ou uma pasta** para dentro da conversa para enviar
-   (a pasta é compactada em `.zip` antes de sair).
-5. Use os ícones do topo da conversa para ligar (voz/vídeo), abrir acesso remoto,
-   notas e lembretes, galeria de arquivos, busca na conversa ou **Efeitos pixel**.
-6. `Ctrl+K` busca em todo o histórico; o ícone 📞 abre o histórico de chamadas; o `+`
-   ao lado de "Conversas" abre **Descobrir na rede**, **Grupos**, **Aviso Geral** e
-   **Notas & Lembretes**.
-7. Em **Ajustes → Sistema** troque o idioma (pt-BR, English, Español) e consulte os
-   **Termos de Uso e Política de Privacidade** a qualquer momento.
+1. Open **Address book** and register the machines: name + IP (MAC is optional, used by
+   Wake-on-LAN). Example: `farmacia` → `192.168.1.66`.
+2. Click the computer in the sidebar to connect.
+3. Type and send. If the other side is offline, the message, audio or file stays
+   **pending** and is delivered when it comes back.
+4. Drag a file **or a folder** into the conversation to send it
+   (the folder is zipped before sending).
+5. Use the icons at the top of the conversation to call (voice/video), open remote access,
+   notes and reminders, file gallery, conversation search or **Pixel effects**.
+6. `Ctrl+K` searches the entire history; the 📞 icon opens call history; the `+`
+   next to "Conversations" opens **Discover on network**, **Groups**, **Broadcast** and
+   **Notes & Reminders**.
+7. In **Settings → System**, change the language (pt-BR, English, Español) and check the
+   **Terms of Use and Privacy Policy** at any time.
 
-Detalhes em [`docs/MANUAL.md`](docs/MANUAL.md) e [`docs/GUIA-RAPIDO.md`](docs/GUIA-RAPIDO.md).
-Problemas? [`docs/SOLUCAO-PROBLEMAS.md`](docs/SOLUCAO-PROBLEMAS.md).
+Details in [`docs/MANUAL.md`](docs/MANUAL.md) and [`docs/GUIA-RAPIDO.md`](docs/GUIA-RAPIDO.md).
+Trouble? [`docs/SOLUCAO-PROBLEMAS.md`](docs/SOLUCAO-PROBLEMAS.md).
 
-## Onde ficam os dados
+## Where data is stored
 
-| O quê | Onde (Windows) | Onde (Linux) |
+| What | Where (Windows) | Where (Linux) |
 | --- | --- | --- |
-| Identidade e banco | `%APPDATA%\pontolan\` | `~/.config/pontolan/` |
-| Áudios (mensagens de voz) | `%APPDATA%\pontolan\sistema\` | `~/.config/pontolan/sistema/` |
-| Arquivos recebidos | `Downloads\<contato>\` | `~/Downloads/<contato>/` |
-| Exportações | `Downloads\exportacoes\` | `~/Downloads/exportacoes/` |
+| Identity and database | `%APPDATA%\pontolan\` | `~/.config/pontolan/` |
+| Audio (voice messages) | `%APPDATA%\pontolan\sistema\` | `~/.config/pontolan/sistema/` |
+| Received files | `Downloads\<contact>\` | `~/Downloads/<contact>/` |
+| Exports | `Downloads\exportacoes\` | `~/Downloads/exportacoes/` |
 
-Áudios antigos que estavam em `Downloads` ou na pasta temporária são movidos
-automaticamente para `sistema` ao abrir o app, e o histórico é atualizado.
+Old audio files that were in `Downloads` or the temporary folder are moved
+automatically to `sistema` when the app opens, and the history is updated.
 
-Apagar a pasta de dados **destrói a identidade**: a outra máquina vai avisar que o
-fingerprint mudou. Confirme por outro canal antes de continuar.
+Deleting the data folder **destroys the identity**: the other machine will warn that the
+fingerprint changed. Confirm through another channel before continuing.
 
-## Desenvolvimento
+## Development
 
 ```bash
 npm install
-npm run dev            # só o frontend (Vite em :1420)
-npm run tauri dev      # app completo (Rust + frontend)
-npm run build          # build do frontend
-npm test               # testes JS (node --test): i18n, termos e licença
+npm run dev            # frontend only (Vite on :1420)
+npm run tauri dev      # full app (Rust + frontend)
+npm run build          # frontend build
+npm test               # JS tests (node --test): i18n, terms and license
 cargo test --manifest-path src-tauri/Cargo.toml
-npm run tauri build    # instalador (nsis + msi) no Windows
+npm run tauri build    # installer (nsis + msi) on Windows
 ```
 
-Estrutura:
+Structure:
 
 ```
-src/                     frontend Svelte 5
-  lib/i18n.js            catálogo de idiomas (pt-BR, en, es)
-  lib/termos.js          regras de aceite e rolagem dos termos
-  lib/components/        telas e modais
-  lib/pixelfx/           efeitos pixel (MIT — veja LICENSE e NOTICE.md)
-src-tauri/src/           núcleo Rust
-  crypto.rs              identidade, handshake, cifra
-  protocol.rs            frames do protocolo
-  net.rs                 conexões, sessões, arquivos, sinalização de chamada
+src/                     Svelte 5 frontend
+  lib/i18n.js            language catalog (pt-BR, en, es)
+  lib/termos.js          terms acceptance and scroll rules
+  lib/components/        screens and modals
+  lib/pixelfx/           pixel effects (MIT — see LICENSE and NOTICE.md)
+src-tauri/src/           Rust core
+  crypto.rs              identity, handshake, cipher
+  protocol.rs            protocol frames
+  net.rs                 connections, sessions, files, call signaling
   store.rs               SQLite
   discovery.rs           mDNS
-  commands.rs            comandos expostos ao frontend
-legal/                   Termos de Uso + Política de Privacidade (pt-BR, en, es)
+  commands.rs            commands exposed to the frontend
+legal/                   Terms of Use + Privacy Policy (pt-BR, en, es)
 installer/               Inno Setup (pontolan.iss)
-scripts/                 firewall.sh e capture_screenshots.py
-docs/                    manual, guia, chamadas, segurança, QA e screenshots/
-design/                  paleta, estilo e telas de referência
-tests/                   testes JS (node --test)
+scripts/                 firewall.sh and capture_screenshots.py
+docs/                    manual, guide, calls, security, QA and screenshots/
+design/                  palette, style and reference screens
+tests/                   JS tests (node --test)
 ```
 
-## Rede grande (50+ máquinas)
+## Large networks (50+ machines)
 
-A agenda foi pensada para redes com dezenas de estações:
+The address book is designed for networks with dozens of stations:
 
-- Cada computador precisa de um **nome único** e de um **IP fixo único**. A Agenda recusa
-  nome repetido e IP já usado por outra entrada — assim não nascem duas conversas para a
-  mesma máquina.
-- A conexão é **sob demanda**: clique no computador e o app conecta. Não há 50 conexões
-  abertas ao mesmo tempo.
-- Acima de 6 conversas aparece um **campo de filtro** na lista lateral, para achar o nome
-  digitando parte dele.
-- A lista de "na rede" (mDNS) é limitada em altura e rola; a agenda também.
+- Each computer needs a **unique name** and a **unique fixed IP**. The address book rejects
+  duplicate names and IPs already used by another entry — so no two conversations are
+  created for the same machine.
+- Connections are **on demand**: click the computer and the app connects. There are no 50
+  open connections at the same time.
+- Above 6 conversations, a **filter field** appears in the sidebar to find a name by
+  typing part of it.
+- The "on the network" (mDNS) list has a limited height and scrolls; the address book does too.
 
-## Atualização automática
+## Automatic update
 
-O app instalado consulta, ao abrir e a cada hora:
+The installed app checks, on startup and every hour:
 
 ```
 https://github.com/alefdias/pontolan/releases/latest/download/latest.json
 ```
 
-Se a versão publicada for maior que a instalada, aparece uma faixa **“Nova versão
-disponível”** e uma notificação nativa do sistema. O download roda em segundo plano, a assinatura minisign do arquivo é
-conferida e o instalador NSIS roda em modo silencioso; o PontoLAN reabre já atualizado.
-Isso é independente da assinatura Authenticode (que reduz o aviso do SmartScreen).
+If the published version is newer than the installed one, a **“New version available”**
+banner and a native system notification appear. The download runs in the background, the
+file's minisign signature is verified and the NSIS installer runs silently; PontoLAN
+reopens already updated. This is independent of the Authenticode signature (which reduces
+the SmartScreen warning).
 
-O `latest.json` é gerado pelo próprio workflow a cada build e publicado no release
-mais recente:
+`latest.json` is generated by the workflow itself on every build and published in the most
+recent release:
 
 ```json
 {
@@ -301,61 +302,62 @@ mais recente:
 }
 ```
 
-Segredos obrigatórios no repositório (Settings → Secrets and variables → Actions):
+Required secrets in the repository (Settings → Secrets and variables → Actions):
 
-| Secret | Valor |
+| Secret | Value |
 | --- | --- |
-| `TAURI_SIGNING_PRIVATE_KEY` | conteúdo do arquivo `~/.tauri/pontolan.key` |
-| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | senha da chave (vazio se a chave não tiver senha) |
-| `WIN_CERT_BASE64` / `WIN_CERT_PASSWORD` | certificado Authenticode (já usado) |
+| `TAURI_SIGNING_PRIVATE_KEY` | contents of the `~/.tauri/pontolan.key` file |
+| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | key password (empty if the key has no password) |
+| `WIN_CERT_BASE64` / `WIN_CERT_PASSWORD` | Authenticode certificate (already in use) |
 
-A chave **pública** já está em `src-tauri/tauri.conf.json` (`plugins.updater.pubkey`).
-Se a chave privada for perdida, os PCs instalados não conseguem mais se atualizar
-sozinhos — só reinstalando. Se ela vazar, alguém pode publicar uma atualização
-maliciosa: gere um par novo e reinstale as máquinas.
+The **public** key is already in `src-tauri/tauri.conf.json` (`plugins.updater.pubkey`).
+If the private key is lost, installed PCs can no longer update themselves — only by
+reinstalling. If it leaks, someone can publish a malicious update: generate a new key pair
+and reinstall the machines.
 
-> Só funciona com o app **instalado** (não no `.exe` solto) e com internet. O updater
-> baixa o instalador NSIS do Tauri; o instalador Inno Setup continua no release para
-> quem prefere instalar manualmente.
+> Only works with the app **installed** (not the standalone `.exe`) and with internet
+> access. The updater downloads Tauri's NSIS installer; the Inno Setup installer remains in
+> the release for those who prefer to install manually.
 
-## Publicar uma versão
+## Publishing a release
 
-O workflow **Build Windows** roda a cada push em `main` e publica os arquivos como
-artifact. Para publicar um **Release** com download público e auto-update:
+The **Build Windows** workflow runs on every push to `main` and publishes the files as an
+artifact. To publish a **Release** with a public download and auto-update:
 
 ```bash
-# 1. suba a versão em package.json, src-tauri/tauri.conf.json,
-#    src-tauri/Cargo.toml, src-tauri/Cargo.lock e installer/pontolan.iss
-# 2. atualize CHANGELOG.md
+# 1. bump the version in package.json, src-tauri/tauri.conf.json,
+#    src-tauri/Cargo.toml, src-tauri/Cargo.lock and installer/pontolan.iss
+# 2. update CHANGELOG.md
 git add -A && git commit -m "chore: PontoLAN X.Y.Z"
 git push origin main
 ```
 
-Em cada push o workflow compila, roda os testes (`npm test` e `cargo test`), assina o
-executável e o instalador, gera o Inno Setup, o instalador NSIS (usado pelo auto-update),
-o `latest.json` e o `SHA256SUMS.txt`, e publica tudo em **Releases**. A tag sai da versão
-do `tauri.conf.json` (`v0.9.20`), então **basta subir a versão** para o auto-update
-enxergar a nova build. Se o release já existir, os anexos são substituídos.
+On each push the workflow builds, runs the tests (`npm test` and `cargo test`), signs the
+executable and the installer, generates the Inno Setup installer, the NSIS installer (used
+by auto-update), `latest.json` and `SHA256SUMS.txt`, and publishes everything to
+**Releases**. The tag comes from the version in `tauri.conf.json` (`v0.9.20`), so **just
+bumping the version** is enough for auto-update to see the new build. If the release
+already exists, the attachments are replaced.
 
-## Limites conhecidos
+## Known limitations
 
-- Não funciona pela internet, entre redes diferentes ou atrás de NAT.
-- Redes com isolamento de cliente (Wi-Fi de visitantes, hotel) bloqueiam a conexão.
-- Uma conexão por máquina: se duas forem abertas ao mesmo tempo, uma vence a disputa.
-- Sem criptografia de histórico em repouso — o banco é local, protegido pelas permissões
-  do sistema operacional.
+- Does not work over the internet, between different networks, or behind NAT.
+- Networks with client isolation (guest Wi-Fi, hotel) block the connection.
+- One connection per machine: if two are opened at the same time, one wins the race.
+- No at-rest history encryption — the database is local, protected by operating system
+  permissions.
 
-## Licença e termos
+## License and terms
 
-O PontoLAN é software livre sob a licença **AGPL-3.0-or-later** (texto integral em
-[`LICENSE`](LICENSE)). O código-fonte correspondente está disponível em
-**https://github.com/alefdias/pontolan** — inclusive para quem recebeu apenas o instalador,
-conforme a oferta descrita nos **Termos de Uso e Política de Privacidade**.
+PontoLAN is free software under the **AGPL-3.0-or-later** license (full text in
+[`LICENSE`](LICENSE)). The corresponding source code is available at
+**https://github.com/alefdias/pontolan** — including for anyone who received only the
+installer, as described in the Terms of Use and Privacy Policy.
 
-- **Termos de Uso e Política de Privacidade** (pt-BR, English, Español) em [`legal/`](legal/),
-  exibidos no primeiro uso do app, no instalador e reabríveis em **Ajustes → Sistema**.
-- Os **Termos de Uso** não restringem os direitos garantidos pela AGPL-3.0-or-later:
-  uso comercial, modificação e redistribuição continuam permitidos nos termos da licença.
-- Efeitos pixel de terceiros: [`src/lib/pixelfx/`](src/lib/pixelfx/) mantém os avisos
-  originais da licença **MIT** em `LICENSE` e `NOTICE.md`.
-- Falhas de segurança: consulte [`SECURITY.md`](SECURITY.md) para o canal de relato.
+- **Terms of Use and Privacy Policy** (pt-BR, English, Español) in [`legal/`](legal/),
+  shown on first run, in the installer and available again in **Settings → System**.
+- The **Terms of Use** do not restrict the rights granted by AGPL-3.0-or-later:
+  commercial use, modification and redistribution remain allowed under the license terms.
+- Third-party pixel effects: [`src/lib/pixelfx/`](src/lib/pixelfx/) keeps the original
+  **MIT** license notices in `LICENSE` and `NOTICE.md`.
+- Security reports: see [`SECURITY.md`](SECURITY.md) for the reporting channel.

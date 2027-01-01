@@ -1,10 +1,10 @@
-﻿PontoLAN — Próximos Passos
+﻿PontoLAN — Next Steps
 
-A instalação do PontoLAN foi concluída com sucesso!
+PontoLAN installation completed successfully!
 
-Primeira execução:
-1. Ao abrir o aplicativo pela primeira vez, leia os Termos de Uso e a Política de Privacidade até o fim, aceite e defina o nome desta máquina (exemplo: farmacia, manutenção ou cozinha).
-2. Abra a Agenda de IPs no painel lateral e cadastre os outros computadores da rede local.
-3. A porta 47800/TCP e o aplicativo já foram liberados no Firewall do Windows automaticamente.
+First run:
+1. When opening the application for the first time, read the Terms of Use and Privacy Policy to the end, accept them and set the name of this machine (for example: farmacia, manutencao or cozinha).
+2. Open the IP Address Book in the sidebar and register the other computers on the local network.
+3. Port 47800/TCP and the application have already been allowed in Windows Firewall automatically.
 
-Obrigado por usar o PontoLAN!
+Thank you for using PontoLAN!

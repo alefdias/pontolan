@@ -1,97 +1,97 @@
-# Manual do Usuário — PontoLAN
+# User Manual — PontoLAN
 
-O **PontoLAN** é um aplicativo de mensagens e envio de arquivos para rede local (LAN), **sem contas, sem senhas e sem servidor central**. As máquinas conversam diretamente entre si pela porta **47800/TCP**.
-
----
-
-## 1. Instalação
-
-### Windows (principal)
-1. Execute o instalador do **PontoLAN** (`.exe`).
-2. Siga as etapas na tela. O instalador copia o aplicativo para `Arquivos de Programas\PontoLAN`, cria atalhos no Menu Iniciar e na Área de Trabalho e libera automaticamente a porta **47800/TCP** no Firewall do Windows.
-3. Ao final, marque a opção para iniciar o **PontoLAN**.
-
-### Linux (observação)
-No Linux (como Fedora, Ubuntu ou Debian), o aplicativo pode ser executado a partir do binário compilado para Linux ou pacote local, mas **você precisa liberar manualmente a porta 47800/TCP** no firewall (veja a seção 6).
+**PontoLAN** is a messaging and file transfer app for a local area network (LAN), **with no accounts, no passwords and no central server**. Machines talk directly to each other over port **47800/TCP**.
 
 ---
 
-## 2. Primeira execução: definir o nome da máquina
+## 1. Installation
 
-Na primeira vez que abrir o PontoLAN:
-1. Será solicitado um **nome para esta máquina** (por exemplo: `farmacia`, `manutenção` ou `cozinha`).
-2. Esse nome identifica o computador na rede local e aparece para os colegas.
-3. Escolha um nome curto, fácil de digitar e sem ambiguidade.
+### Windows (primary)
+1. Run the **PontoLAN** installer (`.exe`).
+2. Follow the on-screen steps. The installer copies the app to `Program Files\PontoLAN`, creates Start Menu and Desktop shortcuts and automatically opens port **47800/TCP** in Windows Firewall.
+3. On the last screen, check the option to start **PontoLAN**.
+
+### Linux (note)
+On Linux (such as Fedora, Ubuntu or Debian), the app can be run from the compiled Linux binary or a local package, but **you must manually open port 47800/TCP** in the firewall (see section 7).
 
 ---
 
-## 3. Agenda de IPs
+## 2. First run: set the machine name
 
-Em redes cabeadas com IPs fixos, você pode cadastrar os computadores da equipe na **Agenda de IPs** para conectar rapidamente pelo nome.
+The first time you open PontoLAN:
+1. You will be asked for a **name for this machine** (for example: `farmacia`, `manutencao` or `cozinha`).
+2. This name identifies the computer on the local network and appears to your colleagues.
+3. Choose a short, easy-to-type, unambiguous name.
 
-Exemplo real de configuração:
+---
 
-| Nome da máquina | Endereço IP |
+## 3. IP Address Book
+
+On wired networks with fixed IPs, you can register the team's computers in the **IP Address Book** to connect quickly by name.
+
+Real configuration example:
+
+| Machine name | IP address |
 | --- | --- |
 | `farmacia` | `192.168.1.66` |
-| `manutenção` | `192.168.1.68` |
+| `manutencao` | `192.168.1.68` |
 | `cozinha` | `192.168.1.70` |
 
-**Como cadastrar:**
-1. Abra a **Agenda de IPs** no painel lateral.
-2. Clique em **Adicionar contato / máquina**.
-3. Informe o **nome** (ex.: `farmacia`) e o **IP** (ex.: `192.168.1.66`).
-4. Salve. A partir daí, o PontoLAN passa a exibir o status da máquina na lista.
+**How to register:**
+1. Open the **IP Address Book** in the sidebar.
+2. Click **Add contact / machine**.
+3. Enter the **name** (e.g. `farmacia`) and the **IP** (e.g. `192.168.1.66`).
+4. Save. From then on, PontoLAN shows the machine's status in the list.
 
 ---
 
-## 4. Conectar digitando o nome do computador
+## 4. Connect by typing the computer name
 
-1. Na barra de busca ou no campo **Conectar**, digite o nome da máquina cadastrada (ex.: `cozinha`).
-2. Selecione o resultado na lista para abrir a conversa.
-3. Digite sua mensagem e pressione **Enter** para enviar.
+1. In the search bar or the **Connect** field, type the name of a registered machine (e.g. `cozinha`).
+2. Select the result in the list to open the conversation.
+3. Type your message and press **Enter** to send.
 
-> **Dica:** Você também pode clicar diretamente em uma máquina que já esteja na lista da Agenda de IPs.
-
----
-
-## 5. Enviar arquivos
-
-Você pode enviar documentos, imagens, planilhas e outros arquivos diretamente pela rede local:
-
-- **Arrastar e soltar:** arraste o arquivo do Explorador de Arquivos (ou gerenciador de arquivos) e solte dentro da janela da conversa.
-- **Botão de anexo:** clique no ícone de clipe/anexo ao lado da caixa de mensagem, escolha o arquivo e confirme o envio.
-
-O destinatário recebe o arquivo diretamente da sua máquina, sem passar pela internet.
+> **Tip:** You can also click directly on a machine that is already in the IP Address Book list.
 
 ---
 
-## 6. Chamadas de voz e vídeo
+## 5. Sending files
 
-Você pode fazer chamadas de voz ou vídeo diretamente pela rede local (1-para-1):
+You can send documents, images, spreadsheets and other files directly over the local network:
 
-1. Abra a conversa com a máquina que está **online**.
-2. Clique no botão de **telefone** (voz) ou de **câmera** (vídeo) no topo da conversa.
-3. O outro lado recebe o aviso e clica em **Atender** ou **Recusar**.
-4. Durante a chamada, use os controles **Silenciar**, **Desligar câmera** e **Encerrar**.
+- **Drag and drop:** drag the file from File Explorer (or file manager) and drop it inside the conversation window.
+- **Attachment button:** click the paperclip/attachment icon next to the message box, choose the file and confirm sending.
 
-> **Observação:** Na primeira chamada, permita o acesso ao microfone e à câmera quando o Windows solicitar. Veja mais detalhes em [CHAMADAS.md](file:///home/alef/PontoLAN/docs/CHAMADAS.md).
+The recipient receives the file directly from your machine, without going through the internet.
 
 ---
 
-## 7. Firewall (porta 47800/TCP)
+## 6. Voice and video calls
 
-Para que outras máquinas consigam enviar mensagens e arquivos para você, a porta **47800/TCP** precisa estar aberta para conexões de entrada.
+You can make voice or video calls directly over the local network (1-to-1):
+
+1. Open the conversation with the machine that is **online**.
+2. Click the **phone** (voice) or **camera** (video) button at the top of the conversation.
+3. The other side receives a notification and clicks **Answer** or **Decline**.
+4. During the call, use the **Mute**, **Turn off camera** and **End** controls.
+
+> **Note:** On the first call, allow microphone and camera access when Windows prompts you. See more details in [CHAMADAS.md](CHAMADAS.md).
+
+---
+
+## 7. Firewall (port 47800/TCP)
+
+For other machines to send you messages and files, port **47800/TCP** must be open for incoming connections.
 
 ### Windows
-O instalador já cria essa regra automaticamente. Caso precise criar manualmente (no **Prompt de Comando** ou **PowerShell** como Administrador):
+The installer already creates this rule automatically. If you need to create it manually (in **Command Prompt** or **PowerShell** as Administrator):
 
 ```bat
 netsh advfirewall firewall add rule name="PontoLAN" dir=in action=allow protocol=TCP localport=47800
 ```
 
 ### Fedora (Linux)
-Execute no terminal:
+Run in the terminal:
 
 ```bash
 sudo firewall-cmd --permanent --add-port=47800/tcp
@@ -100,50 +100,49 @@ sudo firewall-cmd --reload
 
 ---
 
-## 7. Mensagens com a máquina desligada (fila de saída)
+## 8. Messages while the machine is off (outbox queue)
 
-Se você enviar uma mensagem quando o computador de destino estiver desligado ou fora da rede:
-- A mensagem não é perdida: ela entra na **fila de saída** local (marcada como pendente/na fila).
-- Assim que a outra máquina voltar a ficar online na rede, o PontoLAN entrega as mensagens pendentes automaticamente na ordem em que foram enviadas.
-
----
-
-## 8. O que fazer quando um IP muda
-
-Se um computador trocar de endereço IP (por exemplo, de `192.168.1.70` para `192.168.1.75`):
-1. Abra a **Agenda de IPs**.
-2. Edite o cadastro da máquina correspondente e atualize para o novo IP.
-3. Salve a alteração e aguarde alguns segundos para a reconexão.
+If you send a message while the destination computer is off or off the network:
+- The message is not lost: it enters the local **outbox queue** (marked as pending/queued).
+- As soon as the other machine comes back online, PontoLAN delivers the pending messages automatically in the order they were sent.
 
 ---
 
-## 9. Fingerprint e segurança (TOFU)
+## 9. What to do when an IP changes
 
-O PontoLAN usa o modelo **TOFU (Trust On First Use — Confiar no Primeiro Uso)**:
-- Na primeira conexão com uma máquina, o aplicativo registra a **fingerprint** (impressão digital criptográfica) daquele computador.
-- Se em uma conexão futura a fingerprint mudar inesperadamente, o PontoLAN exibe um **alerta de segurança**.
-- **Quando isso acontece?** Pode ser porque o sistema foi reinstalado, os dados do app foram apagados ou outro equipamento assumiu o mesmo IP. Confirme com o colega antes de aceitar a nova fingerprint.
-
----
-
-## 10. Perguntas frequentes (FAQ)
-
-**Preciso de internet para usar o PontoLAN?**
-Não. Ele funciona 100% na rede local (cabo ou Wi-Fi interno).
-
-**Preciso criar conta ou senha?**
-Não. Basta definir o nome da máquina na primeira execução.
-
-**As mensagens ficam salvas se eu fechar o aplicativo?**
-Sim. O histórico local é preservado no computador ao reiniciar o aplicativo.
-
-**Por que uma máquina aparece como offline mesmo ligada?**
-Verifique se o PontoLAN está aberto nela, se o IP na Agenda está correto e se a porta `47800/TCP` está liberada no firewall.
+If a computer changes its IP address (for example, from `192.168.1.70` to `192.168.1.75`):
+1. Open the **IP Address Book**.
+2. Edit the entry for that machine and update it to the new IP.
+3. Save the change and wait a few seconds for reconnection.
 
 ---
 
-## 12. Limitações da versão atual
+## 10. Fingerprint and security (TOFU)
 
-- Funciona **apenas em rede local** (não funciona pela internet).
-- **Sem grupos** (apenas conversas e chamadas individuais 1-para-1 entre máquinas).
+PontoLAN uses the **TOFU (Trust On First Use)** model:
+- On the first connection to a machine, the app records that computer's **fingerprint** (cryptographic fingerprint).
+- If the fingerprint changes unexpectedly on a future connection, PontoLAN displays a **security alert**.
+- **When does this happen?** It may be because the system was reinstalled, the app data was deleted, or another device took over the same IP. Confirm with your colleague before accepting the new fingerprint.
 
+---
+
+## 11. Frequently asked questions (FAQ)
+
+**Do I need internet to use PontoLAN?**
+No. It works 100% on the local network (wired or internal Wi-Fi).
+
+**Do I need to create an account or password?**
+No. Just set the machine name on first run.
+
+**Are messages saved if I close the app?**
+Yes. Local history is preserved on the computer when the app restarts.
+
+**Why does a machine show as offline even though it is on?**
+Check whether PontoLAN is open on it, whether the IP in the Address Book is correct, and whether port `47800/TCP` is open in the firewall.
+
+---
+
+## 12. Current version limitations
+
+- Works **only on the local network** (does not work over the internet).
+- **No groups** (only 1-to-1 conversations and calls between machines).

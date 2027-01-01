@@ -1,40 +1,39 @@
-# Chamadas de Voz e Vídeo — PontoLAN
+# Voice and Video Calls — PontoLAN
 
-O **PontoLAN** permite fazer chamadas de **voz e vídeo** diretamente entre dois computadores da mesma rede local (LAN).
-
----
-
-## Como funciona
-- As duas máquinas conversam **diretamente entre si** via WebRTC P2P (`iceServers: []`).
-- O áudio e o vídeo **não passam por nenhum servidor** e **não são gravados**.
-
-## O que é preciso
-- As duas máquinas devem estar na **mesma rede local** (mesmo roteador ou switch).
-- O **PontoLAN** precisa estar aberto dos dois lados.
-- O contato precisa estar **online**.
+**PontoLAN** lets you make **voice and video** calls directly between two computers on the same local area network (LAN).
 
 ---
 
-## Limites reais
-- **Não funciona pela internet** nem entre redes diferentes (não existe servidor relay).
-- Redes com **isolamento de cliente** (ex.: Wi-Fi de hotel ou rede de visitantes) bloqueiam a chamada.
-- **VPN** e **VLANs separadas** normalmente impedem a conexão direta.
-- Na primeira chamada, é necessário **permitir o uso de microfone e câmera** no aviso do Windows.
-- A qualidade da chamada depende apenas da **rede local** (cabo ou Wi-Fi interno), não da internet.
-- **Não há chamada em grupo** nesta versão (apenas 1-para-1).
+## How it works
+- The two machines talk **directly to each other** via WebRTC P2P (`iceServers: []`).
+- Audio and video **do not pass through any server** and **are not recorded**.
+
+## What you need
+- Both machines must be on the **same local network** (same router or switch).
+- **PontoLAN** must be open on both sides.
+- The contact must be **online**.
 
 ---
 
-## Privacidade
-- Toda a mídia (áudio e vídeo) é cifrada de ponta a ponta pelo próprio WebRTC (**DTLS-SRTP**) entre as duas máquinas.
-- **Nada fica salvo em disco.**
+## Real limits
+- **Does not work over the internet** or between different networks (there is no relay server).
+- Networks with **client isolation** (e.g. hotel Wi-Fi or guest network) block the call.
+- **VPNs** and **separate VLANs** usually prevent a direct connection.
+- On the first call, you must **allow microphone and camera use** in the Windows prompt.
+- Call quality depends only on the **local network** (cable or internal Wi-Fi), not on the internet.
+- **There is no group call** in this version (only 1-to-1).
 
 ---
 
-## Se não houver áudio (Checklist rápido)
-- [ ] **Permissão do Windows:** o microfone está liberado para aplicativos no Windows?
-- [ ] **Mudo:** o botão **Silenciar** está ativado na janela da chamada?
-- [ ] **Dispositivo padrão:** o microfone e o alto-falante corretos estão selecionados como padrão no Windows?
-- [ ] **Firewall:** a regra do **PontoLAN** está ativa para rede privada/domínio?
-- [ ] **Mesma sub-rede:** as duas máquinas estão realmente na mesma rede local (sem VPN)?
+## Privacy
+- All media (audio and video) is end-to-end encrypted by WebRTC itself (**DTLS-SRTP**) between the two machines.
+- **Nothing is saved to disk.**
 
+---
+
+## If there is no audio (Quick checklist)
+- [ ] **Windows permission:** is microphone access allowed for apps in Windows?
+- [ ] **Mute:** is the **Mute** button enabled in the call window?
+- [ ] **Default device:** are the correct microphone and speaker selected as default in Windows?
+- [ ] **Firewall:** is the **PontoLAN** rule active for private/domain networks?
+- [ ] **Same subnet:** are both machines really on the same local network (no VPN)?

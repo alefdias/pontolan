@@ -1,14 +1,14 @@
-﻿PontoLAN — Informações Antes da Instalação
+﻿PontoLAN — Information Before Installation
 
-Bem-vindo ao instalador do PontoLAN!
+Welcome to the PontoLAN installer!
 
-O que é o PontoLAN?
-- Chat, envio de arquivos, chamadas de voz/vídeo e acesso remoto para rede local (LAN), sem contas e sem servidor central.
-- Comunicação direta entre máquinas pela porta 47800/TCP (e WebRTC P2P na LAN).
+What is PontoLAN?
+- Chat, file transfer, voice/video calls and remote access for local area networks (LAN), with no accounts and no central server.
+- Direct communication between machines over port 47800/TCP (and P2P WebRTC on the LAN).
 
-Requisitos e alterações no sistema:
-- Sistema operacional: Windows 10 ou Windows 11 (64 bits).
-- Durante a instalação, o instalador libera o aplicativo no Firewall do Windows apenas para redes privadas e de domínio (nunca para rede pública).
-- É necessário confirmar a elevação de privilégios (UAC) para instalar em Arquivos de Programas e configurar o firewall.
+Requirements and system changes:
+- Operating system: Windows 10 or Windows 11 (64-bit).
+- During installation, the installer allows the application in Windows Firewall only for private and domain networks (never for public networks).
+- Privilege elevation (UAC) must be confirmed to install into Program Files and configure the firewall.
 
-Clique em "Avançar" para continuar. Na etapa de Termos de Uso e Política de Privacidade, role o texto até o fim e marque a caixa de aceite. O PontoLAN é software livre sob AGPL-3.0-or-later; o código-fonte está em https://github.com/alefdias/pontolan.
+Click "Next" to continue. On the Terms of Use and Privacy Policy step, scroll the text to the end and check the acceptance box. PontoLAN is free software under AGPL-3.0-or-later; the source code is at https://github.com/alefdias/pontolan.

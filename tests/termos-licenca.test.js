@@ -169,14 +169,19 @@ test('README documenta licença AGPL, termos e telas do aplicativo', () => {
   const readme = ler('README.md')
   assert.match(readme, /AGPL-3\.0-or-later/)
   assert.match(readme, /https:\/\/github\.com\/alefdias\/pontolan/)
-  assert.match(readme, /Termos de Uso/)
-  assert.match(readme, /Política de Privacidade/)
+  assert.match(readme, /Terms of Use/)
+  assert.match(readme, /Privacy Policy/)
   assert.doesNotMatch(readme, /Uso interno\. Consulte/)
   const prints = [...readme.matchAll(/docs\/screenshots\/([A-Za-z0-9._-]+\.png)/g)].map((m) => m[1])
   assert.ok(prints.length >= 8, `esperava ao menos 8 prints no README, achei ${prints.length}`)
   for (const nome of new Set(prints)) {
     assert.ok(fs.existsSync(path.join(raiz, 'docs/screenshots', nome)), `print ausente: ${nome}`)
   }
+
+  const ptBr = ler('README.pt-BR.md')
+  assert.match(ptBr, /Termos de Uso/)
+  assert.match(ptBr, /Política de Privacidade/)
+  assert.match(ptBr, /\[English\]\(README\.md\)/)
 })
 
 test('workflow e documentação de release refletem três idiomas e termos', () => {

@@ -1,39 +1,38 @@
-# Assinatura de Código — PontoLAN
+# Code Signing — PontoLAN
 
-Este guia explica como funciona a assinatura digital de executáveis no Windows e quais opções existem para o **PontoLAN**.
-
----
-
-## Por que o Windows mostra "Editor desconhecido" (SmartScreen)?
-
-Quando um arquivo `.exe` não possui assinatura digital emitida por uma Autoridade Certificadora (CA) reconhecida pela Microsoft, o **Windows Defender SmartScreen** exibe um aviso de "O Windows protegeu o computador" ou "Editor desconhecido".
-
-- Isso **não** indica vírus ou malware.
-- Indica apenas que o arquivo ainda não tem reputação acumulada nem certificado comercial associado.
-- Em redes locais internas, o usuário pode clicar em **"Mais informações" → "Executar assim mesmo"** para prosseguir.
+This guide explains how digital signing of Windows executables works and what options exist for **PontoLAN**.
 
 ---
 
-## Opções de Certificado
+## Why does Windows show "Unknown publisher" (SmartScreen)?
 
-1. **OV / EV Code Signing (Certificado Comercial)**
-   - Compra anual junto a uma Autoridade Certificadora (ex.: DigiCert, Sectigo, GlobalSign).
-   - Exige token USB físico ou HSM em nuvem.
-   - Reduz (ou elimina, no caso de EV/reputação) os avisos do SmartScreen.
+When a `.exe` file has no digital signature issued by a Certificate Authority (CA) recognized by Microsoft, **Windows Defender SmartScreen** displays a "Windows protected your PC" or "Unknown publisher" warning.
+
+- This does **not** indicate a virus or malware.
+- It only means the file has no accumulated reputation or associated commercial certificate yet.
+- On internal local networks, the user can click **"More info" → "Run anyway"** to proceed.
+
+---
+
+## Certificate Options
+
+1. **OV / EV Code Signing (Commercial Certificate)**
+   - Annual purchase from a Certificate Authority (e.g. DigiCert, Sectigo, GlobalSign).
+   - Requires a physical USB token or cloud HSM.
+   - Reduces (or eliminates, with EV/reputation) SmartScreen warnings.
 
 2. **Azure Trusted Signing**
-   - Serviço de assinatura em nuvem da Microsoft.
-   - Exige cadastro e histórico verificável de empresa/organização.
-   - Integra bem com pipelines de CI/CD.
+   - Microsoft's cloud signing service.
+   - Requires registration and a verifiable company/organization history.
+   - Integrates well with CI/CD pipelines.
 
-3. **Sem Certificado (distribuição interna)**
-   - Viável para uso em rede local controlada (ex.: `farmacia`, `manutenção`, `cozinha`).
-   - Basta orientar quem instala a aceitar o aviso inicial do SmartScreen.
+3. **No Certificate (internal distribution)**
+   - Viable for use on a controlled local network (e.g. `farmacia`, `manutencao`, `cozinha`).
+   - Simply instruct installers to accept the initial SmartScreen warning.
 
 ---
 
-## Regra de Segurança do Repositório
+## Repository Security Rule
 
-- O repositório **nunca** armazena arquivos `.pfx`, chaves privadas nem senhas.
-- Em automações (GitHub Actions), o certificado e a senha devem ficar exclusivamente em **Secrets** (`WIN_CERT_BASE64` e `WIN_CERT_PASSWORD`).
-
+- The repository **never** stores `.pfx` files, private keys or passwords.
+- In automations (GitHub Actions), the certificate and password must live exclusively in **Secrets** (`WIN_CERT_BASE64` and `WIN_CERT_PASSWORD`).

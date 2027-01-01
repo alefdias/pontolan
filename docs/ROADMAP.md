@@ -1,13 +1,12 @@
 # Roadmap — PontoLAN
 
-Planejamento realista de evolução do projeto:
+Realistic project evolution plan:
 
-- **v1.1** — Notificações nativas, alerta sonoro, busca no histórico local e backup/restauração de dados.
-- **v1.2** — Chamadas de voz/vídeo e compartilhamento de tela via WebRTC (sinalização pelo canal existente; risco conhecido: compatibilidade do WebViewGTK no Linux).
-- **v2.0** — Conversas em grupo, transferência de arquivos retomável e comunicação P2P fora da LAN (o que exigiria servidor relay).
+- **v1.1** — Native notifications, sound alert, local history search and data backup/restore.
+- **v1.2** — Voice/video calls and screen sharing via WebRTC (signaling over the existing channel; known risk: WebViewGTK compatibility on Linux).
+- **v2.0** — Group conversations, resumable file transfers and P2P communication outside the LAN (which would require a relay server).
 
-## O que NÃO entra no projeto
-- Contas de usuário ou login.
-- Armazenamento em nuvem.
-- Servidor central de mensagens.
-
+## What does NOT belong in the project
+- User accounts or login.
+- Cloud storage.
+- Central messaging server.

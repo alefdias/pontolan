@@ -1,317 +1,317 @@
 # Changelog
 
-Todas as mudanças notáveis deste projeto serão documentadas neste arquivo.
+All notable changes to this project will be documented in this file.
 
-O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
-e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [0.9.20] - 2026-12-30
 
-### Adicionado
-- Licença do projeto alterada para **AGPL-3.0-or-later** em `LICENSE`, metadados (`package.json`, `Cargo.toml`, `tauri.conf.json`) e artefatos de instalador, com oferta do código-fonte em https://github.com/alefdias/pontolan.
-- Termos de Uso e Política de Privacidade em `pt-BR`, `English` e `Español` (`legal/`), exibidos no primeiro uso do app e no instalador; o aceite só é liberado depois de o usuário rolar o texto até o fim e marcar a caixa, e a versão aceita fica registrada localmente.
-- Página obrigatória de Termos de Uso e Política de Privacidade no instalador Inno Setup, com seletor de idioma (`pt-BR`, `English`, `Español`), textos localizados e validação do aceite.
-- Instaladores NSIS e MSI configurados com os três idiomas e `legal/termos-e-privacidade-instalador.txt`.
-- README com prints reais de todas as telas do aplicativo em `docs/screenshots/`.
-- Fonte **Noto Color Emoji** embarcada em `src/assets/fonts/` (licença OFL) como fallback global para os emojis aparecerem iguais em qualquer Windows.
-- Botão **Criar conversa** na Agenda para abrir o chat direto com um contato cadastrado.
+### Added
+- Project license changed to **AGPL-3.0-or-later** in `LICENSE`, metadata (`package.json`, `Cargo.toml`, `tauri.conf.json`) and installer artifacts, with the source code available at https://github.com/alefdias/pontolan.
+- Terms of Use and Privacy Policy in `pt-BR`, `English` and `Español` (`legal/`), shown on first app use and in the installer; acceptance is only enabled after the user scrolls the text to the end and checks the box, and the accepted version is recorded locally.
+- Mandatory Terms of Use and Privacy Policy page in the Inno Setup installer, with language selector (`pt-BR`, `English`, `Español`), localized texts and acceptance validation.
+- NSIS and MSI installers configured with the three languages and `legal/termos-e-privacidade-instalador.txt`.
+- README with real screenshots of every app screen in `docs/screenshots/`.
+- **Noto Color Emoji** font embedded in `src/assets/fonts/` (OFL license) as a global fallback so emojis look the same on any Windows.
+- **Create conversation** button in the Address Book to open a chat directly with a registered contact.
 
-### Alterado
-- Desinstalador NSIS com mensagem localizada nos três idiomas e aviso sobre o código-fonte livre.
-- Agenda simplificada: cadastro/remoção de contatos, teste de conexão e criação de conversa; removidos edição e Wake-on-LAN pela interface.
+### Changed
+- NSIS uninstaller with localized message in all three languages and a notice about the free source code.
+- Simplified Address Book: adding/removing contacts, connection test and conversation creation; removed editing and Wake-on-LAN through the UI.
 
-### Corrigido
-- Instalador **MSI (WiX)** falhava no `light.exe` (`LGHT0311`, code page 1252) por causa do BOM UTF-8 em `legal/termos-e-privacidade-instalador.txt`; o arquivo combinado agora fica sem BOM (o NSIS recebe BOM próprio do Tauri).
+### Fixed
+- **MSI (WiX)** installer failed in `light.exe` (`LGHT0311`, code page 1252) because of the UTF-8 BOM in `legal/termos-e-privacidade-instalador.txt`; the combined file is now saved without a BOM (NSIS gets its own BOM from Tauri).
 
 ## [0.9.19] - 2026-12-30
 
-### Adicionado
-- Busca de efeitos pixel em português (`fogo`, `raio`, `coração`, `explosão`, `chuva`) com nomes, categorias e tags localizadas em pt-BR, EN e ES para todos os 244 efeitos.
-- Seletor de idioma em Configurações (`pt-BR`, `en`, `es`) que troca imediatamente interface, menus, botões, toasts, notificações, busca e efeitos pixel, sem reiniciar o aplicativo.
-- Detecção automática do idioma do sistema no primeiro install (pt-BR em português ou fuso do Brasil, es em espanhol, en nos demais), sempre alterável manualmente.
+### Added
+- Portuguese pixel effect search (`fogo`, `raio`, `coração`, `explosão`, `chuva`) with localized names, categories and tags in pt-BR, EN and ES for all 244 effects.
+- Language selector in Settings (`pt-BR`, `en`, `es`) that immediately switches interface, menus, buttons, toasts, notifications, search and pixel effects, without restarting the app.
+- Automatic system language detection on first install (pt-BR in Portuguese or Brazilian time zone, es in Spanish, en otherwise), always manually changeable.
 
 ## [0.9.12] - 2026-12-28
 
-### Corrigido
-- **Notificação de mensagens de áudio e arquivos:** mensagens de voz recebidas (`audio-*`) agora são aceitas automaticamente em segundo plano e disparam som, balão de notificação (`🎙️ Mensagem de voz`) e destaque na barra de tarefas assim como mensagens de texto. Ofertas de arquivos comuns também passam a tocar som e exibir notificação ao chegar.
+### Fixed
+- **Notification for audio messages and files:** received voice messages (`audio-*`) are now accepted automatically in the background and trigger sound, a notification balloon (`🎙️ Voice message`) and taskbar highlight just like text messages. Regular file offers also play sound and show a notification on arrival.
 
 ## [0.9.11] - 2026-12-22
 
-### Corrigido
-- **Aba Sistema em Configurações:** corrigido erro de digitação (`secao === 'sistema'` → `secao = 'sistema'`) em [Settings.svelte](file:///home/alef/PontoLAN/src/lib/components/Settings.svelte) que impedia abrir a aba Sistema ao clicar.
-- **Campo de texto compacto no chat:** altura inicial fixada em `40px` alinhada aos botões e placeholder encurtado em [Chat.svelte](file:///home/alef/PontoLAN/src/lib/components/Chat.svelte) e [app.css](file:///home/alef/PontoLAN/src/app.css).
-- **Balão único em tema claro:** exibido apenas o balão interno quando o app está aberto/em foco (em outra conversa) e apenas o balão flutuante claro no canto inferior direito quando minimizado/em segundo plano, sem duplicar com a notificação nativa do Windows.
-- **Chat responsivo durante chamada de vídeo:** botões e cabeçalho da gaveta lateral `.call-chat-drawer` adaptados para caber sem cortar e quebrar para baixo em janelas até `1050px`.
+### Fixed
+- **System tab in Settings:** fixed a typo (`secao === 'sistema'` → `secao = 'sistema'`) in [Settings.svelte](src/lib/components/Settings.svelte) that prevented the System tab from opening when clicked.
+- **Compact chat text field:** initial height fixed at `40px` aligned with the buttons and shortened placeholder in [Chat.svelte](src/lib/components/Chat.svelte) and [app.css](src/app.css).
+- **Single balloon in light theme:** only the inner balloon is shown when the app is open/in focus (in another conversation) and only the light floating balloon in the lower-right corner when minimized/in the background, without duplicating the native Windows notification.
+- **Responsive chat during video call:** buttons and header of the `.call-chat-drawer` side drawer adapted to fit without cutting off and wrap downward in windows down to `1050px`.
 
 ## [0.9.10] - 2026-12-22
 
-### Corrigido
-- **Travamento total e balão branco ao receber mensagem no Windows:** `show_toast_popup` e `open_from_popup` agora são comandos assíncronos (`async fn`), evitando o deadlock do WebView2 na thread principal ao criar a janela do balão no Windows. Além disso, o balão agora reutiliza a janela oculta (`hide`/`show`) com cor de fundo `#0f172a` para nunca piscar branco nem travar o sistema.
+### Fixed
+- **Total freeze and white balloon when receiving a message on Windows:** `show_toast_popup` and `open_from_popup` are now asynchronous commands (`async fn`), avoiding the WebView2 main-thread deadlock when creating the balloon window on Windows. In addition, the balloon now reuses the hidden window (`hide`/`show`) with background color `#0f172a` so it never flashes white or freezes the system.
 
 ## [0.9.9] - 2026-12-22
 
-### Adicionado
-- **Balão flutuante no canto inferior direito:** ao receber mensagem ou aviso com o PontoLAN minimizado ou em segundo plano, sobe um balão próprio no canto inferior direito da tela mostrando quem enviou e o texto para ler sem precisar abrir o app (fecha sozinho após 8,5s ou abre a conversa ao clicar).
+### Added
+- **Floating balloon in the lower-right corner:** when a message or announcement arrives with PontoLAN minimized or in the background, a dedicated balloon rises in the lower-right corner of the screen showing who sent it and the text to read without opening the app (closes by itself after 8.5s or opens the conversation when clicked).
 
-### Melhorado
-- **Áudio em WAV compatível com Windows e player limpo no chat:** mensagens de voz gravadas agora são convertidas para `.wav` (100% nativo no Windows) e exibem apenas o player de áudio direto na conversa, sem mostrar cartão de arquivo para abrir pasta.
+### Improved
+- **Windows-compatible WAV audio and clean chat player:** recorded voice messages are now converted to `.wav` (100% native on Windows) and show only the audio player directly in the conversation, without showing a file card to open the folder.
 
 ## [0.9.8] - 2026-12-22
 
-### Adicionado
-- **Apagar conversa na lista lateral:** clique com o botão direito ou no ícone `⋮` em qualquer conversa para **Favoritar**, **Limpar mensagens** ou **Apagar conversa**. Conversas apagadas somem da lista e não são re-adicionadas automaticamente pelo radar da rede até você adicioná-las novamente em **Descobrir na Rede** ou na **Agenda**.
+### Added
+- **Delete conversation in the sidebar:** right-click or the `⋮` icon on any conversation to **Favorite**, **Clear messages** or **Delete conversation**. Deleted conversations disappear from the list and are not automatically re-added by the network radar until you add them again in **Discover on Network** or the **Address Book**.
 
-### Corrigido
-- **Arquivo enviado aparece na hora no chat:** corrigido `oferecer_arquivo` em [net.rs](file:///home/alef/PontoLAN/src-tauri/src/net.rs) (agora emite o evento `mensagem`) e `enviarArquivo` em [App.svelte](file:///home/alef/PontoLAN/src/App.svelte) para exibir o card do arquivo imediatamente após enviar, sem precisar fechar e reabrir o aplicativo.
+### Fixed
+- **Sent file appears immediately in chat:** fixed `oferecer_arquivo` in [net.rs](src-tauri/src/net.rs) (now emits the `mensagem` event) and `enviarArquivo` in [App.svelte](src/App.svelte) to display the file card immediately after sending, without closing and reopening the app.
 
 ## [0.9.7] - 2026-12-22
 
-### Melhorado
-- **Volume máximo nos sons de notificação e chamada:** [sound.js](file:///home/alef/PontoLAN/src/lib/sound.js) agora usa compressor de áudio (`DynamicsCompressorNode`), ondas combinadas (`triangle` + `square`) e ganho máximo (`0.95`–`1.0`) para que mensagens, avisos gerais, alertas urgentes e chamadas toquem bem alto e nítido.
+### Improved
+- **Maximum volume on notification and call sounds:** [sound.js](src/lib/sound.js) now uses an audio compressor (`DynamicsCompressorNode`), combined waves (`triangle` + `square`) and maximum gain (`0.95`–`1.0`) so messages, general announcements, urgent alerts and calls play very loud and clear.
 
 ## [0.9.6] - 2026-12-22
 
-### Adicionado
-- **Chamada em grupo integrada na tela da conversa:** a chamada em grupo ativa agora preenche a área da conversa (igual à chamada individual), com botão **💬 Chat** para abrir e fechar o painel lateral responsivo durante a chamada.
-- **Toque alto e sobreposição total em chamadas:** ao receber uma chamada de voz ou vídeo (individual ou em grupo), o PontoLAN toca um aviso sonoro mais alto e contínuo, sai da bandeja/minimizado e fica sobreposto a qualquer janela aberta (`always_on_top`) até você atender ou recusar (mensagens comuns continuam apenas notificando).
+### Added
+- **Group call integrated into the conversation screen:** an active group call now fills the conversation area (like an individual call), with a **💬 Chat** button to open and close the responsive side panel during the call.
+- **Loud ringtone and always-on-top during calls:** when receiving a voice or video call (individual or group), PontoLAN plays a louder, continuous ringtone, exits the tray/minimized state and stays on top of any open window (`always_on_top`) until you answer or decline (regular messages only notify).
 
 ## [0.9.5] - 2026-12-22
 
-### Adicionado
-- **Apagar para todos ou apenas para mim:** ao clicar na lixeira de uma mensagem, é possível escolher **Apagar para todos** (nas mensagens enviadas) ou **Apagar apenas para mim** (em qualquer mensagem).
-- **Botões rápidos no Aviso Geral:** adicionados **Marcar todos** e **Desmarcar todos** na seleção de destinatários.
+### Added
+- **Delete for everyone or only for me:** when clicking the trash icon on a message, you can choose **Delete for everyone** (on sent messages) or **Delete only for me** (on any message).
+- **Quick buttons in General Announcement:** added **Select all** and **Unselect all** in the recipient selection.
 
-### Corrigido
-- **Sons, notificações e badge na barra de tarefas (minimizado):** corrigido o formato do payload no listener de mensagens (`e.payload.mensagem`) que impedia tocar o som, alertar avisos gerais e chamar atenção quando minimizado; adicionados toque contínuo para ligações recebidas (`iniciarToqueChamada`/`pararToqueChamada`), desbloqueio seguro de `AudioContext` no WebView2, notificações quando a janela está minimizada ou sem foco, e contagem de não lidas preservada enquanto minimizado para exibir o balão vermelho com o número no ícone da barra de tarefas.
-- **Seleção de destinatários no Aviso Geral:** corrigido `$effect` que resetava as caixas marcadas a cada atualização em segundo plano.
-- **Nome inicial do computador:** corrigido `$effect` no onboarding que repreenchia o nome antigo ao apagar todos os caracteres do campo.
+### Fixed
+- **Sounds, notifications and taskbar badge (minimized):** fixed the payload format in the message listener (`e.payload.mensagem`) that prevented playing sound, alerting general announcements and drawing attention when minimized; added continuous ringing for incoming calls (`iniciarToqueChamada`/`pararToqueChamada`), safe `AudioContext` unlock in WebView2, notifications when the window is minimized or unfocused, and unread count preserved while minimized to show the red balloon with the number on the taskbar icon.
+- **Recipient selection in General Announcement:** fixed the `$effect` that reset checked boxes on every background update.
+- **Initial computer name:** fixed the `$effect` in onboarding that refilled the old name when deleting all characters from the field.
 
 ## [0.9.4] - 2026-12-16
 
-### Corrigido
-- **Travamento ao abrir no Windows e Linux ("não está respondendo"):** eliminado deadlock no mutex do banco de dados (`state.db()`) dentro de `commands::status` (onde `chamadas_perdidas` e `invisivel` disputavam o mesmo lock na thread principal), além de outros dois deadlocks semelhantes em `net.rs` (`negociar_partes` no modo invisível e `preparar_contato` ao renomear por fingerprint). Com isso, todos os contatos e conversas antigas do banco `pontolan.db` carregam imediatamente ao iniciar.
+### Fixed
+- **Freeze on launch on Windows and Linux ("not responding"):** eliminated a deadlock in the database mutex (`state.db()`) inside `commands::status` (where `chamadas_perdidas` and `invisivel` competed for the same lock on the main thread), plus two other similar deadlocks in `net.rs` (`negociar_partes` in stealth mode and `preparar_contato` when renaming by fingerprint). With this, all old contacts and conversations from `pontolan.db` load immediately on startup.
 
 ## [0.9.0] - 2026-12-14
 
-### Adicionado
-- **Privacidade & Modo Invisível (Fora da Rede):** escolha já na instalação ou em **Configurações → Privacidade** deixar o computador oculto da descoberta automática da rede local.
-- **Busca e Solicitação por IP com Aceite Mútuo:** em **Descobrir na Rede**, procure um computador escondido pelo IP; a máquina destino salta na tela com pedido de aprovação e só aparece para conversar após clicar em **Aceitar e aparecer**.
-- **Configurações Profissionais por Abas:** organizadas em **Conta**, **Privacidade**, **Aparência**, **Rede & Backup** e **Sistema**.
-- **Transferência de Arquivos dentro do Acesso Remoto (X ↔ Y):** botões **Enviar arquivo** / **Enviar pasta**, arrastar-e-soltar na tela remota e aceite direto de arquivos recebidos sem sair da sessão remota.
+### Added
+- **Privacy & Stealth Mode (Off the Network):** choose at install time or in **Settings → Privacy** to keep the computer hidden from automatic local network discovery.
+- **IP Search and Request with Mutual Acceptance:** in **Discover on Network**, look up a hidden computer by IP; the destination machine pops up with an approval request and only appears for chatting after clicking **Accept and appear**.
+- **Professional Tabbed Settings:** organized into **Account**, **Privacy**, **Appearance**, **Network & Backup** and **System**.
+- **File Transfer inside Remote Access (X ↔ Y):** **Send file** / **Send folder** buttons, drag-and-drop on the remote screen and direct acceptance of received files without leaving the remote session.
 
 ## [0.8.9] - 2026-12-14
 
-### Melhorado
-- Troca de `reg.exe` pela API nativa `winreg` e `SolidCompression=no` no Inno Setup para reduzir falsos positivos em antivírus.
+### Improved
+- Replaced `reg.exe` with the native `winreg` API and `SolidCompression=no` in Inno Setup to reduce antivirus false positives.
 
 ## [0.8.8] - 2026-12-14
 
-### Adicionado
-- Vídeo da chamada ocupando toda a área da conversa com gaveta lateral responsiva de chat.
-- Captura nativa da tela inteira no acesso remoto do Windows (`xcap`), sem janela de seleção de tela, e foco automático ao receber chamada ou pedido remoto.
+### Added
+- Call video filling the whole conversation area with a responsive side chat drawer.
+- Native full-screen capture in Windows remote access (`xcap`), with no screen selection window, and automatic focus when receiving a call or remote request.
 
 ## [0.8.7] - 2026-12-13
 
-### Adicionado
-- Proteção antivírus em 3 camadas nas transferências: varredura via Windows Defender (`MpCmdRun.exe`), bloqueio de extensão dupla disfarçada e gravação de `Zone.Identifier`.
+### Added
+- 3-layer antivirus protection on transfers: scan via Windows Defender (`MpCmdRun.exe`), blocking of disguised double extensions and writing of `Zone.Identifier`.
 
 ## [0.8.6] - 2026-12-12
 
-### Corrigido
-- Início automático duplicado no Windows: o PontoLAN agora usa **instância única**, então abrir de novo (logon, atalho ou atualização) apenas traz a janela existente para a frente em vez de iniciar um segundo processo.
-- Instaladores (Inno Setup e NSIS) deixam de gravar `HKLM\...\Run\PontoLAN` e passam a remover essa entrada antiga; o app mantém uma única entrada em `HKCU\...\Run`, recriada a cada inicialização.
-- `CHANGELOG.md` atualizado com o histórico completo de versões (0.3.0 a 0.8.6).
+### Fixed
+- Duplicate autostart on Windows: PontoLAN now uses **single instance**, so opening it again (logon, shortcut or update) only brings the existing window to the front instead of starting a second process.
+- Installers (Inno Setup and NSIS) stop writing `HKLM\...\Run\PontoLAN` and now remove that old entry; the app keeps a single entry in `HKCU\...\Run`, recreated on every startup.
+- `CHANGELOG.md` updated with the complete version history (0.3.0 to 0.8.6).
 
 ## [0.8.5] - 2026-12-12
 
-### Adicionado
-- Computadores descobertos na rede são adicionados e conectados automaticamente às conversas.
+### Added
+- Computers discovered on the network are automatically added and connected to conversations.
 
 ## [0.8.4] - 2026-12-12
 
-### Adicionado
-- Início automático obrigatório junto com o Windows.
+### Added
+- Mandatory autostart alongside Windows.
 
-### Corrigido
-- A janela principal abre visível, desminimizada e em foco após o logon.
+### Fixed
+- The main window opens visible, unminimized and focused after logon.
 
 ## [0.8.3] - 2026-12-12
 
-### Corrigido
-- Alteração do nome da máquina sincronizada em tempo real e na reconexão com os vizinhos.
+### Fixed
+- Machine name change synchronized in real time and on reconnection with peers.
 
 ## [0.8.2] - 2026-12-12
 
-### Adicionado
-- Badge numérico vermelho de mensagens não lidas no ícone da barra de tarefas do Windows e no menu Conversas, no estilo WhatsApp.
+### Added
+- Red numeric unread message badge on the Windows taskbar icon and in the Conversations menu, WhatsApp style.
 
 ## [0.8.1] - 2026-12-12
 
-### Alterado
-- Desinstalador unificado no Inno Setup, com mensagens amigáveis em PT-BR e sem duplicação no Painel de Controle; o NSIS apenas limpa entradas antigas.
+### Changed
+- Unified uninstaller in Inno Setup, with friendly messages in PT-BR and no duplication in Control Panel; NSIS only cleans up old entries.
 
 ## [0.8.0] - 2026-12-12
 
-### Adicionado
-- Áudio rápido no chat, filtros na barra lateral e editor de rabisco em prints.
-- Confirmação de leitura nas mensagens de Broadcast.
+### Added
+- Quick audio in chat, sidebar filters and doodle editor on screenshots.
+- Read confirmation on Broadcast messages.
 
 ## [0.7.10] - 2026-12-12
 
-### Corrigido
-- Pasta do auto-updater NSIS alinhada ao instalador Inno Setup (`Program Files\PontoLAN`).
+### Fixed
+- NSIS auto-updater folder aligned with the Inno Setup installer (`Program Files\PontoLAN`).
 
 ## [0.7.9] - 2026-12-12
 
-### Alterado
-- Abas do menu lateral integradas diretamente à tela principal, sem popup sobreposto.
+### Changed
+- Sidebar menu tabs integrated directly into the main screen, with no overlaid popup.
 
 ## [0.7.8] - 2026-12-12
 
-### Corrigido
-- Tema Azul (`#2563eb`) definido como padrão global, com migração da cor antiga salva.
+### Fixed
+- Blue theme (`#2563eb`) set as the global default, with migration from the old saved color.
 
 ## [0.7.7] - 2026-12-12
 
-### Adicionado
-- Modo Escuro Carbono Neutro com alternador Claro/Escuro no menu lateral.
+### Added
+- Neutral Carbon Dark Mode with a Light/Dark toggle in the sidebar.
 
 ## [0.7.6] - 2026-12-12
 
-### Alterado
-- Foto de perfil movida para o topo dos Ajustes.
-- Removido o gradiente verde antigo dos botões.
+### Changed
+- Profile photo moved to the top of Settings.
+- Removed the old green gradient from buttons.
 
 ## [0.7.5] - 2026-12-12
 
-### Corrigido
-- Barra lateral ajustada ao mockup: Conversas e Buscar contatos no topo, perfil no rodapé.
+### Fixed
+- Sidebar adjusted to the mockup: Conversations and Search contacts at the top, profile at the bottom.
 
 ## [0.7.4] - 2026-12-12
 
-### Corrigido
-- Barra lateral branca com o layout do mockup aprovado.
+### Fixed
+- White sidebar with the approved mockup layout.
 
 ## [0.7.3] - 2026-12-12
 
-### Alterado
-- Logo PontoLAN movida para o topo do menu esquerdo (NavRail).
+### Changed
+- PontoLAN logo moved to the top of the left menu (NavRail).
 
 ## [0.7.2] - 2026-12-12
 
-### Corrigido
-- Removidos verdes residuais, botão "+ Rede" duplicado e rodapé redundante da barra lateral.
+### Fixed
+- Removed leftover greens, duplicate "+ Network" button and redundant sidebar footer.
 
 ## [0.7.1] - 2026-12-12
 
-### Corrigido
-- Arquivos recebidos são salvos diretamente na pasta Downloads.
+### Fixed
+- Received files are saved directly to the Downloads folder.
 
 ## [0.7.0] - 2026-12-12
 
-### Alterado
-- Redesign Azul Royal/Indigo com ícones SVG minimalistas e novo ícone oficial.
+### Changed
+- Royal Blue/Indigo redesign with minimalist SVG icons and a new official icon.
 
 ## [0.6.1] - 2026-12-12
 
-### Adicionado
-- Aba Descobrir na Rede para adicionar amigos, com busca limpa na barra lateral.
+### Added
+- Discover on Network tab to add friends, with a clean search in the sidebar.
 
 ## [0.6.0] - 2026-12-12
 
-### Adicionado
-- Troca de foto de perfil ao clicar no avatar, incluindo captura pela webcam.
+### Added
+- Change profile photo by clicking the avatar, including webcam capture.
 
 ## [0.5.9] - 2026-12-12
 
-### Adicionado
-- Votação interativa em enquetes e confirmação de presença em eventos.
+### Added
+- Interactive poll voting and event attendance confirmation.
 
 ## [0.5.8] - 2026-12-12
 
-### Alterado
-- Botão "+" unificado com menu para arquivo, pasta, enquete e evento.
+### Changed
+- Unified "+" button with a menu for file, folder, poll and event.
 
 ## [0.5.7] - 2026-12-12
 
-### Corrigido
-- Barra de ações da mensagem alinhada para não cortar na borda esquerda.
+### Fixed
+- Message action bar aligned so it does not get cut off at the left edge.
 
 ## [0.5.6] - 2026-12-12
 
-### Adicionado
-- Abertura de arquivo e pasta em um clique, checks visuais estilo WhatsApp e limpeza de conversa.
+### Added
+- One-click file and folder opening, WhatsApp-style visual checks and conversation clearing.
 
 ## [0.5.5] - 2026-12-12
 
-### Adicionado
-- Reconexão automática em segundo plano, mantendo contatos online mesmo minimizado ou na bandeja.
+### Added
+- Automatic background reconnection, keeping contacts online even when minimized or in the tray.
 
 ## [0.5.4] - 2026-12-12
 
-### Corrigido
-- Seletor de arquivos e pastas abre diretamente na Área de Trabalho.
+### Fixed
+- File and folder picker opens directly in the Desktop folder.
 
 ## [0.5.3] - 2026-12-12
 
-### Adicionado
-- Banner de auto-update, notificação clicável de mensagem e sincronização de avatar P2P.
-- Prints do site atualizados.
+### Added
+- Auto-update banner, clickable message notification and P2P avatar sync.
+- Updated website screenshots.
 
 ## [0.5.2] - 2026-12-12
 
-### Adicionado
-- Logo e nomes acompanham a cor do tema, foto de perfil e ícone oficial no atalho do Windows.
+### Added
+- Logo and names follow the theme color, profile photo and official icon on the Windows shortcut.
 
 ## [0.5.1] - 2026-12-12
 
-### Adicionado
-- Vídeo da chamada encaixado no chat e suporte a todos os tipos de arquivo.
+### Added
+- Call video fitted into chat and support for all file types.
 
 ## [0.5.0] - 2026-12-11
 
-### Adicionado
-- Favoritos, encaminhar mensagens, auto-resposta, cores de tema e busca rápida com Ctrl+K.
+### Added
+- Favorites, message forwarding, auto-reply, theme colors and quick search with Ctrl+K.
 
 ## [0.4.0] - 2026-12-11
 
-### Adicionado
-- Grupos de chat, editar/apagar mensagens, emojis, galeria de arquivos e arrastar contatos.
-- Broadcast, colar print com Ctrl+V, preview de imagens, resposta citada, reações e respostas rápidas.
-- Alerta urgente, compartilhamento de tela em chamadas, mensagem fixada, notas e lembretes.
-- Chamada de vídeo em grupo P2P na LAN.
-- Onboarding de primeiro acesso, backup/restauração e auto-update integrado.
+### Added
+- Chat groups, edit/delete messages, emojis, file gallery and drag contacts.
+- Broadcast, paste screenshot with Ctrl+V, image preview, quoted reply, reactions and quick replies.
+- Urgent alert, screen sharing in calls, pinned message, notes and reminders.
+- P2P group video call on the LAN.
+- First-run onboarding, backup/restore and integrated auto-update.
 
 ## [0.3.0] - 2026-12-10
 
-### Adicionado
-- Presença online, busca de mensagens, Wake-on-LAN e envio de pastas.
-- Auto-update Tauri integrado.
-- Acesso remoto P2P completo e modo claro.
-- Rebranding completo para PontoLAN, com novo ícone e primeiro acesso.
-- Sons ao enviar e receber mensagens, NavRail lateral com ícones e campo de senha de acesso remoto.
-- Status do setor, notificações nativas, busca com Ctrl+F e modo compacto flutuante (260x460).
-- Início automático com o Windows.
+### Added
+- Online presence, message search, Wake-on-LAN and folder sending.
+- Integrated Tauri auto-update.
+- Complete P2P remote access and light mode.
+- Full rebranding to PontoLAN, with a new icon and first-run flow.
+- Sounds when sending and receiving messages, side NavRail with icons and remote access password field.
+- Department status, native notifications, Ctrl+F search and floating compact mode (260x460).
+- Autostart with Windows.
 
-### Corrigido
-- Atendimento de chamadas: ICE do chamador deixou de ser descartado e erro de mídia virou aviso.
+### Fixed
+- Call answering: caller ICE was no longer discarded and media errors became a notice.
 
 ## [0.2.0] - 2026-12-10
 
-### Adicionado
-- Chamadas de voz e vídeo P2P na LAN via WebRTC direto (`iceServers: []`).
-- Sinalização de chamada pelo canal cifrado existente (`47800/TCP`).
-- Botões de chamada de voz e vídeo no cabeçalho da conversa.
-- Tela de chamada recebida com **Atender** e **Recusar**.
-- Controles durante a chamada: **Silenciar** e **Desligar câmera**.
+### Added
+- P2P voice and video calls on the LAN via direct WebRTC (`iceServers: []`).
+- Call signaling over the existing encrypted channel (`47800/TCP`).
+- Voice and video call buttons in the conversation header.
+- Incoming call screen with **Answer** and **Decline**.
+- In-call controls: **Mute** and **Turn off camera**.
 
 ## [0.1.0] - 2026-12-10
 
-### Adicionado
-- Mensagens de texto P2P em rede local (porta `47800/TCP`), sem contas e sem servidor.
-- Envio e recebimento de arquivos na rede local.
-- Agenda de IPs para conectar pelo nome da máquina.
-- Bandeja do sistema (system tray) no Windows.
-- Fila de saída local quando a máquina de destino está offline.
-- Verificação de fingerprint (TOFU) com alerta de segurança.
-- Instalador Windows (`PontoLAN-Setup-0.1.0.exe`) via Inno Setup 6.
+### Added
+- P2P text messages on the local network (port `47800/TCP`), with no accounts and no server.
+- File sending and receiving on the local network.
+- IP Address Book for connecting by machine name.
+- System tray on Windows.
+- Local outbox queue when the destination machine is offline.
+- Fingerprint verification (TOFU) with a security alert.
+- Windows installer (`PontoLAN-Setup-0.1.0.exe`) via Inno Setup 6.
