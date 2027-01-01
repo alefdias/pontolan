@@ -1,25 +1,24 @@
-# Política de Segurança — PontoLAN
+# Security Policy — PontoLAN
 
-## Como relatar uma vulnerabilidade
-Se você encontrar uma falha de segurança, **não abra uma issue pública**.
-Entre em contato diretamente com o mantenedor por canal privado, descrevendo:
-- Passos para reproduzir o problema;
-- Versão do PontoLAN afetada;
-- Impacto observado.
+## How to report a vulnerability
+If you find a security flaw, **do not open a public issue**.
+Contact the maintainer directly through a private channel, describing:
+- Steps to reproduce the problem;
+- PontoLAN version affected;
+- Impact observed.
 
-## Escopo
-Estão no escopo de análise:
-- Protocolo de comunicação na porta `47800/TCP`;
-- Handshake criptográfico e verificação de fingerprint (TOFU);
-- Armazenamento local de mensagens e contatos;
-- Transferência de arquivos e validação de hash.
+## Scope
+In scope for analysis:
+- Communication protocol on port `47800/TCP`;
+- Cryptographic handshake and fingerprint verification (TOFU);
+- Local storage of messages and contacts;
+- File transfer and hash validation.
 
-## Fora do escopo
-- Rede local hostil ou comprometida por invasores ativos;
-- Máquina já infectada por malware;
-- Sistema operacional Windows desatualizado ou sem proteção básica.
+## Out of scope
+- Hostile local network or one compromised by active intruders;
+- Machine already infected with malware;
+- Outdated Windows operating system or one without basic protection.
 
-## Compromissos
-- O PontoLAN **não coleta telemetria** nem envia dados para fora da rede local.
-- Chaves privadas, certificados `.pfx` e senhas **nunca** são versionados neste repositório.
-
+## Commitments
+- PontoLAN **does not collect telemetry** or send data outside the local network.
+- Private keys, `.pfx` certificates and passwords are **never** committed to this repository.

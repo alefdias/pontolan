@@ -1,38 +1,37 @@
-# Paleta de Cores — PontoLAN
+# Color Palette — PontoLAN
 
-Tema escuro inspirado em interfaces modernas de mensageria, com acento verde para status online, ações principais e identidade visual.
+Dark theme inspired by modern messaging interfaces, with a green accent for online status, primary actions and visual identity.
 
-## Superfícies e Fundos
+## Surfaces and Backgrounds
 
-| Token | Hex | Função |
+| Token | Hex | Role |
 | --- | --- | --- |
-| `bg-primary` | `#0b0f14` | Fundo principal da janela e gradiente inicial do ícone |
-| `bg-secondary` | `#11161d` | Fundo de painéis laterais, barras e gradiente final do ícone |
-| `bg-elevated` | `#171e28` | Cartões, modais, menus contextuais e balões recebidos |
-| `bg-hover` | `#1e2733` | Estado hover de itens de lista e botões secundários |
-| `border-subtle` | `#242f3d` | Divisórias sutis entre painéis, inputs e bordas |
+| `bg-primary` | `#0b0f14` | Main window background and icon starting gradient |
+| `bg-secondary` | `#11161d` | Side panels, bars and icon ending gradient |
+| `bg-elevated` | `#171e28` | Cards, modals, context menus and received bubbles |
+| `bg-hover` | `#1e2733` | Hover state for list items and secondary buttons |
+| `border-subtle` | `#242f3d` | Subtle dividers between panels, inputs and borders |
 
-## Acento e Marca
+## Accent and Brand
 
-| Token | Hex | Função |
+| Token | Hex | Role |
 | --- | --- | --- |
-| `accent-primary` | `#0dbd8b` | Cor principal da marca, ícone, botões de ação e mensagens enviadas |
-| `accent-hover` | `#0aa67a` | Estado hover sobre elementos de acento |
-| `accent-muted` | `#0dbd8b26` | Fundo translúcido para seleção ativa e badges |
+| `accent-primary` | `#0dbd8b` | Main brand color, icon, action buttons and sent messages |
+| `accent-hover` | `#0aa67a` | Hover state on accent elements |
+| `accent-muted` | `#0dbd8b26` | Translucent background for active selection and badges |
 
-## Texto
+## Text
 
-| Token | Hex | Função |
+| Token | Hex | Role |
 | --- | --- | --- |
-| `text-primary` | `#f3f6fa` | Títulos, nomes de máquinas e texto principal |
-| `text-secondary` | `#9aa8b8` | Subtítulos, timestamps, IPs e texto secundário |
-| `text-muted` | `#637282` | Placeholders e metadados discretos |
+| `text-primary` | `#f3f6fa` | Titles, machine names and main text |
+| `text-secondary` | `#9aa8b8` | Subtitles, timestamps, IPs and secondary text |
+| `text-muted` | `#637282` | Placeholders and discreet metadata |
 
-## Estados Semânticos
+## Semantic States
 
-| Token | Hex | Função |
+| Token | Hex | Role |
 | --- | --- | --- |
-| `status-online` | `#0dbd8b` | Máquina acessível na rede local (porta 47800/TCP) |
-| `status-queued` | `#e5a93c` | Mensagem na fila de saída (máquina offline) |
-| `status-danger` | `#e5534b` | Erro de conexão ou alerta de alteração de fingerprint (TOFU) |
-
+| `status-online` | `#0dbd8b` | Machine reachable on the local network (port 47800/TCP) |
+| `status-queued` | `#e5a93c` | Message in the outbox queue (machine offline) |
+| `status-danger` | `#e5534b` | Connection error or fingerprint change alert (TOFU) |
