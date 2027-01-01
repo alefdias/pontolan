@@ -325,6 +325,7 @@ export const DICIONARIO_ES = {
   'Versão e atualizações': 'Versión y actualizaciones',
   'Visto': 'Visto',
   'Visualização ampliada': 'Vista ampliada',
+  'Ampliar imagem': 'Ampliar imagen',
   'Voltar': 'Volver',
   'voto(s) · clique para votar': 'voto(s) · haz clic para votar',
 

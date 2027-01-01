@@ -395,38 +395,39 @@
           {/each}
         </div>
       {/if}
-      {#if modoNativo}
-        <!-- svelte-ignore a11y_no_noninteractive_tabindex a11y_no_noninteractive_element_interactions -->
-        <img
-          bind:this={imgEl}
-          src={frameRemoto}
-          alt={t('Tela remota de {nome}', { nome: par })}
-          tabindex="0"
-          draggable="false"
-          class="rem-video"
-          onmousemove={onMove}
-          onmousedown={onDown}
-          onmouseup={onUp}
-          onwheel={onWheel}
-          onkeydown={onKey}
-          oncontextmenu={(e) => e.preventDefault()}
-        />
-      {:else}
-        <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-        <video
-          bind:this={videoEl}
-          autoplay
-          playsinline
-          tabindex="0"
-          class="rem-video"
-          onmousemove={onMove}
-          onmousedown={onDown}
-          onmouseup={onUp}
-          onwheel={onWheel}
-          onkeydown={onKey}
-          oncontextmenu={(e) => e.preventDefault()}
-        ></video>
-      {/if}
+      <!-- The remote screen behaves like an application surface and captures input. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+      <div
+        class="rem-screen"
+        role="application"
+        tabindex="0"
+        aria-label={t('Tela remota de {nome}', { nome: par })}
+        onmousemove={onMove}
+        onmousedown={onDown}
+        onmouseup={onUp}
+        onwheel={onWheel}
+        onkeydown={onKey}
+        oncontextmenu={(e) => e.preventDefault()}
+      >
+        {#if modoNativo}
+          <img
+            bind:this={imgEl}
+            src={frameRemoto}
+            alt=""
+            aria-hidden="true"
+            draggable="false"
+            class="rem-video"
+          />
+        {:else}
+          <video
+            bind:this={videoEl}
+            autoplay
+            playsinline
+            class="rem-video"
+            aria-hidden="true"
+          ></video>
+        {/if}
+      </div>
     </div>
   </div>
 {/if}
@@ -474,13 +475,24 @@
     align-items: center;
     color: #0f172a;
   }
+  .rem-screen {
+    width: 100%;
+    border-radius: 8px;
+    outline: none;
+  }
+  .rem-screen:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
   .rem-video {
+    display: block;
     width: 100%;
     max-height: 78vh;
     background: #0f172a;
     border-radius: 8px;
     outline: none;
     cursor: crosshair;
+    pointer-events: none;
   }
   .rem-banner-wrap {
     position: fixed;

@@ -52,8 +52,21 @@
   })
 </script>
 
-<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-<div class="popup-card" onclick={abrirConversa} title="{t('Clique para abrir a conversa')}">
+<div
+  class="popup-card"
+  role="button"
+  tabindex="0"
+  aria-label={`${remetente}: ${texto}`}
+  onclick={abrirConversa}
+  onkeydown={(e) => {
+    if (e.target !== e.currentTarget) return
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      abrirConversa()
+    }
+  }}
+  title="{t('Clique para abrir a conversa')}"
+>
   <div class="popup-head">
     <div class="popup-brand">
       <span class="popup-dot"></span>

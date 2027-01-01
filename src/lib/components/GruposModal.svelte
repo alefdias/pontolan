@@ -209,7 +209,6 @@
     flex-direction: column;
   }
   .grp-send input,
-  .grp-form input[type='text'],
   .grp-form input:not([type]) {
     flex: 1;
     padding: 8px 10px;

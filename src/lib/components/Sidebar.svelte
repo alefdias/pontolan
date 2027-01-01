@@ -155,7 +155,13 @@
       +
     </button>
     {#if menuMaisAberto}
-      <div class="menu-backdrop" onclick={() => (menuMaisAberto = false)}></div>
+      <button
+        type="button"
+        class="menu-backdrop"
+        tabindex="-1"
+        aria-label="{t('Fechar')}"
+        onclick={() => (menuMaisAberto = false)}
+      ></button>
       <div class="menu-mais" role="menu" aria-label="{t('Mais ações')}">
         <button
           type="button"
@@ -410,54 +416,73 @@
 </aside>
 
 {#if menuConv}
-  <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-  <div class="ctx-backdrop" onclick={() => (menuConv = null)}>
-    <div
-      class="ctx-menu"
-      style={`left:${menuConv.x}px;top:${menuConv.y}px`}
-      onclick={(e) => e.stopPropagation()}
+  <button
+    type="button"
+    class="ctx-backdrop"
+    tabindex="-1"
+    aria-label="{t('Fechar')}"
+    onclick={() => (menuConv = null)}
+  ></button>
+  <div
+    class="ctx-menu"
+    role="menu"
+    aria-label="{t('Mais ações')}"
+    style={`left:${menuConv.x}px;top:${menuConv.y}px`}
+  >
+    <button
+      type="button"
+      class="ctx-item"
+      role="menuitem"
+      onclick={(e) => {
+        const n = menuConv.nome;
+        menuConv = null;
+        alternarFavorito(e, n);
+      }}
     >
-      <button
-        type="button"
-        class="ctx-item"
-        onclick={(e) => {
-          const n = menuConv.nome;
-          menuConv = null;
-          alternarFavorito(e, n);
-        }}
-      >
-        {favoritos.includes(menuConv.nome) ? t('☆ Remover favorito') : t('⭐ Favoritar no topo')}
-      </button>
-      <button
-        type="button"
-        class="ctx-item"
-        onclick={() => {
-          const n = menuConv.nome;
-          menuConv = null;
-          onlimpar(n);
-        }}
-      >
-        {t('🧹 Limpar mensagens')}
-      </button>
-      <button
-        type="button"
-        class="ctx-item perigo"
-        onclick={() => {
-          confirmarApagar = menuConv.nome;
-          menuConv = null;
-        }}
-      >
-        {t('🗑️ Apagar conversa')}
-      </button>
-    </div>
+      {favoritos.includes(menuConv.nome) ? t('☆ Remover favorito') : t('⭐ Favoritar no topo')}
+    </button>
+    <button
+      type="button"
+      class="ctx-item"
+      role="menuitem"
+      onclick={() => {
+        const n = menuConv.nome;
+        menuConv = null;
+        onlimpar(n);
+      }}
+    >
+      {t('🧹 Limpar mensagens')}
+    </button>
+    <button
+      type="button"
+      class="ctx-item perigo"
+      role="menuitem"
+      onclick={() => {
+        confirmarApagar = menuConv.nome;
+        menuConv = null;
+      }}
+    >
+      {t('🗑️ Apagar conversa')}
+    </button>
   </div>
 {/if}
 
 {#if confirmarApagar}
-  <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-  <div class="ctx-confirm-overlay" onclick={() => (confirmarApagar = null)}>
-    <div class="ctx-confirm-box" onclick={(e) => e.stopPropagation()}>
-      <h4 style="margin:0 0 8px;font-size:15px">{t('🗑️ Apagar conversa?')}</h4>
+  <div class="ctx-confirm-overlay">
+    <button
+      type="button"
+      class="ctx-confirm-backdrop"
+      tabindex="-1"
+      aria-label="{t('Fechar')}"
+      onclick={() => (confirmarApagar = null)}
+    ></button>
+    <div
+      class="ctx-confirm-box"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="apagar-conversa-titulo"
+    >
+      <h4 id="apagar-conversa-titulo" style="margin:0 0 8px;font-size:15px">{t('🗑️ Apagar conversa?')}</h4>
       <p style="margin:0 0 14px;font-size:13px;color:var(--muted)">
         {t('A conversa com')} <strong>{confirmarApagar}</strong> {t('será apagada e removida da lista. Se quiser conversar de novo depois, basta adicionar novamente em')} <strong>{t('+ → Descobrir na rede')}</strong> {t('ou na')} <strong>{t('Agenda')}</strong>.
       </p>
@@ -507,6 +532,10 @@
     position: fixed;
     inset: 0;
     z-index: 1290;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: default;
   }
   .menu-mais {
     position: absolute;
@@ -596,9 +625,14 @@
     position: fixed;
     inset: 0;
     z-index: 1200;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: default;
   }
   .ctx-menu {
     position: fixed;
+    z-index: 1201;
     min-width: 190px;
     background: var(--panel);
     border: 1px solid var(--border);
@@ -629,12 +663,20 @@
   .ctx-confirm-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.55);
     display: grid;
     place-items: center;
     z-index: 1250;
   }
+  .ctx-confirm-backdrop {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(15, 23, 42, 0.55);
+    cursor: default;
+  }
   .ctx-confirm-box {
+    position: relative;
     background: var(--panel);
     color: var(--text);
     border: 1px solid var(--border);

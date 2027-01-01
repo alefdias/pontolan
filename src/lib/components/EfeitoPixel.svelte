@@ -168,13 +168,14 @@
     {:else if erro}
       <div class="fx-estado fx-erro">{t('Não foi possível carregar o efeito (')}{erro})</div>
     {/if}
-    <canvas
-      bind:this={canvas}
-      class="fx-canvas"
-      class:oculto={carregando || !!erro}
-      aria-label={t('Efeito pixel {id}', { id: id })}
-      role="img"
-    ></canvas>
+    <div class="fx-canvas-wrap" role="img" aria-label={t('Efeito pixel {id}', { id: id })}>
+      <canvas
+        bind:this={canvas}
+        class="fx-canvas"
+        class:oculto={carregando || !!erro}
+        aria-hidden="true"
+      ></canvas>
+    </div>
     {#if !carregando && !erro && terminado}
       <button type="button" class="fx-controle fx-replay" onclick={repetir} title="{t('Repetir efeito')}" aria-label="{t('Repetir efeito')}">
         {t('↻ Repetir')}
@@ -210,6 +211,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+  .fx-canvas-wrap {
+    width: 100%;
   }
   .fx-canvas {
     display: block;

@@ -97,6 +97,8 @@
         {/if}
       </header>
 
+      <!-- The scrollable region must be focusable so keyboard users can read it. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <div
         class="termos-texto"
         bind:this={rolagemEl}

@@ -79,6 +79,7 @@
         type="button"
         class="emoji-btn"
         role="option"
+        aria-selected="false"
         aria-label={item.nome}
         title={`${item.nome} — ${item.e}`}
         onclick={() => escolher(item.e)}

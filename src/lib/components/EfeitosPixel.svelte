@@ -42,7 +42,7 @@
   }
 </script>
 
-<div class="fx-picker" role="dialog" aria-label="{t('Efeitos pixel')}" onkeydown={aoTecla}>
+<div class="fx-picker" role="dialog" tabindex="-1" aria-label="{t('Efeitos pixel')}" onkeydown={aoTecla}>
   <div class="fx-cabecalho">
     <div class="fx-titulo">
       <strong>{t('✨ Efeitos pixel')}</strong>

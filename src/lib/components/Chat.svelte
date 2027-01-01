@@ -556,6 +556,10 @@
       e.preventDefault()
       buscaAberta = true
       setTimeout(() => buscaEl?.focus(), 0)
+    } else if (e.key === 'Escape' && imagemAmpliada) {
+      imagemAmpliada = null
+    } else if (e.key === 'Escape' && apagarAlvo) {
+      apagarAlvo = null
     } else if (e.key === 'Escape' && buscaAberta) {
       buscaAberta = false
       termoBusca = ''
@@ -863,12 +867,15 @@
             {#each arquivosConversa as m (m.id)}
               <div class="galeria-item">
                 {#if ehImagem(m.arquivo)}
-                  <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_noninteractive_element_interactions -->
-                  <img
-                    src={urlImagem(m.arquivo.caminho)}
-                    alt={m.arquivo.nome}
+                  <button
+                    type="button"
+                    class="galeria-img-btn"
+                    aria-label={`${t('Ampliar imagem')}: ${m.arquivo.nome}`}
+                    title="{t('Ampliar imagem')}"
                     onclick={() => (imagemAmpliada = urlImagem(m.arquivo.caminho))}
-                  />
+                  >
+                    <img src={urlImagem(m.arquivo.caminho)} alt={m.arquivo.nome} />
+                  </button>
                 {:else}
                   <div class="galeria-doc">📄</div>
                 {/if}
@@ -938,13 +945,19 @@
               </div>
               {#if m.tipo === 'arquivo' && m.arquivo}
                 {#if ehImagem(m.arquivo)}
-                  <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_noninteractive_element_interactions -->
-                  <img
-                    src={urlImagem(m.arquivo.caminho)}
-                    alt={m.arquivo.nome}
-                    class="msg-img-preview"
+                  <button
+                    type="button"
+                    class="msg-img-btn"
+                    aria-label={`${t('Ampliar imagem')}: ${m.arquivo.nome}`}
+                    title="{t('Ampliar imagem')}"
                     onclick={() => (imagemAmpliada = urlImagem(m.arquivo.caminho))}
-                  />
+                  >
+                    <img
+                      src={urlImagem(m.arquivo.caminho)}
+                      alt={m.arquivo.nome}
+                      class="msg-img-preview"
+                    />
+                  </button>
                 {:else if ehAudio(m.arquivo)}
                   <div class="msg-audio-wrap">
                     <span style="font-size:12px;font-weight:600">{t('🎙️ Mensagem de voz')}</span>
@@ -1357,11 +1370,22 @@
 </section>
 
 {#if apagarAlvo}
-  <div class="overlay" role="presentation" onclick={() => (apagarAlvo = null)}>
-    <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-    <div class="modal" style="max-width:360px" onclick={(e) => e.stopPropagation()}>
+  <div
+    class="overlay"
+    role="presentation"
+    onclick={(e) => {
+      if (e.target === e.currentTarget) apagarAlvo = null
+    }}
+  >
+    <div
+      class="modal"
+      style="max-width:360px"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="apagar-mensagem-titulo"
+    >
       <header class="modal-head">
-        <h3>{t('🗑️ Apagar mensagem')}</h3>
+        <h3 id="apagar-mensagem-titulo">{t('🗑️ Apagar mensagem')}</h3>
         <button class="icon" onclick={() => (apagarAlvo = null)} aria-label="{t('Fechar')}">✕</button>
       </header>
       <div class="modal-body" style="display:flex;flex-direction:column;gap:10px">
@@ -1389,10 +1413,15 @@
 {/if}
 
 {#if imagemAmpliada}
-  <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-  <div class="img-lightbox" onclick={() => (imagemAmpliada = null)}>
+  <button
+    type="button"
+    class="img-lightbox"
+    aria-label="{t('Fechar')}"
+    title="{t('Fechar')}"
+    onclick={() => (imagemAmpliada = null)}
+  >
     <img src={imagemAmpliada} alt="{t('Visualização ampliada')}" />
-  </div>
+  </button>
 {/if}
 
 {#if printEditorAberto}
@@ -1552,6 +1581,14 @@
     font-size: 11px;
     cursor: pointer;
   }
+  .msg-img-btn {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+    border-radius: 8px;
+  }
   .msg-img-preview {
     max-width: 260px;
     max-height: 200px;
@@ -1564,6 +1601,10 @@
   .img-lightbox {
     position: fixed;
     inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
     background: rgba(15, 23, 42, 0.85);
     display: grid;
     place-items: center;
@@ -1766,12 +1807,22 @@
     gap: 4px;
     font-size: 11px;
   }
+  .galeria-img-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    border-radius: 6px;
+    cursor: zoom-in;
+  }
   .galeria-item img {
     width: 100%;
     height: 60px;
     object-fit: cover;
     border-radius: 6px;
     cursor: zoom-in;
+    display: block;
   }
   .galeria-doc {
     height: 60px;

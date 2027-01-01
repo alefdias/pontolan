@@ -1120,6 +1120,39 @@ a:focus-visible,
   min-height: 32px;
 }
 
+/* Accessibility: honor reduced-motion preferences for animations and transitions */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Accessibility: stronger borders, text and focus rings when more contrast is requested */
+@media (prefers-contrast: more) {
+  :root {
+    --border: #475569;
+    --border-soft: #64748b;
+    --muted: #334155;
+    --text: #000000;
+    --accent: #1d4ed8;
+  }
+  :root[data-theme='dark'] {
+    --border: #a1a1aa;
+    --border-soft: #71717a;
+    --muted: #e4e4e7;
+    --text: #ffffff;
+    --accent: #60a5fa;
+  }
+  :focus-visible {
+    outline-width: 3px;
+  }
+}
+
 /* ---------- Embedded tabs in the main screen (no floating popup/modal) ---------- */
 .embedded-stage {
   flex: 1;
