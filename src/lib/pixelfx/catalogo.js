@@ -1,6 +1,6 @@
-// Efeitos pixel do projeto pixelfx (https://github.com/patch-gg/pixelfx), licença MIT.
-// Arquivo gerado automaticamente a partir de src/fx/*/\*.js — não editar à mão.
-// Atribuição completa em ./LICENSE e ./NOTICE.md.
+// Pixel effects from the pixelfx project (https://github.com/patch-gg/pixelfx), MIT license.
+// Automatically generated from src/fx/*/\*.js — do not edit by hand.
+// Full attribution in ./LICENSE and ./NOTICE.md.
 
 export const CATEGORIAS_EFEITO = [
   { id: "moves", nome: "Golpes", icone: "⚔️" },
