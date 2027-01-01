@@ -28,7 +28,7 @@
   let salvandoPrivacidade = $state(false)
   let senhaRemota = $state(localStorage.getItem('pontolan_remote_pass') || '')
   let respostaAuto = $state('')
-  // Sem resposta personalizada salva, o texto padrão acompanha o idioma atual.
+  // Without a saved custom reply, the default text follows the current language.
   $effect(() => {
     idiomaAtual
     respostaAuto = localStorage.getItem('pontolan_auto_reply') ??

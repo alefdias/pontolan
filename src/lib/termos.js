@@ -1,5 +1,5 @@
-// Termos de Uso e Política de Privacidade: controle de aceite e rolagem.
-// Módulo puro (sem runes) para poder ser testado com node --test.
+// Terms of Use and Privacy Policy: acceptance and scroll control.
+// Pure module (no runes) so it can be tested with node --test.
 
 export const VERSAO_TERMOS = '1.0'
 export const CHAVE_TERMOS_ACEITOS = 'pontolan_termos_aceitos'

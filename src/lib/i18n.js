@@ -1,5 +1,5 @@
-// Tradução de interface e busca localizada de efeitos pixel.
-// Módulo puro (sem runes) para poder ser testado com node --test.
+// UI translation and localized pixel effect search.
+// Pure module (no runes) so it can be tested with node --test.
 
 import { DICIONARIO_EN } from './locales/en.js'
 import { DICIONARIO_ES } from './locales/es.js'
@@ -44,8 +44,8 @@ export function normalizarIdioma(id) {
   return normalizarIdiomaOuNulo(id) ?? IDIOMA_PADRAO
 }
 
-// Fuso horários do Brasil para reconhecer o país mesmo quando o sistema
-// está configurado em outro idioma (ex.: en-US com America/Sao_Paulo).
+// Brazilian time zones to recognize the country even when the system
+// is set to another language (e.g. en-US with America/Sao_Paulo).
 const FUSO_BRASIL = /^America\/(Sao_Paulo|Manaus|Fortaleza|Recife|Bahia|Belem|Cuiaba|Campo_Grande|Rio_Branco|Noronha|Porto_Velho|Boa_Vista|Maceio|Araguaina|Santarem|Eirunepe|Jipelago)$/i
 
 function opcoesIntl(ambiente) {
@@ -64,7 +64,7 @@ export function detectarIdiomaInicial(ambiente = globalThis) {
   const { locale, timeZone } = opcoesIntl(ambiente)
   if (typeof locale === 'string') idiomas.push(locale)
 
-  // Brasil (idioma pt ou fuso brasileiro) sempre abre em português.
+  // Brazil (pt language or Brazilian time zone) always opens in Portuguese.
   if (idiomas.some((id) => normalizarIdiomaOuNulo(id) === 'pt-BR') || FUSO_BRASIL.test(timeZone || '')) {
     return 'pt-BR'
   }

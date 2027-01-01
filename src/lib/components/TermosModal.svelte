@@ -42,7 +42,7 @@
 
   $effect(() => {
     if (!aberto) return
-    // Reinicia a leitura quando o modal abre ou o idioma/texto muda.
+    // Resets the reading when the modal opens or the language/text changes.
     texto
     leuAteFim = false
     marcouAceite = false

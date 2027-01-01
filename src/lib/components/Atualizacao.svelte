@@ -1,8 +1,8 @@
 <script>
   import { t } from '../i18n.svelte.js'
-  // Atualização automática via GitHub Releases (`latest.json`).
-  // Só funciona com o app instalado e com internet; em desenvolvimento o
-  // `check()` falha e é ignorado em silêncio.
+  // Automatic update via GitHub Releases (`latest.json`).
+  // Only works with the installed app and an internet connection; in development
+  // `check()` fails and is silently ignored.
   import { check } from '@tauri-apps/plugin-updater'
   import { relaunch } from '@tauri-apps/plugin-process'
 
@@ -17,12 +17,12 @@
       const achada = await check()
       if (achada?.available) nova = achada
     } catch {
-      // offline, app portátil ou endpoint ainda sem release: sem barulho
+      // offline, portable app, or endpoint without a release yet: stay quiet
     }
   }
 
   ;(async () => {
-    // deixa o app abrir primeiro; depois procura updates de hora em hora
+    // lets the app open first; then checks for updates hourly
     setTimeout(verificar, 8000)
     setInterval(verificar, 60 * 60 * 1000)
   })()

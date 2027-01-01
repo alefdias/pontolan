@@ -24,7 +24,7 @@
   } = $props();
 
   let menuConv = $state(null); // { nome, x, y }
-  let confirmarApagar = $state(null); // nome da conversa
+  let confirmarApagar = $state(null); // conversation name
   let menuMaisAberto = $state(false);
 
   function abrirMenuConv(e, nome) {

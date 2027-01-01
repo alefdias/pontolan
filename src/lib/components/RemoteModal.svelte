@@ -189,7 +189,7 @@
         if (!loopCapturaAtivo) break
         await api.enviarSinalRemoto(alvo, { tipo: 'frame', data })
       } catch {
-        // tenta no próximo ciclo
+        // try again on the next cycle
       }
       const gasto = Date.now() - inicio
       const espera = Math.max(30, 85 - gasto)
@@ -198,7 +198,7 @@
   }
 
   async function aceitar(alvo) {
-    // 1) Tenta captura nativa da tela inteira no Windows (sem abrir popup de escolher tela!)
+    // 1) Tries native full-screen capture on Windows (without opening a screen picker popup!)
     try {
       const primeiroFrame = await api.capturarTela()
       par = alvo
@@ -210,7 +210,7 @@
       iniciarLoopNativo(alvo)
       return
     } catch {
-      // Fora do Windows ou erro na captura nativa: cai no fallback WebRTC
+      // Outside Windows or native capture error: falls back to WebRTC
     }
 
     try {

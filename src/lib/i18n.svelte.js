@@ -1,5 +1,5 @@
-// Estado reativo do idioma do aplicativo (runes do Svelte 5).
-// Qualquer componente que chamar t() passa a reagir quando o idioma muda.
+// Reactive app language state (Svelte 5 runes).
+// Any component calling t() reacts when the language changes.
 
 import { CHAVE_IDIOMA, normalizarIdioma, resolverIdiomaInicial, traduzir } from './i18n.js'
 
@@ -36,7 +36,7 @@ export function definirIdioma(id) {
   try {
     localStorage.setItem(CHAVE_IDIOMA, normalizado)
   } catch {
-    // Armazenamento indisponível (ex.: modo privado); idioma vale pela sessão.
+    // Storage unavailable (e.g. private mode); language lasts for the session.
   }
   return normalizado
 }

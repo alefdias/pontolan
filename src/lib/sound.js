@@ -7,7 +7,7 @@ function obterCtx() {
   if (!AudioCtx) return null
   if (!ctx) {
     ctx = new AudioCtx()
-    // Compressor + master gain no máximo para deixar o som bem alto sem estourar
+    // Compressor + master gain at max to make the sound very loud without clipping
     const comp = ctx.createDynamicsCompressor()
     comp.threshold.setValueAtTime(-12, ctx.currentTime)
     comp.knee.setValueAtTime(10, ctx.currentTime)
@@ -24,7 +24,7 @@ function obterCtx() {
   return ctx
 }
 
-// Desbloqueia o AudioContext no primeiro clique/tecla do usuário (necessário no WebView2).
+// Unlocks the AudioContext on the user's first click/keypress (required in WebView2).
 if (typeof window !== 'undefined') {
   const desbloquear = () => {
     try {
@@ -93,7 +93,7 @@ function dispararSom(c, tipo) {
     osc.start(agora)
     osc.stop(agora + 0.12)
   } else {
-    // Recebimento de mensagem: toque duplo forte e bem audível
+    // Incoming message: loud, clearly audible double tone
     tocarNota(c, dest, 988, agora, 0.18, 0.95, 'triangle')
     tocarNota(c, dest, 1480, agora, 0.18, 0.45, 'square')
     tocarNota(c, dest, 1318, agora + 0.11, 0.24, 0.95, 'triangle')
@@ -113,7 +113,7 @@ export function tocarSom(tipo = 'receber') {
     }
     dispararSom(c, tipo)
   } catch {
-    // ignora se áudio não estiver disponível
+    // ignore if audio is unavailable
   }
 }
 

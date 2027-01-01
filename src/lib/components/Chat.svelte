@@ -273,7 +273,7 @@
     api.abrirArquivo(arq.caminho)
   }
 
-  // --- Gravação de áudio (mensagem de voz) ---
+  // --- Audio recording (voice message) ---
   let gravandoAudio = $state(false)
   let segundosAudio = $state(0)
   let mediaRecorder = null
@@ -387,7 +387,7 @@
     }
   }
 
-  // --- Editor rápido de print (Ctrl+V com rabisco) ---
+  // --- Quick screenshot editor (Ctrl+V with doodle) ---
   let printEditorAberto = $state(false)
   let printCanvas = $state(null)
   let printCor = $state('#ef4444')
@@ -457,13 +457,13 @@
       }
       fecharEditorPrint()
     } catch {
-      // ignora
+      // ignore
     } finally {
       enviandoPrint = false
     }
   }
 
-  // --- Confirmação de leitura em Avisos Gerais (Broadcast) ---
+  // --- Read receipt in General Announcements (Broadcast) ---
   function parseAviso(txt) {
     const linhas = (txt || '').split('\n')
     const m = linhas[0]?.match(/^📢 \[AVISO:([^\]]+)\]$/)
@@ -605,7 +605,7 @@
   })
 
   $effect(() => {
-    // rola para o fim quando chegam mensagens, troca de conversa ou muda a digitação
+    // scrolls to the bottom when messages arrive, the conversation changes, or typing changes
     mensagens.length
     digitando
     nome
@@ -695,11 +695,11 @@
       const caminhos = Array.isArray(escolha) ? escolha : [escolha]
       for (const caminho of caminhos) await onarquivo(caminho)
     } catch {
-      // fora do Tauri (dev no navegador) não há seletor nativo
+      // outside Tauri (browser dev) there is no native picker
     }
   }
 
-  // A pasta vira um .zip no backend antes de sair (mesmo protocolo de arquivo).
+  // The folder is zipped in the backend before sending (same file protocol).
   async function anexarPasta() {
     try {
       const defaultPath = await desktopDir().catch(() => undefined)
@@ -712,7 +712,7 @@
       if (!escolha) return
       await onarquivo(Array.isArray(escolha) ? escolha[0] : escolha)
     } catch {
-      // idem
+      // same as above
     }
   }
 

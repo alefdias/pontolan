@@ -32,7 +32,7 @@ export const api = {
   abrirArquivo: (caminho) => invoke('open_file', { caminho }),
   abrirPasta: (caminho) => invoke('open_folder', { caminho }),
   limparConversa: (nome) => invoke('clear_conversation', { nome }),
-  // Arquivo ou pasta: pasta é compactada em .zip antes de sair.
+  // File or folder: folders are zipped before being sent.
   enviarCaminho: (nome, caminho) => invoke('send_path', { nome, caminho }),
   buscarMensagens: (termo, limite = 200) => invoke('search_messages', { termo, limite }),
   registrarChamada: (dados) => invoke('log_call', dados),

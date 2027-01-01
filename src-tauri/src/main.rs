@@ -1,4 +1,4 @@
-// Evita abrir um console junto da janela no Windows.
+// Prevents opening a console alongside the window on Windows.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {

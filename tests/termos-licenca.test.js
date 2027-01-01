@@ -13,8 +13,8 @@ import {
 } from '../src/lib/termos.js'
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-// Normaliza CRLF para LF: no Windows o checkout do Git pode converter quebras
-// de linha e os testes de texto devem passar igual em qualquer sistema.
+// Normalizes CRLF to LF: on Windows, Git checkout may convert line
+// endings, and text tests must pass the same on any system.
 const ler = (p) => fs.readFileSync(path.join(raiz, p), 'utf8').replace(/\r\n/g, '\n')
 const lerBuf = (p) => fs.readFileSync(path.join(raiz, p))
 
@@ -105,8 +105,8 @@ test('termos legais existem em pt-BR, en e es com conteúdo e oferta de código-
 
 test('arquivo combinado do instalador reúne os três idiomas e está pronto para NSIS/MSI', () => {
   const bytes = lerBuf('legal/termos-e-privacidade-instalador.txt')
-  // Sem BOM: o Tauri converte o arquivo em RTF cp1252 para o WiX e o U+FEFF
-  // quebra o light.exe (LGHT0311). O NSIS recebe BOM próprio do Tauri.
+  // No BOM: Tauri converts the file to cp1252 RTF for WiX, and U+FEFF
+  // breaks light.exe (LGHT0311). NSIS gets its own BOM from Tauri.
   assert.notDeepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf])
   const texto = bytes.toString('utf8')
   assert.ok(!texto.includes('\uFEFF'), 'o RTF do WiX não aceita BOM (U+FEFF)')
@@ -160,7 +160,7 @@ test('rolouAteOFim exige rolagem até o final, com margem de tolerância', () =>
   assert.equal(rolouAteOFim({ scrollTop: 1400, scrollHeight: 2000, clientHeight: 400 }), false)
   assert.equal(rolouAteOFim({ scrollTop: 1590, scrollHeight: 2000, clientHeight: 400 }), true)
   assert.equal(rolouAteOFim({ scrollTop: 1600, scrollHeight: 2000, clientHeight: 400 }), true)
-  // Conteúdo inteiro já visível: considerado lido até o fim.
+  // Entire content already visible: considered read to the end.
   assert.equal(rolouAteOFim({ scrollTop: 0, scrollHeight: 380, clientHeight: 400 }), true)
   assert.equal(rolouAteOFim(), true)
 })

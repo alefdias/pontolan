@@ -1,7 +1,7 @@
-//! Ponte entre o front (Svelte) e o núcleo Rust.
+//! Bridge between the frontend (Svelte) and the Rust core.
 //!
-//! Todos os comandos devolvem exatamente o formato que `src/lib/api.js` espera.
-//! Erros viram `String` legível em português — o front mostra direto no toast.
+//! Every command returns exactly the format `src/lib/api.js` expects.
+//! Errors become a human-readable `String` in Portuguese — the frontend shows it directly in the toast.
 
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
@@ -134,8 +134,8 @@ pub fn add_contact(state: Estado<'_>, nome: String, host: String, porta: u16) ->
     Ok(())
 }
 
-/// Evita duas entradas para a mesma máquina: em rede com muitas estações isso
-/// gera conversa duplicada e confusão sobre qual IP está certo.
+/// Prevents two entries for the same machine: on a network with many stations this
+/// creates duplicate conversations and confusion about which IP is correct.
 fn conferir_ip_livre(state: &Estado<'_>, nome: &str, host: &str) -> Res<()> {
     let ocupado = state
         .contatos()
@@ -330,7 +330,7 @@ pub fn save_voice_note(
     bytes: Vec<u8>,
     ext: Option<String>,
 ) -> Res<String> {
-    // Áudios ficam dentro da pasta de dados do app (`.../sistema`), não em Downloads.
+    // Audio files live inside the app data folder (`.../sistema`), not in Downloads.
     let dir = net::pasta_audios(&state.dados);
     std::fs::create_dir_all(&dir).map_err(|e| format!("erro criando pasta de áudio: {e}"))?;
     let extensao = match ext.as_deref().map(str::trim) {
@@ -674,9 +674,9 @@ pub async fn cancel_file(state: Estado<'_>, nome: String, id: String) -> Res<()>
     net::cancelar_arquivo(&st, &nome, &id).await.map_err(erro)
 }
 
-// ---------------------------------------------------------------- histórico
+// ---------------------------------------------------------------- history
 
-/// Busca no histórico inteiro (todas as conversas), não só no que a tela tem.
+/// Searches the entire history (all conversations), not just what the screen has.
 #[tauri::command]
 pub fn search_messages(state: Estado<'_>, termo: String, limite: Option<u32>) -> Res<Vec<Mensagem>> {
     let limite = limite.unwrap_or(200);
@@ -686,10 +686,10 @@ pub fn search_messages(state: Estado<'_>, termo: String, limite: Option<u32>) ->
         .map_err(erro)
 }
 
-// ----------------------------------------------------------------- chamadas
+// ----------------------------------------------------------------- calls
 
-/// Registra uma chamada no histórico. `status` aceita `atendida`, `perdida`,
-/// `recusada` e `falhou`; `duracao` é em segundos.
+/// Records a call in history. `status` accepts `atendida`, `perdida`,
+/// `recusada`, and `falhou`; `duracao` is in seconds.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 pub fn log_call(
@@ -753,7 +753,7 @@ pub fn mark_calls_seen(state: Estado<'_>) -> Res<()> {
     Ok(())
 }
 
-// ----------------------------------------------------------------- presença
+// ----------------------------------------------------------------- presence
 
 const PRESENCAS: [&str; 4] = ["disponivel", "ocupado", "ausente", "nao_perturbe"];
 
@@ -775,7 +775,7 @@ pub fn set_presence(state: Estado<'_>, estado: String) -> Res<()> {
 
 // ------------------------------------------------------------- Wake-on-LAN
 
-/// Grava (ou apaga, se vazio) o MAC usado para ligar a máquina remotamente.
+/// Stores (or deletes, if empty) the MAC used to wake the machine remotely.
 #[tauri::command]
 pub fn set_contact_mac(state: Estado<'_>, nome: String, mac: Option<String>) -> Res<()> {
     let nome = nome.trim();
@@ -784,7 +784,7 @@ pub fn set_contact_mac(state: Estado<'_>, nome: String, mac: Option<String>) -> 
     let mac = mac.unwrap_or_default();
     let mac = mac.trim();
     if !mac.is_empty() {
-        // Valida antes de gravar: um MAC torto só falharia na hora de ligar.
+        // Validates before writing: a malformed MAC would only fail when waking.
         wol::normalizar_mac(mac).map_err(erro)?;
     }
 
@@ -794,7 +794,7 @@ pub fn set_contact_mac(state: Estado<'_>, nome: String, mac: Option<String>) -> 
     Ok(())
 }
 
-/// Envia o pacote mágico para o MAC cadastrado na agenda.
+/// Sends the magic packet to the MAC saved in the contacts list.
 #[tauri::command]
 pub fn wake_on_lan(state: Estado<'_>, nome: String) -> Res<()> {
     let nome = nome.trim();
@@ -817,10 +817,10 @@ pub fn wake_on_lan(state: Estado<'_>, nome: String) -> Res<()> {
     wol::acordar(&mac, host.as_deref()).map_err(erro)
 }
 
-// ------------------------------------------------------------ envio de pasta
+// ------------------------------------------------------------ folder sending
 
-/// Envia arquivo ou pasta. Pasta vira um `.zip` temporário (sem compressão) e
-/// segue o mesmo protocolo de arquivo — o destinatário recebe um `.zip` normal.
+/// Sends a file or folder. A folder becomes a temporary `.zip` (uncompressed) and
+/// follows the same file protocol — the recipient receives a normal `.zip`.
 #[tauri::command]
 pub async fn send_path(state: Estado<'_>, nome: String, caminho: String) -> Res<Mensagem> {
     let st = state.inner().clone();

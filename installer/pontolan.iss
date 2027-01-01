@@ -1,7 +1,7 @@
 ﻿; Script do Instalador Windows (Inno Setup 6) — PontoLAN
-; Licença do projeto: AGPL-3.0-or-later
-; Exibe Termos de Uso + Política de Privacidade em pt-BR, English e Español.
-; O aceite só é liberado depois que o usuário rola o texto até o fim.
+; Project license: AGPL-3.0-or-later
+; Shows Terms of Use + Privacy Policy in pt-BR, English, and Español.
+; Acceptance is only enabled after the user scrolls the text to the end.
 
 #define MyAppName "PontoLAN"
 #define MyAppVersion "0.9.20"
@@ -44,7 +44,7 @@ Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-; Documentos legais embutidos no instalador (Extraídos temporariamente por idioma no [Code]).
+; Legal documents embedded in the installer (Temporarily extracted per language in [Code]).
 Source: "..\legal\termos-e-privacidade.pt-BR.txt"; DestDir: "{tmp}"; Flags: dontcopy
 Source: "..\legal\termos-e-privacidade.en.txt"; DestDir: "{tmp}"; Flags: dontcopy
 Source: "..\legal\termos-e-privacidade.es.txt"; DestDir: "{tmp}"; Flags: dontcopy
@@ -57,23 +57,23 @@ Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\pontolan.ico"; Tasks: desktopicon
 
 [Registry]
-; A partir da 0.8.6 o início automático é gravado pelo próprio app em HKCU,
-; evitando duas entradas (HKLM + HKCU) e dois processos no logon. Entradas
-; HKLM antigas são removidas no [Code] abaixo.
+; Starting with 0.8.6, autostart is written by the app itself in HKCU,
+; avoiding two entries (HKLM + HKCU) and two processes at logon. Old
+; HKLM entries are removed in the [Code] section below.
 
 [Run]
-; Libera a porta 47800/TCP e o executável (TCP/UDP para chamadas) apenas em redes locais (domain,private)
+; Opens port 47800/TCP and the executable (TCP/UDP for calls) only on local networks (domain,private)
 Filename: "netsh"; Parameters: "advfirewall firewall add rule name=""PontoLAN"" dir=in action=allow protocol=TCP localport=47800 profile=domain,private"; Flags: runhidden waituntilterminated; StatusMsg: "{cm:FirewallPortaMsg}"
 Filename: "netsh"; Parameters: "advfirewall firewall add rule name=""PontoLAN (app)"" dir=in action=allow program=""{app}\{#MyAppExeName}"" enable=yes profile=domain,private"; Flags: runhidden waituntilterminated; StatusMsg: "{cm:FirewallAppMsg}"
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
-; Remove as duas regras de firewall criadas na instalação (sem abrir janela preta)
+; Removes the two firewall rules created during installation (without opening a black window)
 Filename: "netsh"; Parameters: "advfirewall firewall delete rule name=""PontoLAN"""; Flags: runhidden waituntilterminated; RunOnceId: "RemoveFirewallRule"
 Filename: "netsh"; Parameters: "advfirewall firewall delete rule name=""PontoLAN (app)"""; Flags: runhidden waituntilterminated; RunOnceId: "RemoveFirewallAppRule"
 
 [CustomMessages]
-; ----- Português (pt-BR) -----
+; ----- Portuguese (pt-BR) -----
 brazilianportuguese.TermosPaginaTitulo=Termos de Uso e Política de Privacidade
 brazilianportuguese.TermosPaginaDescricao=Leia os termos até o fim para liberar o aceite e continuar a instalação.
 brazilianportuguese.TermosInstrucao=Role o texto abaixo até o final. A caixa de aceite será liberada quando você chegar ao fim.
@@ -179,12 +179,12 @@ begin
   if not GetScrollInfo(TermosMemo.Handle, SB_VERT, Info) then
     Exit;
 
-  // Sem barra de rolagem ou conteúdo que cabe inteiro na janela: já está no fim.
+  // No scrollbar or content that fits entirely in the window: already at the end.
   if (Info.nMax <= Info.nPage) or (Info.nMax <= 0) then
     Exit;
 
-  // Área rolável chega ao fim quando nPos alcança nMax - nPage + 1.
-  // Tolerância de 2 linhas para não prender o usuário em arredondamentos.
+  // Scrollable area reaches the end when nPos reaches nMax - nPage + 1.
+  // 2-line tolerance so the user is not stuck by rounding.
   Result := Info.nPos >= (Info.nMax - Info.nPage - 1);
 end;
 
@@ -320,8 +320,8 @@ procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
   begin
-    // Remove a entrada HKLM criada por versões antigas do instalador.
-    // O app grava a única entrada de autostart em HKCU ao iniciar.
+    // Removes the HKLM entry created by older installer versions.
+    // The app writes the single autostart entry to HKCU on startup.
     RegDeleteValue(HKLM, 'Software\Microsoft\Windows\CurrentVersion\Run', 'PontoLAN');
   end;
 end;
@@ -349,7 +349,7 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usPostUninstall then
   begin
-    // Limpa eventual entrada antiga do NSIS e autostart do usuário atual
+    // Cleans up any old NSIS entry and the current user's autostart
     RegDeleteKeyIncludingSubkeys(HKLM, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\PontoLAN');
     RegDeleteKeyIncludingSubkeys(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\PontoLAN');
     RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'PontoLAN');

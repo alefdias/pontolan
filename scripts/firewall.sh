@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Abre a porta do PontoLAN no firewall do Linux.
-# Uso: sudo bash scripts/firewall.sh [--remover]
+# Opens the PontoLAN port in the Linux firewall.
+# Usage: sudo bash scripts/firewall.sh [--remove]
 #
-# O app escuta em 47800/TCP. Chamadas de voz/vídeo usam WebRTC (UDP de alta porta)
-# entre as máquinas da LAN; em redes domésticas/privadas isso normalmente já é
-# permitido. Este script cuida apenas da porta de mensagens.
+# The app listens on 47800/TCP. Voice/video calls use WebRTC (high-port UDP)
+# between LAN machines; on home/private networks this is usually already
+# allowed. This script only handles the messaging port.
 
 set -euo pipefail
 

@@ -1098,7 +1098,7 @@ textarea {
   }
 }
 
-/* Acessibilidade: foco sempre visível em qualquer controle navegável por teclado */
+/* Accessibility: focus always visible on any keyboard-navigable control */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -1113,14 +1113,14 @@ a:focus-visible,
   outline-offset: 2px;
 }
 
-/* Área de toque mínima de 32x32 px para botões de ícone */
+/* Minimum 32x32 px touch target for icon buttons */
 .icon,
 .btn-icone {
   min-width: 32px;
   min-height: 32px;
 }
 
-/* ---------- Abas embutidas na tela principal (sem popup/modal flutuante) ---------- */
+/* ---------- Embedded tabs in the main screen (no floating popup/modal) ---------- */
 .embedded-stage {
   flex: 1;
   min-width: 0;
@@ -1185,7 +1185,7 @@ a:focus-visible,
   background: var(--bg-soft);
 }
 
-/* ---------- Chamada em tela cheia na área da conversa + gaveta lateral de chat ---------- */
+/* ---------- Full-screen call in the conversation area + side chat drawer ---------- */
 .chat-call-shell {
   display: flex;
   flex-direction: column;

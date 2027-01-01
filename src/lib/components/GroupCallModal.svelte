@@ -17,7 +17,7 @@
   let selecionados = $state([])
   let convite = $state(null) // { de, salaId, participantes }
   let salaId = $state(null)
-  let participantes = $state([]) // lista de nomes na sala
+  let participantes = $state([]) // list of names in the room
   let streamLocal = $state(null)
   let videoLocalEl = $state(null)
   let remotos = $state({}) // { [nome]: MediaStream }
@@ -175,7 +175,7 @@
     streamLocal = await abrirMidiaLocal()
     modo = 'ativa'
 
-    // Quem entra envia offer para cada participante já presente na sala
+    // Whoever joins sends an offer to each participant already in the room
     for (const alvo of outros) {
       try {
         const pc = await criarPeer(alvo)

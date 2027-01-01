@@ -70,8 +70,8 @@ import { listen } from '@tauri-apps/api/event'
     buscaAberto = false
   }
 
-  // Modais contextuais (Descobrir, Salas, Broadcast e Notas) não ocupam mais
-  // abas próprias: abrem sobre a conversa atual.
+  // Contextual modals (Discover, Rooms, Broadcast, and Notes) no longer have
+  // their own tabs: they open on top of the current conversation.
   function abrirModal(nome) {
     fecharTodasAbas()
     if (nome === 'descobrir') descobrirAberto = true
@@ -129,8 +129,8 @@ import { listen } from '@tauri-apps/api/event'
   }
   let alertaUrgente = $state(null) // { contato, texto }
   let pedidoConexao = $state(null) // { id, nome, host, porta, fingerprint }
-  let encaminhando = $state(null) // mensagem a encaminhar
-  let updateDisponivel = $state(null) // objeto update do Tauri
+  let encaminhando = $state(null) // message to forward
+  let updateDisponivel = $state(null) // Tauri update object
   let atualizandoApp = $state(false)
   let verificandoUpdate = false
   let notifMensagem = $state(null) // { contato, texto }
@@ -178,7 +178,7 @@ import { listen } from '@tauri-apps/api/event'
         })
       }
     } catch {
-      // Sem permissão ou ambiente sem suporte: o banner na tela continua valendo.
+      // No permission or unsupported environment: the on-screen banner still applies.
     }
   }
 
@@ -197,7 +197,7 @@ import { listen } from '@tauri-apps/api/event'
         await notificarAtualizacao(up.version)
       }
     } catch {
-      // offline, app portátil ou endpoint ainda sem release: sem barulho
+      // offline, portable app, or endpoint without a release yet: stay quiet
     } finally {
       verificandoUpdate = false
     }
@@ -225,7 +225,7 @@ import { listen } from '@tauri-apps/api/event'
     updateDisponivel = null
   }
 
-  // Garante o tema Azul (#2563eb) como padrão em instalações novas e atualizadas
+  // Ensures the Blue theme (#2563eb) as default in new and updated installations
   try {
     if (!localStorage.getItem('pontolan_accent_default_blue')) {
       localStorage.removeItem('pontolan_accent')
@@ -371,7 +371,7 @@ import { listen } from '@tauri-apps/api/event'
   let chamadasAberto = $state(false)
   let buscaAberto = $state(false)
   let chamadas = $state([])
-  // Registro da chamada em andamento, para gravar no histórico ao encerrar.
+  // Record of the ongoing call, to save in history when it ends.
   let chamadaInfo = null
   let somAtivo = $state(localStorage.getItem('pontolan_som') !== '0')
 
@@ -460,7 +460,7 @@ import { listen } from '@tauri-apps/api/event'
         onboardingAberto = true
       }
     } catch {
-      // o backend pode ainda não estar pronto durante o polling
+      // the backend may not be ready yet during polling
     }
   }
 
@@ -544,7 +544,7 @@ import { listen } from '@tauri-apps/api/event'
       return
     }
     try {
-      // `send_path` compacta a pasta em .zip no backend; arquivo vai direto.
+      // `send_path` zips the folder in the backend; files go directly.
       const m = await api.enviarCaminho(atual, caminho)
       if (m?.id && !mensagens.some((x) => x.id === m.id)) {
         mensagens = [...mensagens, m]
@@ -611,7 +611,7 @@ import { listen } from '@tauri-apps/api/event'
     }
   }
 
-  /// Grava a chamada no histórico e atualiza o contador de perdidas.
+  /// Saves the call in history and updates the missed-call counter.
   async function fecharChamada(motivo = null) {
     pararToqueChamada()
     chamadaAtiva = false
@@ -622,7 +622,7 @@ import { listen } from '@tauri-apps/api/event'
     chamadaInfo = null
     if (!info) return
 
-    // O motivo pode vir do botão (recusar) ou do sinal recebido do outro lado.
+    // The reason may come from the button (decline) or the signal received from the other side.
     const razao = motivo || info.motivo
     const inicioContagem = info.atendidaEm || info.inicio
     const duracao = info.atendida
@@ -650,7 +650,7 @@ import { listen } from '@tauri-apps/api/event'
       if (chamadasAberto) chamadas = await api.chamadas()
       await carregarBase()
     } catch {
-      // histórico é secundário: nunca deve atrapalhar o encerramento
+      // history is secondary: it must never get in the way of ending the call
     }
   }
 
@@ -749,7 +749,7 @@ import { listen } from '@tauri-apps/api/event'
                 notificar(`PontoLAN — ${quemEnviou}`, previa)
               }
             }
-            // Auto-resposta quando Ausente ou Ocupado (max 1x a cada 5 min por contato)
+            // Auto-reply when Away or Busy (max once every 5 min per contact)
             const st = localStorage.getItem('pontolan_status') || 'disponivel'
             const autoMsg = (
               localStorage.getItem('pontolan_auto_reply') ??
@@ -888,7 +888,7 @@ import { listen } from '@tauri-apps/api/event'
           if (!o?.id) return
           const ehVoz = /^audio-\d{8}-\d{6}\.(wav|webm|ogg|mp3|m4a)$/i.test(o.nome || '')
           if (ehVoz) {
-            // Mensagem de voz é aceita automaticamente para já aparecer o player e notificar no evento 'mensagem'
+            // Voice messages are accepted automatically so the player appears right away and 'mensagem' is emitted
             api.aceitarArquivo(o.contato, o.id).catch(() => {
               if (!ofertas.some((x) => x.id === o.id)) ofertas = [...ofertas, o]
             })
@@ -924,7 +924,7 @@ import { listen } from '@tauri-apps/api/event'
             try {
               mensagens = await api.mensagens(atual)
             } catch {
-              // ignora
+              // ignore
             }
           }
           await carregarBase()
@@ -1004,7 +1004,7 @@ import { listen } from '@tauri-apps/api/event'
             pararToqueChamada()
           }
 
-          // "reject"/"hangup" antes de atender: registra o motivo real.
+          // "reject"/"hangup" before answering: records the real reason.
           if (
             chamadaInfo &&
             !chamadaInfo.atendida &&
@@ -1013,8 +1013,8 @@ import { listen } from '@tauri-apps/api/event'
             chamadaInfo.motivo = sinal.tipo === 'reject' ? 'recusada' : null
           }
 
-          // ICE, answer, hangup e reject vão para o modal: ele enfileira os
-          // candidatos até o peer existir em vez de descartá-los.
+          // ICE, answer, hangup, and reject go to the modal: it queues the
+          // candidates until the peer exists instead of dropping them.
           callModal?.processarSinal(sinal, quem)
         })
       )
@@ -1062,7 +1062,7 @@ import { listen } from '@tauri-apps/api/event'
       }
     }, 5000)
 
-    // Checa atualização ao abrir e a cada hora, com notificação nativa.
+    // Checks for updates on open and every hour, with a native notification.
     const abrirUpdate = setTimeout(() => {
       enviarMeuAvatarParaOnline()
       verificarAtualizacao(true)
@@ -1090,7 +1090,7 @@ import { listen } from '@tauri-apps/api/event'
         try {
           cancelar()
         } catch {
-          // ignora
+          // ignore
         }
       }
     }
@@ -1114,7 +1114,7 @@ import { listen } from '@tauri-apps/api/event'
       canvas.height = size
       const ctx = canvas.getContext('2d')
       if (!ctx) return
-      // Círculo vermelho vibrante com borda branca (estilo WhatsApp no Windows)
+      // Vibrant red circle with a white border (WhatsApp style on Windows)
       ctx.beginPath()
       ctx.arc(size / 2, size / 2, size / 2 - 1, 0, Math.PI * 2)
       ctx.fillStyle = '#dc2626'
@@ -1132,7 +1132,7 @@ import { listen } from '@tauri-apps/api/event'
       const icon = await TauriImage.new(new Uint8Array(imgData.data), size, size)
       await win.setOverlayIcon(icon)
     } catch {
-      // fora do Windows/Tauri, mantém apenas o título se disponível
+      // outside Windows/Tauri, keeps only the title if available
     }
   }
 

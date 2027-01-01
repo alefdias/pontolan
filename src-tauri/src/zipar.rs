@@ -1,9 +1,9 @@
-//! Compacta uma pasta em `.zip` sem dependências externas (método *store*).
+//! Compresses a folder into `.zip` without external dependencies (*store* method).
 //!
-//! Assim o envio de pastas reaproveita o mesmo protocolo de arquivo já testado:
-//! o destinatário recebe um `.zip` comum e abre no Windows sem programa extra.
-//! Sem compressão de propósito — arquivos já comprimidos (fotos, PDF, vídeo)
-//! não ganham nada e o custo de CPU atrapalharia a transferência.
+//! This way folder sending reuses the same already-tested file protocol:
+//! the recipient gets a normal `.zip` and opens it on Windows with no extra program.
+//! No compression on purpose — already compressed files (photos, PDF, video)
+//! gain nothing and CPU cost would slow down the transfer.
 
 use anyhow::{bail, Context, Result};
 use std::{
@@ -32,7 +32,7 @@ fn tabela_crc() -> &'static [u32; 256] {
     })
 }
 
-/// CRC-32 (IEEE), calculado em blocos para não carregar o arquivo na memória.
+/// CRC-32 (IEEE), computed in chunks so the file is not loaded into memory.
 fn crc_arquivo(caminho: &Path) -> Result<u32> {
     let mut arquivo = File::open(caminho)
         .with_context(|| format!("abrindo {}", caminho.display()))?;
@@ -138,7 +138,7 @@ fn nome_seguro(nome: &str) -> String {
     }
 }
 
-/// Compacta `origem` e devolve o caminho do `.zip` gerado.
+/// Compresses `origem` and returns the path of the generated `.zip`.
 pub fn pasta_para_zip(origem: &Path) -> Result<PathBuf> {
     if !origem.is_dir() {
         bail!("{} não é uma pasta", origem.display());
@@ -174,10 +174,10 @@ pub fn pasta_para_zip(origem: &Path) -> Result<PathBuf> {
         let tamanho = item.tamanho as u32;
 
         let mut cabecalho = Vec::with_capacity(30 + nome.len());
-        cabecalho.extend_from_slice(&0x0403_4B50u32.to_le_bytes()); // assinatura local
-        cabecalho.extend_from_slice(&20u16.to_le_bytes()); // versão necessária
-        cabecalho.extend_from_slice(&0x0800u16.to_le_bytes()); // nomes em UTF-8
-        cabecalho.extend_from_slice(&0u16.to_le_bytes()); // método: store
+        cabecalho.extend_from_slice(&0x0403_4B50u32.to_le_bytes()); // local signature
+        cabecalho.extend_from_slice(&20u16.to_le_bytes()); // version required
+        cabecalho.extend_from_slice(&0x0800u16.to_le_bytes()); // UTF-8 names
+        cabecalho.extend_from_slice(&0u16.to_le_bytes()); // method: store
         cabecalho.extend_from_slice(&hora.to_le_bytes());
         cabecalho.extend_from_slice(&data.to_le_bytes());
         cabecalho.extend_from_slice(&item.crc.to_le_bytes());
@@ -192,9 +192,9 @@ pub fn pasta_para_zip(origem: &Path) -> Result<PathBuf> {
         std::io::copy(&mut origem_arquivo, &mut out)?;
 
         let mut central = Vec::with_capacity(46 + nome.len());
-        central.extend_from_slice(&0x0201_4B50u32.to_le_bytes()); // assinatura central
-        central.extend_from_slice(&20u16.to_le_bytes()); // versão que criou
-        central.extend_from_slice(&20u16.to_le_bytes()); // versão necessária
+        central.extend_from_slice(&0x0201_4B50u32.to_le_bytes()); // central signature
+        central.extend_from_slice(&20u16.to_le_bytes()); // version that created
+        central.extend_from_slice(&20u16.to_le_bytes()); // version required
         central.extend_from_slice(&0x0800u16.to_le_bytes());
         central.extend_from_slice(&0u16.to_le_bytes());
         central.extend_from_slice(&hora.to_le_bytes());
@@ -204,10 +204,10 @@ pub fn pasta_para_zip(origem: &Path) -> Result<PathBuf> {
         central.extend_from_slice(&tamanho.to_le_bytes());
         central.extend_from_slice(&(nome.len() as u16).to_le_bytes());
         central.extend_from_slice(&0u16.to_le_bytes()); // extra
-        central.extend_from_slice(&0u16.to_le_bytes()); // comentário
-        central.extend_from_slice(&0u16.to_le_bytes()); // disco
-        central.extend_from_slice(&0u16.to_le_bytes()); // atributos internos
-        central.extend_from_slice(&0u32.to_le_bytes()); // atributos externos
+        central.extend_from_slice(&0u16.to_le_bytes()); // comment
+        central.extend_from_slice(&0u16.to_le_bytes()); // disk
+        central.extend_from_slice(&0u16.to_le_bytes()); // internal attributes
+        central.extend_from_slice(&0u32.to_le_bytes()); // external attributes
         central.extend_from_slice(&(offset as u32).to_le_bytes());
         central.extend_from_slice(nome);
         centrais.push(central);
@@ -226,19 +226,19 @@ pub fn pasta_para_zip(origem: &Path) -> Result<PathBuf> {
     let tamanho_central = offset - inicio_central;
 
     out.write_all(&0x0605_4B50u32.to_le_bytes())?; // EOCD
-    out.write_all(&0u16.to_le_bytes())?; // número do disco
-    out.write_all(&0u16.to_le_bytes())?; // disco do diretório central
+    out.write_all(&0u16.to_le_bytes())?; // disk number
+    out.write_all(&0u16.to_le_bytes())?; // central directory disk
     out.write_all(&(centrais.len() as u16).to_le_bytes())?;
     out.write_all(&(centrais.len() as u16).to_le_bytes())?;
     out.write_all(&(tamanho_central as u32).to_le_bytes())?;
     out.write_all(&(inicio_central as u32).to_le_bytes())?;
-    out.write_all(&0u16.to_le_bytes())?; // comentário
+    out.write_all(&0u16.to_le_bytes())?; // comment
     out.flush()?;
 
     Ok(destino)
 }
 
-/// Remove ZIPs temporários com mais de 24 h (executado ao abrir o app).
+/// Removes temporary ZIPs older than 24 h (run when the app opens).
 pub fn limpar_antigos() {
     let raiz = std::env::temp_dir().join("pontolan-envios");
     let Ok(entradas) = fs::read_dir(&raiz) else {

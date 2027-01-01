@@ -1,5 +1,5 @@
-// Catálogo local de emojis (sem internet): usado no seletor do chat.
-// Cada item tem o emoji, o nome em português e palavras-chave para a busca.
+// Local emoji catalog (offline): used in the chat picker.
+// Each item has the emoji, its Portuguese name, and search keywords.
 
 export const CATEGORIAS_EMOJI = [
   { id: 'todos', nome: 'Todos', icone: '✨' },
@@ -676,7 +676,7 @@ export const EMOJIS = [
   ]),
 ]
 
-// Mesmos 20 emojis que já existiam, para acesso rápido no topo do seletor.
+// Same 20 emojis that already existed, for quick access at the top of the picker.
 export const EMOJIS_RAPIDOS = [
   '😀', '😂', '😍', '👍', '👏', '✅', '❌', '⚠️', '🔥', '💡',
   '🎉', '❤️', '🙏', '👀', '📄', '📞', '🎥', '🖥️', '🚀', '⏰',
@@ -690,7 +690,7 @@ function normalizar(texto) {
     .trim()
 }
 
-/** Filtra o catálogo por categoria e termo (nome, palavras-chave ou emoji). */
+/** Filters the catalog by category and term (name, keywords, or emoji). */
 export function buscarEmojis(termo = '', categoria = 'todos') {
   const q = normalizar(termo)
   return EMOJIS.filter((item) => {

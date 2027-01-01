@@ -1,5 +1,5 @@
-// Nomes, categorias e tags de busca localizados para os 244 efeitos do pixelfx.
-// O catálogo original (../pixelfx/catalogo.js) é gerado automaticamente e não é editado.
+// Localized names, categories, and search tags for the 244 pixelfx effects.
+// The original catalog (../pixelfx/catalogo.js) is generated automatically and is not edited.
 
 import { EFEITOS, EFEITOS_POR_ID, CATEGORIAS_EFEITO } from '../pixelfx/catalogo.js'
 
@@ -31,7 +31,7 @@ const CATEGORIAS = {
   }
 }
 
-// Vocabulário dos nomes e tags do catálogo: [português, espanhol]
+// Vocabulary for catalog names and tags: [Portuguese, Spanish]
 const VOCAB = {
   abduct: ['abdução', 'abducción'], achievement: ['conquista', 'logro'], acid: ['ácido', 'ácido'],
   actor: ['personagem', 'personaje'], alert: ['alerta', 'alerta'], ambient: ['ambiente', 'ambiente'],
@@ -261,7 +261,7 @@ const ESPECIAIS = {
   'explosions/firework-rocket': ['Foguete de festa', 'Cohete de fuegos artificiales']
 }
 
-// Palavras-chave adicionais de busca por conceito (sem acentos; normalizarBusca remove acentos)
+// Additional concept search keywords (no accents; normalizarBusca strips accents)
 const CONCEITOS = {
   'pt-BR': {
     fire: ['fogo', 'chamas', 'incendio', 'queimar', 'brasas'],

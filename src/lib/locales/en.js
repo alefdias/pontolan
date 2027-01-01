@@ -1,4 +1,4 @@
-// Traduções da interface para inglês. Chave = texto original em pt-BR.
+// UI translations for English. Key = original pt-BR text.
 
 export const DICIONARIO_EN = {
   '· aguardando sua decisão': '· awaiting your decision',
@@ -328,7 +328,7 @@ export const DICIONARIO_EN = {
   'Voltar': 'Back',
   'voto(s) · clique para votar': 'vote(s) · click to vote',
 
-  // Textos de runtime / notificações (strings JS)
+  // Runtime texts / notifications (JS strings)
   'PontoLAN — Atualização disponível': 'PontoLAN — Update available',
   'não consegui conectar': 'could not connect',
   'sem conexão': 'no connection',
@@ -369,23 +369,23 @@ export const DICIONARIO_EN = {
   'Nova atualização disponível': 'New update available',
   'erro ao carregar efeito': 'error loading effect',
 
-  // Rótulos de runtime adicionais
+  // Additional runtime labels
   'entrada': 'incoming',
   'atendida': 'answered',
   'recusada': 'declined',
   'arquivo': 'file',
   '{tipo} colocado na fila de envio': '{tipo} added to the send queue',
 
-  // Rótulos do seletor de efeitos
+  // Effect picker labels
   'Efeito': 'Effect',
   'em loop': 'looping',
   'loop': 'loop',
 
-  // Notificações de mensagens recebidas
+  // Incoming message notifications
   'Novo arquivo recebido': 'New file received',
   'Nova mensagem': 'New message',
 
-  // Seletor de idioma
+  // Language picker
   'Idioma': 'Language',
   'Idioma do aplicativo': 'App language',
   'Escolha o idioma da interface, dos efeitos pixel e das buscas.': 'Choose the language of the interface, pixel effects and search.',
@@ -393,7 +393,7 @@ export const DICIONARIO_EN = {
   'English': 'English',
   'Español': 'Español',
 
-  // Textos de toasts, diálogos, status e ações
+  // Toast, dialog, status, and action texts
   'pacote mágico enviado para {nome} — aguarde alguns segundos': 'Wake-on-LAN packet sent to {nome} — wait a few seconds',
   'agenda salva em {caminho}': 'Address book saved to {caminho}',
   'A versão {versao} está pronta para instalar. Abra o PontoLAN para atualizar.': 'Version {versao} is ready to install. Open PontoLAN to update.',
@@ -553,7 +553,7 @@ export const DICIONARIO_EN = {
   'Backup JSON': 'Backup JSON',
   'Importar backup do PontoLAN': 'Import PontoLAN backup',
 
-  // Textos com interpolação
+  // Texts with interpolation
   '{nome} aceito! Ele agora pode conversar com você.': '{nome} accepted! They can now chat with you.',
   '{nome} está offline — a mensagem sai sozinha quando ele conectar': '{nome} is offline — the message will send automatically when they connect',
   '{nome} está offline — chamadas exigem a máquina conectada': '{nome} is offline — calls require the computer to be connected',
@@ -584,7 +584,7 @@ export const DICIONARIO_EN = {
   'Efeito pixel {id}': 'Pixel effect {id}',
   'Tela remota de {nome}': 'Remote screen of {nome}',
 
-  // Termos de uso, privacidade e licença
+  // Terms of use, privacy, and license
   'Termos de Uso e Política de Privacidade': 'Terms of Use and Privacy Policy',
   'Versão {versao} — leia os termos e a política de privacidade do PontoLAN.': "Version {versao} — read PontoLAN's terms and privacy policy.",
   'Ler termos': 'Read terms',

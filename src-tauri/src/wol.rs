@@ -1,14 +1,14 @@
-//! Wake-on-LAN: liga uma máquina da LAN a partir do MAC cadastrado na agenda.
+//! Wake-on-LAN: turns on a LAN machine from the MAC saved in the contacts list.
 //!
-//! O pacote mágico é 6 bytes `0xFF` seguidos do MAC repetido 16 vezes (102 B).
-//! Ele é enviado em broadcast na porta 9 (e 7, usada por algumas placas) tanto
-//! para 255.255.255.255 quanto para o broadcast da sub-rede do contato — em
-//! redes com VLAN o broadcast global nem sempre chega.
+//! The magic packet is 6 bytes `0xFF` followed by the MAC repeated 16 times (102 B).
+//! It is sent via broadcast on port 9 (and 7, used by some NICs) both
+//! to 255.255.255.255 and to the contact's subnet broadcast — on
+//! VLAN networks the global broadcast does not always arrive.
 
 use anyhow::{bail, Result};
 use std::net::{IpAddr, SocketAddr, UdpSocket};
 
-/// Aceita `AA:BB:CC:DD:EE:FF`, `aa-bb-cc-dd-ee-ff` e `AABBCCDDEEFF`.
+/// Accepts `AA:BB:CC:DD:EE:FF`, `aa-bb-cc-dd-ee-ff`, and `AABBCCDDEEFF`.
 pub fn normalizar_mac(mac: &str) -> Result<[u8; 6]> {
     let hex: String = mac.chars().filter(|c| c.is_ascii_hexdigit()).collect();
     if hex.len() != 12 {
@@ -31,7 +31,7 @@ pub fn pacote(mac: [u8; 6]) -> [u8; 102] {
     pacote
 }
 
-/// `host` é o IP do contato (usado para calcular o broadcast da sub-rede).
+/// `host` is the contact's IP (used to compute the subnet broadcast).
 pub fn acordar(mac: &str, host: Option<&str>) -> Result<()> {
     let mac = normalizar_mac(mac)?;
     let pacote = pacote(mac);

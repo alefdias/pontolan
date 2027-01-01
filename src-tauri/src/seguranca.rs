@@ -1,10 +1,10 @@
-//! Proteções contra propagação de vírus e malware via transferência de arquivos na LAN.
+//! Protections against virus and malware spread via file transfers on the LAN.
 //!
-//! 3 camadas nativas:
-//! 1. Bloqueio de extensão dupla disfarçada (ex.: `nota.pdf.exe`) e caractere Unicode RLO (`\u{202E}`).
-//! 2. Marca da Web (MOTW / `Zone.Identifier`) em arquivos recebidos no Windows para ativar
-//!    o Modo Protegido do Word/Excel (bloqueando macros maliciosas) e SmartScreen.
-//! 3. Varredura automática silenciosa via Windows Defender (`MpCmdRun.exe`) antes de liberar o arquivo.
+//! 3 native layers:
+//! 1. Blocks disguised double extensions (e.g. `nota.pdf.exe`) and Unicode RLO character (`\u{202E}`).
+//! 2. Mark of the Web (MOTW / `Zone.Identifier`) on files received on Windows to trigger
+//!    Word/Excel Protected Mode (blocking malicious macros) and SmartScreen.
+//! 3. Automatic silent scan via Windows Defender (`MpCmdRun.exe`) before releasing the file.
 
 use std::path::Path;
 
@@ -18,9 +18,9 @@ const EXTS_ISCA: &[&str] = &[
     "gif", "webp", "bmp", "mp3", "mp4", "wav", "zip", "rar", "7z", "odt", "ods",
 ];
 
-/// Detecta nomes enganosos usados por malwares:
-/// - Extensão dupla onde a última é executável e a penúltima parece documento/mídia (`boleto.pdf.exe`)
-/// - Caractere Unicode Right-To-Left Override (`\u{202E}`), usado para inverter visualmente a extensão.
+/// Detects deceptive names used by malware:
+/// - Double extension where the last one is executable and the second-to-last looks like a document/media file (`boleto.pdf.exe`)
+/// - Unicode Right-To-Left Override character (`\u{202E}`), used to visually reverse the extension.
 pub fn eh_extensao_dupla_suspeita(nome: &str) -> bool {
     if nome.contains('\u{202E}') || nome.contains('\u{202D}') || nome.contains('\u{200F}') {
         return true;
@@ -43,8 +43,8 @@ pub fn eh_extensao_dupla_suspeita(nome: &str) -> bool {
     EXTS_EXECUTAVEIS.contains(&ultima) && EXTS_ISCA.contains(&penultima)
 }
 
-/// Grava o fluxo NTFS `Zone.Identifier` (Mark of the Web) no Windows para que o
-/// Microsoft Office abra documentos recebidos em Modo Protegido (sem executar macros).
+/// Writes the NTFS `Zone.Identifier` stream (Mark of the Web) on Windows so that
+/// Microsoft Office opens received documents in Protected Mode (without running macros).
 #[cfg(windows)]
 pub fn aplicar_marca_web(caminho: &Path) {
     let ads = format!("{}:Zone.Identifier", caminho.to_string_lossy());
@@ -55,7 +55,7 @@ pub fn aplicar_marca_web(caminho: &Path) {
 #[cfg(not(windows))]
 pub fn aplicar_marca_web(_caminho: &Path) {}
 
-/// Localiza o executável oficial `MpCmdRun.exe` do Windows Defender.
+/// Locates the official Windows Defender `MpCmdRun.exe` executable.
 #[cfg(windows)]
 fn localizar_mpcmdrun() -> Option<std::path::PathBuf> {
     let mut candidatos: Vec<std::path::PathBuf> = Vec::new();
@@ -88,8 +88,8 @@ fn localizar_mpcmdrun() -> Option<std::path::PathBuf> {
     candidatos.into_iter().find(|p| p.is_file())
 }
 
-/// Escaneia o arquivo recebido com o Windows Defender de forma silenciosa (sem janela preta).
-/// Retorna `Err(motivo)` se o Defender detectar ameaça (`exit code == 2`).
+/// Scans the received file with Windows Defender silently (no black window).
+/// Returns `Err(reason)` if Defender detects a threat (`exit code == 2`).
 #[cfg(windows)]
 pub fn escanear_defender(caminho: &Path) -> Result<(), String> {
     use std::os::windows::process::CommandExt;
@@ -113,7 +113,7 @@ pub fn escanear_defender(caminho: &Path) -> Result<(), String> {
 
     match status {
         Ok(out) => {
-            // Código 2 no MpCmdRun.exe significa ameaça/vírus detectado.
+            // Code 2 in MpCmdRun.exe means a threat/virus was detected.
             if out.status.code() == Some(2) {
                 return Err(
                     "🛡️ Arquivo bloqueado: ameaça detectada pelo Windows Defender (excluído automaticamente)."

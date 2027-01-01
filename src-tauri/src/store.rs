@@ -18,9 +18,9 @@ pub struct Arquivo {
 pub struct Mensagem {
     pub id: String,
     pub contato: String,
-    /// `enviada` ou `recebida`
+    /// `enviada` or `recebida`
     pub direcao: String,
-    /// `texto` ou `arquivo`
+    /// `texto` or `arquivo`
     pub tipo: String,
     pub texto: String,
     pub ts: i64,
@@ -60,7 +60,7 @@ pub struct Chamada {
     pub id: String,
     pub contato: String,
     pub video: bool,
-    /// `enviada` (eu liguei) ou `recebida`
+    /// `enviada` (I called) or `recebida`
     pub direcao: String,
     /// `atendida`, `perdida`, `recusada`, `falhou`
     pub status: String,
@@ -136,7 +136,7 @@ impl Store {
             "#,
         )?;
 
-        // Migração leve: `mac` entrou depois da 0.2.0 e pode não existir.
+        // Lightweight migration: `mac` was added after 0.2.0 and may not exist.
         let tem_mac = self
             .conn
             .prepare("SELECT 1 FROM pragma_table_info('contacts') WHERE name = 'mac'")?
@@ -281,7 +281,7 @@ impl Store {
         Ok(())
     }
 
-    /// Retorna o fingerprint anterior (se havia) para detectar troca de identidade.
+    /// Returns the previous fingerprint (if any) to detect identity changes.
     pub fn definir_fingerprint(&self, nome: &str, fingerprint: &str) -> Result<Option<String>> {
         let anterior: Option<String> = self
             .conn
@@ -424,8 +424,8 @@ impl Store {
         Ok(())
     }
 
-    /// Atualiza só os metadados do arquivo (usado ao mover áudios antigos
-    /// para a pasta interna do app sem mexer no status da mensagem).
+    /// Updates only the file metadata (used when moving old audio files
+    /// to the app's internal folder without touching the message status).
     pub fn atualizar_caminho_arquivo(&self, id: &str, arquivo: &Arquivo) -> Result<()> {
         let json = serde_json::to_string(arquivo)?;
         self.conn.execute(
@@ -435,7 +435,7 @@ impl Store {
         Ok(())
     }
 
-    /// Lista mensagens com metadados de arquivo para migração de áudios.
+    /// Lists messages with file metadata for audio migration.
     pub fn mensagens_com_arquivo(&self) -> Result<Vec<(String, Arquivo)>> {
         let mut stmt = self
             .conn
@@ -469,7 +469,7 @@ impl Store {
         Ok(())
     }
 
-    /// Só texto entra na fila offline. Arquivo exige o destinatário online.
+    /// Only text goes into the offline queue. Files require the recipient to be online.
     pub fn pendentes(&self, contato: &str) -> Result<Vec<Mensagem>> {
         let mut stmt = self.conn.prepare(
             "SELECT id, contato, direcao, tipo, texto, ts, status, arquivo
@@ -484,7 +484,7 @@ impl Store {
         Ok(linhas)
     }
 
-    /// Busca no histórico completo (todas as conversas), não só no que a tela carregou.
+    /// Searches the full history (all conversations), not just what the screen loaded.
     pub fn buscar_mensagens(&self, termo: &str, limite: u32) -> Result<Vec<Mensagem>> {
         let termo = termo.trim();
         if termo.is_empty() {
@@ -563,7 +563,7 @@ impl Store {
         Ok(linhas)
     }
 
-    /// Quantas chamadas perdidas ainda não foram vistas (badge do menu).
+    /// How many missed calls have not been seen yet (menu badge).
     pub fn chamadas_nao_vistas(&self) -> Result<i64> {
         let total = self.conn.query_row(
             "SELECT COUNT(*) FROM calls WHERE status = 'perdida' AND vista = 0",
@@ -618,7 +618,7 @@ fn linha_para_mensagem(r: &Row<'_>) -> rusqlite::Result<Mensagem> {
     })
 }
 
-/// Emoji de uma mensagem de reação no formato `[react:<id>:<emoji>]`.
+/// Reaction emoji of a message in the format `[react:<id>:<emoji>]`.
 fn emoji_reacao(texto: &str) -> Option<&str> {
     let resto = texto.strip_prefix("[react:")?.strip_suffix(']')?;
     let (_, emoji) = resto.split_once(':')?;
@@ -629,7 +629,7 @@ fn emoji_reacao(texto: &str) -> Option<&str> {
     }
 }
 
-/// Nome amigável de um efeito pixel no formato `[fx:<id>]` (ex.: `[fx:ui/confetti]`).
+/// Friendly name of a pixel effect in the format `[fx:<id>]` (e.g. `[fx:ui/confetti]`).
 fn efeito_pixel(texto: &str) -> Option<String> {
     let id = texto.strip_prefix("[fx:")?.strip_suffix(']')?;
     if id.is_empty() || id.chars().any(char::is_whitespace) {
@@ -873,7 +873,7 @@ mod testes {
         assert_eq!(achados.len(), 1);
         assert_eq!(achados[0].contato, "cozinha");
 
-        // O `%` do texto é literal, não curinga.
+        // The `%` in the text is literal, not a wildcard.
         let literais = store.buscar_mensagens("50%", 50).unwrap();
         assert_eq!(literais.len(), 1);
 
@@ -910,7 +910,7 @@ mod testes {
 
         let lista = store.chamadas(Some("farmacia"), 10).unwrap();
         assert_eq!(lista.len(), 3);
-        assert_eq!(lista[0].id, "c2"); // mais recente primeiro
+        assert_eq!(lista[0].id, "c2"); // most recent first
         assert!(lista[0].video);
         assert_eq!(lista[0].duracao, 42);
 
@@ -935,7 +935,7 @@ mod testes {
             Some("AA:BB:CC:01:02:03")
         );
 
-        // Vazio apaga.
+        // Empty deletes it.
         store.definir_mac("farmacia", Some("  ")).unwrap();
         assert!(store.mac_de("farmacia").unwrap().is_none());
     }

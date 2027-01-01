@@ -23,8 +23,8 @@ pub fn novo_nonce() -> String {
     B64.encode(bytes)
 }
 
-/// Texto canônico assinado no `hello`. Os dois lados montam exatamente igual,
-/// então não dependemos de ordenação de chaves JSON.
+/// Canonical text signed in `hello`. Both sides build it exactly the same way,
+/// so we do not depend on JSON key ordering.
 pub fn canonico(
     versao: u32,
     peer_id: &str,

@@ -14,8 +14,8 @@
   let campo = $state(null)
   let ultimo = 0
 
-  // Busca no banco inteiro (todas as conversas), com atraso curto para não
-  // disparar um SELECT a cada tecla.
+  // Searches the whole database (all conversations), with a short delay to avoid
+  // firing a SELECT on every keystroke.
   async function buscar(texto) {
     const q = texto.trim()
     if (q.length < 2) {

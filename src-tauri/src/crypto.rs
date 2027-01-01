@@ -151,8 +151,8 @@ impl Handshake {
         B64.encode(self.publica)
     }
 
-    /// Deriva duas chaves direcionais. `eu_menor` decide quem usa qual metade,
-    /// para que os dois lados nunca cifrem com a mesma chave.
+    /// Derives two directional keys. `eu_menor` decides who uses which half,
+    /// so the two sides never encrypt with the same key.
     pub fn derivar(
         &self,
         remota_b64: &str,

@@ -42,7 +42,7 @@ VIEWPORT = (1180, 760)
 
 
 # ---------------------------------------------------------------------------
-# Servidor HTTP estático para `dist/`
+# Static HTTP server for `dist/`
 # ---------------------------------------------------------------------------
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -60,7 +60,7 @@ def start_static_server():
 
 
 # ---------------------------------------------------------------------------
-# Cliente WebSocket mínimo (RFC 6455) — suficiente para o CDP local
+# Minimal WebSocket client (RFC 6455) — enough for local CDP
 # ---------------------------------------------------------------------------
 
 class WebSocket:
@@ -202,7 +202,7 @@ class CDP:
 
 
 # ---------------------------------------------------------------------------
-# Mock do backend Tauri (executado antes de qualquer script do app)
+# Tauri backend mock (runs before any app script)
 # ---------------------------------------------------------------------------
 
 MOCK_JS = r"""
@@ -429,7 +429,7 @@ MOCK_JS = r"""
 
 
 # ---------------------------------------------------------------------------
-# Dados auxiliares por cenário (localStorage)
+# Auxiliary data per scenario (localStorage)
 # ---------------------------------------------------------------------------
 
 TERMOS_ACEITOS = json.dumps(
@@ -487,7 +487,7 @@ BASE_STORAGE = {
 
 
 # ---------------------------------------------------------------------------
-# Navegação / ações na página
+# Page navigation / actions
 # ---------------------------------------------------------------------------
 
 class Page:
@@ -502,7 +502,7 @@ class Page:
             try:
                 if self.cdp.evaluate(expression):
                     return
-            except Exception as err:  # página recarregando etc.
+            except Exception as err:  # page reloading, etc.
                 last_err = err
             time.sleep(0.08)
         raise TimeoutError(f"timeout aguardando: {label or expression} ({last_err or 'falso'})")
@@ -589,7 +589,7 @@ def open_menu_item(page: Page, texto: str):
 
 
 # ---------------------------------------------------------------------------
-# Cenários
+# Scenarios
 # ---------------------------------------------------------------------------
 
 def shot_termos(page: Page):
@@ -650,7 +650,7 @@ def shot_agenda(page: Page):
     page.click_title("Agenda de IPs")
     page.wait_js("!!document.querySelector('.agenda-lista .agenda-item')", label="agenda")
     page.wait_ms(250)
-    # Testa o primeiro contato para exibir o diagnóstico (latência) na lista.
+    # Tests the first contact to show the diagnostic (latency) in the list.
     page.cdp.evaluate(
         """(() => {
             const item = [...document.querySelectorAll('.agenda-item')].find(
@@ -664,7 +664,7 @@ def shot_agenda(page: Page):
         })()"""
     )
     page.wait_js("!!document.querySelector('.agenda-item .tag.ok')", label="diagnóstico")
-    # O diagnóstico exibe um toast por ~4 s; aguarda sumir para não cobrir os botões.
+    # The diagnostic shows a toast for ~4 s; waits for it to disappear so it does not cover the buttons.
     page.wait_js("!document.querySelector('.toast')", timeout=8, label="toast do diagnóstico")
     page.wait_ms(200)
     page.screenshot(OUT_DIR / "05-agenda.png")
@@ -816,7 +816,7 @@ SCENARIOS = [
 
 
 # ---------------------------------------------------------------------------
-# Bootstrap do Chrome + CDP
+# Chrome + CDP bootstrap
 # ---------------------------------------------------------------------------
 
 def free_port() -> int:

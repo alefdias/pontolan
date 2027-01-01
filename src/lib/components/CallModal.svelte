@@ -31,11 +31,11 @@
   let compartilhandoTela = $state(false)
   let telaTrack = null
   let status = $state(t('Conectando...'))
-  // Candidatos ICE que chegam antes de o peer local existir ou antes de a
-  // oferta ser aplicada. Sem esta fila o lado que atende perde os candidatos
-  // do chamador e a chamada fica eternamente em "Conectando".
+  // ICE candidates that arrive before the local peer exists or before the
+  // offer is applied. Without this queue the answering side drops the
+  // caller's candidates and the call stays in "Connecting" forever.
   let icePendentes = []
-  // Nome do peer da chamada em andamento; sobrevive mesmo sem conversa aberta.
+  // Name of the peer in the ongoing call; survives even without an open conversation.
   let parChamada = $state(null)
 
   $effect(() => {
@@ -89,7 +89,7 @@
       temCamera = stream.getVideoTracks().length > 0
       return stream
     } catch (e) {
-      // Câmera ausente/ocupada não pode impedir a chamada: cai para voz.
+      // Missing/busy camera must not block the call: falls back to voice.
       const semCamera = ['NotFoundError', 'NotReadableError', 'OverconstrainedError', 'AbortError']
       if (!semCamera.includes(e?.name)) throw e
       const stream = await navigator.mediaDevices.getUserMedia({ audio, video: false })
@@ -121,7 +121,7 @@
     atendendo = true
     status = t('Atendendo…')
     try {
-      // mantém os candidatos ICE que o chamador já mandou antes do clique
+      // keeps the ICE candidates the caller already sent before the click
       await prepararPeer(alvo, video, true)
       await pc.setRemoteDescription({ type: 'offer', sdp: offerSdp })
       await drenarIce()
@@ -164,7 +164,7 @@
       try {
         await pc.addIceCandidate(sinal.candidate)
       } catch {
-        // candidato duplicado/tardio
+        // duplicate/late candidate
       }
       return
     }
@@ -190,7 +190,7 @@
       try {
         await pc.addIceCandidate(candidato)
       } catch {
-        // candidato obsoleto
+        // stale candidate
       }
     }
   }
@@ -205,13 +205,13 @@
     try {
       stream = await abrirMidia(video)
     } catch {
-      // Sem microfone/câmera: entra apenas para ouvir e ver a outra pessoa
+      // No microphone/camera: join only to hear and see the other person
       temCamera = false
       onAviso(t('Sem microfone/câmera — entrando apenas para ouvir e ver'))
     }
     streamLocal = stream
 
-    // Intranet P2P direto: sem STUN/TURN para latência mínima
+    // Direct LAN P2P: no STUN/TURN for minimum latency
     pc = new RTCPeerConnection({ iceServers: [] })
 
     if (stream) {
@@ -312,7 +312,7 @@
     onEncerrar?.('recusada')
   }
 
-  // Fecha apenas a mídia/peer, preservando a fila de ICE (usado ao atender).
+  // Closes only the media/peer, keeping the ICE queue (used when answering).
   function fecharMidia() {
     if (streamLocal) {
       streamLocal.getTracks().forEach((t) => t.stop())

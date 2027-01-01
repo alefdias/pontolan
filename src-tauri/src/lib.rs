@@ -1,4 +1,4 @@
-//! Núcleo do PontoLAN: junta banco, identidade, rede e comandos.
+//! PontoLAN core: ties together database, identity, network, and commands.
 
 mod commands;
 pub mod crypto;
@@ -21,8 +21,8 @@ use crate::{
     store::Store,
 };
 
-/// Pasta onde ficam identidade e banco: `~/.config/pontolan` (ou
-/// `%APPDATA%\pontolan` no Windows).
+/// Folder where identity and database live: `~/.config/pontolan` (or
+/// `%APPDATA%\pontolan` on Windows).
 fn pasta_dados() -> Result<PathBuf> {
     let dir = dirs::config_dir()
         .ok_or_else(|| anyhow!("não encontrei a pasta de configuração do sistema"))?
@@ -44,9 +44,9 @@ fn nome_padrao() -> String {
 
 pub fn run() {
     tauri::Builder::default()
-        // Precisa ser o primeiro plugin: garante uma única instância do PontoLAN.
-        // Se o app já estiver aberto (logon, atalho, atualização), apenas traz a
-        // janela existente para a frente em vez de abrir um segundo processo.
+        // Must be the first plugin: ensures a single PontoLAN instance.
+        // If the app is already open (logon, shortcut, update), just brings the
+        // existing window to the front instead of opening a second process.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(janela) = app.get_webview_window("main") {
                 let _ = janela.show();
@@ -81,7 +81,7 @@ pub fn run() {
                 dados,
             ));
 
-            // Migra áudios antigos de Downloads/temp para a pasta interna do app.
+            // Migrates old audio files from Downloads/temp to the app's internal folder.
             net::migrar_audios_para_sistema(&state);
 
             app.manage(state.clone());
@@ -94,7 +94,7 @@ pub fn run() {
             discovery::iniciar(state.clone());
             zipar::limpar_antigos();
 
-            // Mantém conexões ativas automaticamente em segundo plano (mesmo minimizado/bandeja)
+            // Keeps connections active automatically in the background (even minimized/to tray)
             let reconectar = state.clone();
             tauri::async_runtime::spawn(async move {
                 tokio::time::sleep(std::time::Duration::from_secs(3)).await;
@@ -178,7 +178,7 @@ pub fn run() {
         .expect("erro fatal ao iniciar o PontoLAN");
 }
 
-/// No Windows, fechar a janela esconde para a bandeja em vez de encerrar.
+/// On Windows, closing the window hides it to the tray instead of exiting.
 #[cfg(windows)]
 fn configurar_janela(app: &tauri::App) -> Result<()> {
     let janela = app

@@ -1,9 +1,9 @@
-//! Descoberta automática na rede local via mDNS.
+//! Automatic discovery on the local network via mDNS.
 //!
-//! A agenda por IP continua sendo o caminho principal. Este módulo é só uma
-//! conveniência: quando funciona, os computadores aparecem sozinhos na lista
-//! "na rede". Quando a rede bloqueia multicast, nada quebra — o usuário só
-//! cadastra o IP na mão.
+//! The IP-based contact list remains the main path. This module is just a
+//! convenience: when it works, computers show up on their own in the
+//! "on the network" list. When the network blocks multicast, nothing breaks — the user just
+//! enters the IP manually.
 
 use std::{sync::Arc, time::Duration};
 
@@ -12,16 +12,16 @@ use mdns_sd::{ResolvedService, ServiceDaemon, ServiceEvent, ServiceInfo};
 use crate::net::{self, ips_locais, AppState, Descoberto};
 use serde_json::json;
 
-/// Tipo de serviço anunciado. Precisa terminar em `._tcp.local.`.
+/// Announced service type. Must end with `._tcp.local.`.
 pub const SERVICO: &str = "_pontolan._tcp.local.";
 
-/// Porta UDP usada para descoberta direta por broadcast na LAN (fallback confiável ao mDNS).
+/// UDP port used for direct discovery via LAN broadcast (reliable fallback for mDNS).
 const PORTA_BEACON_UDP: u16 = 47801;
 
-/// De quanto em quanto tempo varremos descobertas antigas.
+/// How often stale discoveries are purged.
 const INTERVALO_LIMPEZA: Duration = Duration::from_secs(15);
 
-/// Nome do host mDNS. Aceita apenas ASCII simples para não quebrar o protocolo.
+/// mDNS host name. Accepts only plain ASCII to avoid breaking the protocol.
 fn host_local() -> String {
     let bruto = hostname::get()
         .map(|h| h.to_string_lossy().to_string())
@@ -46,8 +46,8 @@ fn host_local() -> String {
     }
 }
 
-/// Monta o anúncio. O nome da instância é o `peer_id` (estável), e o nome
-/// amigável vai no TXT — assim renomear a máquina não cria um serviço órfão.
+/// Builds the announcement. The instance name is the `peer_id` (stable), and the friendly
+/// name goes in the TXT record — so renaming the machine does not create an orphaned service.
 fn montar_info(state: &AppState) -> Option<ServiceInfo> {
     if state.eh_invisivel() {
         return None;
@@ -77,8 +77,8 @@ fn montar_info(state: &AppState) -> Option<ServiceInfo> {
     .ok()
 }
 
-/// Registra um computador descoberto na lista da rede e, quando este PC não
-/// está em Modo Invisível, adiciona/atualiza automaticamente nas conversas e conecta.
+/// Registers a discovered computer in the network list and, when this PC is not
+/// in Stealth Mode, automatically adds/updates it in conversations and connects.
 fn processar_descoberto(state: &Arc<AppState>, descoberto: Descoberto) {
     let nome_d = descoberto.nome.trim().to_string();
     let host_d = descoberto.host.clone();
@@ -143,7 +143,7 @@ fn iniciar_beacon_udp(state: Arc<AppState>) {
         let _ = sock.set_broadcast(true);
         let sock = Arc::new(sock);
 
-        // Tarefa periódica de anúncio (apenas quando visível) e sondagem inicial
+        // Periodic announcement task (only when visible) and initial probe
         let sock_tx = sock.clone();
         let st_tx = state.clone();
         tauri::async_runtime::spawn(async move {
@@ -212,7 +212,7 @@ fn iniciar_beacon_udp(state: Arc<AppState>) {
     });
 }
 
-/// Dispara uma sondagem imediata na rede local para atualizar a lista na hora.
+/// Triggers an immediate probe on the local network to refresh the list now.
 pub fn procurar_agora(state: &Arc<AppState>) {
     reanunciar(state);
     let st = state.clone();
@@ -235,8 +235,8 @@ pub fn procurar_agora(state: &Arc<AppState>) {
     });
 }
 
-/// Liga o anúncio e a escuta. Falhas são silenciosas de propósito: sem mDNS a
-/// busca por UDP Broadcast e a agenda manual continuam funcionando.
+/// Starts announcement and listening. Failures are silent on purpose: without mDNS,
+/// UDP broadcast discovery and the manual contact list keep working.
 pub fn iniciar(state: Arc<AppState>) {
     iniciar_beacon_udp(state.clone());
 
@@ -273,7 +273,7 @@ pub fn iniciar(state: Arc<AppState>) {
     });
 }
 
-/// Reanuncia depois de trocar o nome da máquina ou a porta.
+/// Re-announces after changing the machine name or port.
 pub fn reanunciar(state: &Arc<AppState>) {
     let guarda = state.mdns.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(daemon) = guarda.as_ref() {
@@ -288,12 +288,12 @@ fn anunciar_com(daemon: &ServiceDaemon, state: &AppState) {
         return;
     }
     if let Some(info) = montar_info(state) {
-        // Re-registrar o mesmo nome substitui o anúncio anterior.
+        // Re-registering the same name replaces the previous announcement.
         let _ = daemon.register(info);
     }
 }
 
-/// Converte um serviço resolvido em algo que o front sabe exibir.
+/// Converts a resolved service into something the frontend can display.
 fn converter(info: &ResolvedService, eu: &str) -> Option<Descoberto> {
     let peer = info.txt_properties.get_property_val_str("peer")?;
     if peer == eu {

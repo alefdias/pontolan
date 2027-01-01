@@ -11,7 +11,7 @@ const ler = (p) => fs.readFileSync(path.join(raiz, p), 'utf8').replace(/\r\n/g, 
 test('fonte de emojis própria está embarcada com licença OFL', () => {
   const fonte = fs.readFileSync(path.join(raiz, 'src/assets/fonts/NotoColorEmoji.ttf'))
   assert.ok(fonte.length > 1_000_000, `fonte de emoji pequena demais: ${fonte.length}`)
-  // Assinatura TrueType/OpenType.
+  // TrueType/OpenType signature.
   assert.ok(['00010000', '4f54544f', '74727565'].includes(fonte.subarray(0, 4).toString('hex')))
   const licenca = ler('src/assets/fonts/OFL.txt')
   assert.match(licenca, /SIL OPEN FONT LICENSE/)
