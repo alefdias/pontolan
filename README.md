@@ -113,7 +113,7 @@ enabled after scrolling the text to the end.
 - **Voice and video calls** P2P over the LAN (direct WebRTC, no STUN/TURN) and **group calls**
 - **Call history** with missed-call counter
 - **Conversation history search** across all chats (`Ctrl+K`)
-- Per-machine **presence status** (available, busy, away, do not disturb)
+- Per-machine **presence status** (available, busy, away, do not disturb), with automatic **busy after 5 minutes** of mouse/keyboard inactivity (configurable to 10 minutes or disabled), working even while the app is minimized
 - **Groups (rooms)**, **Broadcast** with read confirmation, and **Notes & Reminders**
 - Assisted **remote access** between machines, with consent on the other side
 - Local **pixel effects** (`pixelfx`, MIT license) to send animations in the conversation

@@ -1,4 +1,5 @@
 <script>
+  import { untrack } from 'svelte'
   import { t } from '../i18n.svelte.js'
   import { hora, iniciais } from "../format.js";
 
@@ -13,6 +14,7 @@
     onagenda = () => {},
     onconfig = () => {},
     onadicionar = () => {},
+    onstatus = () => {},
     ondescobrir = () => {},
     onsalas = () => {},
     onbroadcast = () => {},
@@ -74,9 +76,27 @@
     ausente: "#d97706",
   };
 
-  function mudarStatus(e) {
-    meuStatus = e.target.value;
-    localStorage.setItem("pontolan_status", meuStatus);
+  // Keep the selector and dot in sync with backend-driven automatic presence.
+  $effect(() => {
+    const p = status?.presenca;
+    if (!p) return;
+    untrack(() => {
+      if (p !== meuStatus) {
+        meuStatus = p;
+        localStorage.setItem("pontolan_status", p);
+      }
+    });
+  });
+
+  async function mudarStatus(e) {
+    const novo = e.target.value;
+    meuStatus = novo;
+    localStorage.setItem("pontolan_status", novo);
+    try {
+      await onstatus(novo);
+    } catch {
+      // App callback surfaces errors as a toast.
+    }
   }
   let filtro = $state("");
   let abaFiltro = $state("todos"); // 'todos' | 'online' | 'nao_lidas' | 'favoritos'

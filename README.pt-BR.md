@@ -113,7 +113,7 @@ de rolar o texto até o fim.
 - Chamadas de **voz e vídeo** P2P na LAN (WebRTC direto, sem STUN/TURN) e **chamada em grupo**
 - **Histórico de chamadas** com contador de chamadas não atendidas
 - **Busca no histórico** de todas as conversas (`Ctrl+K`)
-- **Status de presença** por máquina (disponível, ocupado, ausente, não perturbe)
+- **Status de presença** por máquina (disponível, ocupado, ausente, não perturbe), com **Ocupado automático após 5 minutos** sem atividade de mouse/teclado (configurável para 10 minutos ou desativado), funcionando mesmo com o aplicativo minimizado
 - **Grupos (salas)**, **Aviso Geral (Broadcast)** com confirmação de leitura e **Notas & Lembretes**
 - **Acesso remoto** assistido entre máquinas, com aceite do outro lado
 - **Efeitos pixel** locais (`pixelfx`, licença MIT) para enviar animações na conversa

@@ -28,6 +28,7 @@
   let salvandoPrivacidade = $state(false)
   let senhaRemota = $state(localStorage.getItem('pontolan_remote_pass') || '')
   let respostaAuto = $state('')
+  let autoAwayMin = $state(5)
   // Without a saved custom reply, the default text follows the current language.
   $effect(() => {
     idiomaAtual
@@ -137,6 +138,19 @@
     localStorage.setItem('pontolan_auto_reply', respostaAuto.trim())
     toast(t('Resposta automática salva'), 'ok')
   }
+
+  async function mudarAutoAway(valor) {
+    const anterior = autoAwayMin
+    autoAwayMin = valor
+    try {
+      await api.definirAutoAway(valor)
+      toast(t('Status automático por inatividade atualizado'), 'ok')
+      await onatualizar()
+    } catch (err) {
+      autoAwayMin = anterior
+      toast(err, 'erro')
+    }
+  }
   let salvando = $state(false)
   let checandoUpdate = $state(false)
   let carregado = false
@@ -145,6 +159,7 @@
     if (aberto && !carregado && status?.nome) {
       nome = status.nome
       invisivel = !!status.invisivel
+      autoAwayMin = Number.isFinite(status.auto_away_min) ? status.auto_away_min : 5
       carregado = true
     } else if (!aberto) {
       carregado = false
@@ -418,6 +433,25 @@
           />
         </div>
         <button class="btn-ghost" onclick={salvarRespostaAuto}>{t('Salvar')}</button>
+      </div>
+
+      <div class="agenda-item">
+        <div class="info">
+          <strong>{t('Status automático por inatividade')}</strong>
+          <span style="display:block;margin-top:2px">
+            {t('Fica como Ocupado depois de um período sem atividade (mouse/teclado) e volta a Disponível quando a atividade é retomada. Funciona mesmo com o aplicativo minimizado.')}
+          </span>
+          <select
+            value={autoAwayMin}
+            onchange={(e) => mudarAutoAway(Number(e.target.value))}
+            aria-label="{t('Status automático por inatividade')}"
+            style="margin-top:8px;width:100%"
+          >
+            <option value={0}>{t('Desativado')}</option>
+            <option value={5}>{t('5 minutos (recomendado)')}</option>
+            <option value={10}>{t('10 minutos')}</option>
+          </select>
+        </div>
       </div>
 
       <div class="agenda-item">

@@ -453,6 +453,8 @@ import { listen } from '@tauri-apps/api/event'
         api.descobertos()
       ])
       status = s
+      // Backend presence is authoritative (including automatic away/busy).
+      if (s?.presenca) localStorage.setItem('pontolan_status', s.presenca)
       contatos = c
       conversas = cv
       descobertos = d
@@ -670,10 +672,23 @@ import { listen } from '@tauri-apps/api/event'
     const cancelamentos = []
     let vivo = true
 
+    // Lightweight activity heartbeat; the backend uses the native global idle
+    // timer on Windows and this fallback on other platforms.
+    let ultimoHeartbeat = 0
+    const aoAtividade = () => {
+      const agora = Date.now()
+      if (agora - ultimoHeartbeat < 5000) return
+      ultimoHeartbeat = agora
+      api.registrarAtividade().catch(() => {})
+    }
+    const eventosAtividade = ['pointermove', 'pointerdown', 'keydown', 'wheel']
+    for (const evento of eventosAtividade) {
+      window.addEventListener(evento, aoAtividade, { passive: true })
+    }
+
     ;(async () => {
       await carregarBase()
-      const preferida = localStorage.getItem('pontolan_status') || 'disponivel'
-      api.definirPresenca(preferida).catch(() => {})
+      aoAtividade()
 
       cancelamentos.push(
         await listen('mensagem', async (e) => {
@@ -1086,6 +1101,9 @@ import { listen } from '@tauri-apps/api/event'
       window.removeEventListener('keydown', atalho)
       window.removeEventListener('focus', aoFocar)
       window.removeEventListener('pontolan-avatar', enviarMeuAvatarParaOnline)
+      for (const evento of eventosAtividade) {
+        window.removeEventListener(evento, aoAtividade)
+      }
       for (const cancelar of cancelamentos) {
         try {
           cancelar()

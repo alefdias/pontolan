@@ -3,6 +3,8 @@
 mod commands;
 pub mod crypto;
 mod discovery;
+mod inatividade;
+mod log;
 mod net;
 pub mod protocol;
 mod seguranca;
@@ -60,6 +62,7 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .setup(|app| {
             let dados = pasta_dados()?;
+            log::iniciar(&dados);
             let identidade = Identidade::carregar_ou_criar(&dados)?;
             let db = Store::abrir(&dados.join("pontolan.db"))?;
 
@@ -93,6 +96,17 @@ pub fn run() {
 
             discovery::iniciar(state.clone());
             zipar::limpar_antigos();
+
+            // Automatic presence: marks "ocupado" after the configured idle
+            // threshold and restores "disponivel" when input resumes. Runs in
+            // the backend so it keeps working while minimized or in the tray.
+            let presenca_auto = state.clone();
+            tauri::async_runtime::spawn(async move {
+                loop {
+                    tokio::time::sleep(std::time::Duration::from_secs(2)).await;
+                    presenca_auto.avaliar_inatividade();
+                }
+            });
 
             // Keeps connections active automatically in the background (even minimized/to tray)
             let reconectar = state.clone();
@@ -167,6 +181,8 @@ pub fn run() {
             commands::missed_calls,
             commands::mark_calls_seen,
             commands::set_presence,
+            commands::set_auto_away,
+            commands::registrar_atividade,
             commands::set_contact_mac,
             commands::wake_on_lan,
             commands::send_path,

@@ -2,7 +2,10 @@ use std::{
     collections::HashMap,
     net::SocketAddr,
     path::{Path, PathBuf},
-    sync::{Arc, Mutex, MutexGuard, RwLock, RwLockWriteGuard},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc, Mutex, MutexGuard, RwLock, RwLockWriteGuard,
+    },
     time::{Duration, Instant},
 };
 
@@ -27,7 +30,8 @@ use tauri::{AppHandle, Emitter, Manager};
 
 use crate::{
     crypto::{self, Identidade, Handshake},
-    protocol, seguranca,
+    inatividade::{self, RastreadorAtividade, Transicao},
+    log, protocol, seguranca,
     store::{Arquivo, Contato, Conversa, Mensagem, Store},
 };
 
@@ -104,6 +108,11 @@ pub struct AppState {
     ofertas: Mutex<HashMap<String, Oferta>>,
     descobertos: RwLock<Vec<(Descoberto, Instant)>>,
     presencas: RwLock<HashMap<String, String>>,
+    /// True while the current "ocupado" status was set by auto-away, so it can
+    /// be restored to "disponivel" when activity resumes.
+    auto_ocioso: AtomicBool,
+    /// Last activity timestamp reported by the frontend (fallback platforms).
+    atividade: Mutex<RastreadorAtividade>,
     pub convites_pendentes: Mutex<HashMap<String, tokio::sync::oneshot::Sender<bool>>>,
     pub mdns: Mutex<Option<mdns_sd::ServiceDaemon>>,
 }
@@ -117,6 +126,10 @@ impl AppState {
         db: Store,
         dados: PathBuf,
     ) -> Self {
+        // Restore the automatic-busy marker so a restart while idle keeps the
+        // automatic state and a restart after activity restores availability.
+        let auto_ocioso = db.obter_config("presenca_auto").ok().flatten().as_deref() == Some("1")
+            && db.obter_config("presenca").ok().flatten().as_deref() == Some("ocupado");
         Self {
             app,
             identidade,
@@ -129,6 +142,8 @@ impl AppState {
             ofertas: Mutex::new(HashMap::new()),
             descobertos: RwLock::new(Vec::new()),
             presencas: RwLock::new(HashMap::new()),
+            auto_ocioso: AtomicBool::new(auto_ocioso),
+            atividade: Mutex::new(RastreadorAtividade::novo()),
             convites_pendentes: Mutex::new(HashMap::new()),
             mdns: Mutex::new(None),
         }
@@ -311,6 +326,104 @@ impl AppState {
     pub fn anunciar_presenca(&self, estado: &str) {
         for nome in self.online() {
             self.enviar_json(&nome, &json!({ "type": "presence", "estado": estado }));
+        }
+    }
+
+    /// Minutes of inactivity before automatic "ocupado" (0 disables it).
+    pub fn auto_away_minutos(&self) -> u32 {
+        self.db()
+            .obter_config("ausencia_auto_min")
+            .ok()
+            .flatten()
+            .and_then(|v| v.trim().parse::<u32>().ok())
+            .filter(|m| inatividade::minutos_validos(*m))
+            .unwrap_or(inatividade::PADRAO_MINUTOS)
+    }
+
+    pub fn definir_auto_away_minutos(&self, minutos: u32) -> Result<()> {
+        self.db()
+            .definir_config("ausencia_auto_min", &minutos.to_string())?;
+        log::info(
+            "presenca",
+            &format!("auto-away configurado para {minutos} min"),
+        );
+        // Apply right away: disabling restores auto-busy, enabling while
+        // already idle marks busy without waiting for the next tick.
+        self.avaliar_inatividade();
+        Ok(())
+    }
+
+    pub fn auto_ocioso(&self) -> bool {
+        self.auto_ocioso.load(Ordering::Relaxed)
+    }
+
+    /// Updates the fallback activity clock (frontend heartbeat).
+    pub fn registrar_atividade(&self) {
+        let mut rastreador = self.atividade.lock().unwrap_or_else(|e| e.into_inner());
+        rastreador.registrar();
+    }
+
+    fn segundos_ociosos(&self) -> u64 {
+        inatividade::ocioso_segundos().unwrap_or_else(|| {
+            let rastreador = self.atividade.lock().unwrap_or_else(|e| e.into_inner());
+            rastreador.segundos()
+        })
+    }
+
+    /// Manual status chosen by the user; cancels any automatic busy state.
+    pub fn definir_presenca_manual(&self, estado: &str) -> Result<()> {
+        self.auto_ocioso.store(false, Ordering::Relaxed);
+        self.db().definir_config("presenca", estado)?;
+        self.db().definir_config("presenca_auto", "0")?;
+        self.anunciar_presenca(estado);
+        self.emitir(
+            "presenca",
+            json!({ "nome": self.nome_local(), "online": true, "estado": estado, "auto": false }),
+        );
+        log::info("presenca", &format!("status manual: {estado}"));
+        Ok(())
+    }
+
+    fn aplicar_presenca_auto(&self, estado: &str) {
+        let _ = self.db().definir_config("presenca", estado);
+        let _ = self.db().definir_config(
+            "presenca_auto",
+            if estado == "ocupado" { "1" } else { "0" },
+        );
+        self.anunciar_presenca(estado);
+        self.emitir(
+            "presenca",
+            json!({ "nome": self.nome_local(), "online": true, "estado": estado, "auto": true }),
+        );
+    }
+
+    /// Evaluates inactivity once and applies an automatic presence change.
+    pub fn avaliar_inatividade(&self) -> Option<String> {
+        let minutos = self.auto_away_minutos();
+        let limiar_segs = minutos as u64 * 60;
+        let ocioso = self.segundos_ociosos();
+        let atual = self.presenca_local();
+        let auto = self.auto_ocioso.load(Ordering::Relaxed);
+
+        match inatividade::decidir(ocioso, limiar_segs, &atual, auto) {
+            Transicao::Ocupado => {
+                self.auto_ocioso.store(true, Ordering::Relaxed);
+                self.aplicar_presenca_auto("ocupado");
+                log::info(
+                    "presenca",
+                    &format!(
+                        "auto-away: ocupado após {ocioso}s sem atividade (limiar {limiar_segs}s)"
+                    ),
+                );
+                Some("ocupado".to_string())
+            }
+            Transicao::Disponivel => {
+                self.auto_ocioso.store(false, Ordering::Relaxed);
+                self.aplicar_presenca_auto("disponivel");
+                log::info("presenca", "auto-away: disponivel restaurado após atividade");
+                Some("disponivel".to_string())
+            }
+            Transicao::Nenhuma => None,
         }
     }
 

@@ -14,6 +14,7 @@ use tokio::{net::TcpStream, time::timeout};
 
 use crate::{
     discovery,
+    inatividade,
     net::{self, AppState, Descoberto},
     protocol,
     store::{Chamada, Contato, Conversa, Mensagem},
@@ -68,6 +69,10 @@ pub(crate) struct Status {
     dados: String,
     /// disponivel | ocupado | ausente | nao_perturbe
     presenca: String,
+    /// True when "ocupado" was set automatically by inactivity.
+    auto_ocioso: bool,
+    /// Inactivity threshold in minutes (0 disables auto-away).
+    auto_away_min: u32,
     chamadas_perdidas: i64,
     invisivel: bool,
 }
@@ -87,6 +92,8 @@ pub fn status(state: Estado<'_>) -> Res<Status> {
         online,
         dados: state.dados.to_string_lossy().to_string(),
         presenca,
+        auto_ocioso: state.auto_ocioso(),
+        auto_away_min: state.auto_away_minutos(),
         chamadas_perdidas,
         invisivel,
     })
@@ -764,12 +771,31 @@ pub fn set_presence(state: Estado<'_>, estado: String) -> Res<()> {
         return Err("status inválido".into());
     }
 
-    state.db().definir_config("presenca", &estado).map_err(erro)?;
-    state.anunciar_presenca(&estado);
-    state.emitir(
-        "presenca",
-        json!({ "nome": state.nome_local(), "online": true, "estado": estado }),
-    );
+    state
+        .definir_presenca_manual(&estado)
+        .map_err(erro)?;
+    Ok(())
+}
+
+/// Configures automatic away/busy presence after `minutos` of inactivity
+/// (0 disables it; allowed values: 0, 5, 10).
+#[tauri::command]
+pub fn set_auto_away(state: Estado<'_>, minutos: u32) -> Res<()> {
+    if !inatividade::minutos_validos(minutos) {
+        return Err("tempo de inatividade inválido (use 0, 5 ou 10 minutos)".into());
+    }
+    state
+        .definir_auto_away_minutos(minutos)
+        .map_err(erro)?;
+    Ok(())
+}
+
+/// Receives a lightweight activity heartbeat from the frontend (used on
+/// platforms without a system-wide idle timer).
+#[tauri::command]
+pub fn registrar_atividade(state: Estado<'_>) -> Res<()> {
+    state.registrar_atividade();
+    state.avaliar_inatividade();
     Ok(())
 }
 

@@ -583,6 +583,12 @@ export const DICIONARIO_ES = {
   'Status: {status}': 'Estado: {status}',
   'Efeito pixel {id}': 'Efecto píxel {id}',
   'Tela remota de {nome}': 'Pantalla remota de {nome}',
+  'Status automático por inatividade': 'Estado automático por inactividad',
+  'Fica como Ocupado depois de um período sem atividade (mouse/teclado) e volta a Disponível quando a atividade é retomada. Funciona mesmo com o aplicativo minimizado.': 'Pasa a Ocupado después de un período sin actividad (ratón/teclado) y vuelve a Disponible cuando se reanuda la actividad. Funciona aunque la aplicación esté minimizada.',
+  'Desativado': 'Desactivado',
+  '5 minutos (recomendado)': '5 minutos (recomendado)',
+  '10 minutos': '10 minutos',
+  'Status automático por inatividade atualizado': 'Estado automático por inactividad actualizado',
 
   // Terms of use, privacy, and license
   'Termos de Uso e Política de Privacidade': 'Términos de Uso y Política de Privacidad',
